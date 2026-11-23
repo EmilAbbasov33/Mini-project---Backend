@@ -57,6 +57,10 @@ public static class InputModelMappings
         ExistingImageUrl = course.ImageUrl,
         Rating = course.Rating,
         IsPopular = course.IsPopular,
+        IsPublished = course.IsPublished,
+        HasCertificate = course.HasCertificate,
+        Format = course.Format,
+        AccessText = course.AccessText,
         CategoryId = course.CategoryId,
         InstructorId = course.InstructorId
     };
@@ -69,6 +73,10 @@ public static class InputModelMappings
         course.DurationHours = model.DurationHours;
         course.Rating = model.Rating;
         course.IsPopular = model.IsPopular;
+        course.IsPublished = model.IsPublished;
+        course.HasCertificate = model.HasCertificate;
+        course.Format = model.Format.Trim();
+        course.AccessText = model.AccessText.Trim();
         course.CategoryId = model.CategoryId;
         course.InstructorId = model.InstructorId;
     }

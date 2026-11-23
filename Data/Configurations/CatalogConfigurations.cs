@@ -44,6 +44,8 @@ public class CourseConfiguration : IEntityTypeConfiguration<Course>
         entity.Property(c => c.Title).HasMaxLength(Lengths.Title);
         entity.Property(c => c.ImageUrl).HasMaxLength(Lengths.Url);
         entity.Property(c => c.Price).HasPrecision(18, 2);
+        entity.Property(c => c.Format).HasMaxLength(50);
+        entity.Property(c => c.AccessText).HasMaxLength(200);
 
         // Restrict: categories/instructors that still have courses cannot be deleted.
         entity.HasOne(c => c.Category)

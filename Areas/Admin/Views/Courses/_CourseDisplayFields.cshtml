@@ -1,0 +1,25 @@
+@model CourseInputModel
+
+<div class="row">
+    <div class="col-md-4 mb-3">
+        <label asp-for="Format" class="form-label fw-bold">Format</label>
+        <input asp-for="Format" class="form-control" placeholder="Məsələn: Onlayn, Hibrid, Əyani" />
+        <span asp-validation-for="Format" class="text-danger small"></span>
+    </div>
+    <div class="col-md-8 mb-3">
+        <label asp-for="AccessText" class="form-label fw-bold">Qiymətin altındakı mətn</label>
+        <input asp-for="AccessText" class="form-control" placeholder="Məsələn: Tam kurs və ömürlük giriş" />
+        <span asp-validation-for="AccessText" class="text-danger small"></span>
+    </div>
+</div>
+
+<div class="mb-2 form-check">
+    <input asp-for="HasCertificate" class="form-check-input" />
+    <label asp-for="HasCertificate" class="form-check-label fw-bold">Sertifikat verilir</label>
+</div>
+
+<div class="mb-2 form-check">
+    <input asp-for="IsPublished" class="form-check-input" />
+    <label asp-for="IsPublished" class="form-check-label fw-bold">Saytda göstərilsin</label>
+    <div class="form-text">Söndürülsə kurs saytda görünməz və ona yazılmaq olmaz.</div>
+</div>

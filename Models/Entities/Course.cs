@@ -11,6 +11,10 @@ public class Course
     public double Rating { get; set; } = 5.0;
     public int StudentCount { get; set; } = 0;
     public bool IsPopular { get; set; } = true;
+    public bool IsPublished { get; set; } = true;
+    public bool HasCertificate { get; set; } = true;
+    public string Format { get; set; } = "Onlayn";
+    public string AccessText { get; set; } = "Tam kurs və ömürlük giriş";
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
     public int CategoryId { get; set; }
