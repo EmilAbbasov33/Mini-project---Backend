@@ -21,7 +21,12 @@ public class CategoryService(AppDbContext context) : ICategoryService
 
         return await query
             .OrderBy(c => c.Name)
-            .Select(c => new CategorySummary(c.Id, c.Name, c.Description, c.IsActive, c.Courses.Count))
+            .Select(c => new CategorySummary(
+                c.Id,
+                c.Name,
+                c.Description,
+                c.IsActive,
+                activeOnly ? c.Courses.Count(course => course.IsPublished) : c.Courses.Count))
             .ToListAsync(ct);
     }
 

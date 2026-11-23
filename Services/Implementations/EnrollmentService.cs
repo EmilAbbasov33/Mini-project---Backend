@@ -12,9 +12,19 @@ public class EnrollmentService(AppDbContext context) : IEnrollmentService
 
     public async Task<OperationResult> EnrollUserAsync(int courseId, string userId, CancellationToken ct = default)
     {
-        if (!await context.Courses.AnyAsync(c => c.Id == courseId, ct))
+        var course = await context.Courses
+            .Include(c => c.Category)
+            .AsNoTracking()
+            .FirstOrDefaultAsync(c => c.Id == courseId, ct);
+
+        if (course == null)
         {
             return OperationResult.NotFound("Kurs tapılmadı.");
+        }
+
+        if (!course.IsPublished || (course.Category != null && !course.Category.IsActive))
+        {
+            return OperationResult.Failure("Bu kurs hazırda qeydiyyat üçün açıq deyil.");
         }
 
         var isAlreadyEnrolled = await context.Enrollments

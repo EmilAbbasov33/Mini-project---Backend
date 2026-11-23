@@ -13,13 +13,21 @@ public class CourseService(AppDbContext context, IFileService fileService) : ICo
 {
     private const string ImageFolder = "courses";
 
+    private static IQueryable<Course> Published(IQueryable<Course> q) =>
+        q.Where(c => c.IsPublished && c.Category!.IsActive);
+
     public async Task<PagedResult<Course>> GetCoursesPageAsync(
-        int? categoryId = null, string? search = null, int page = 1, int pageSize = PagingExtensions.DefaultPageSize, CancellationToken ct = default)
+        int? categoryId = null, string? search = null, int page = 1, int pageSize = PagingExtensions.DefaultPageSize, bool publishedOnly = false, CancellationToken ct = default)
     {
         var query = context.Courses
                            .Include(c => c.Category)
                            .Include(c => c.Instructor)
                            .AsNoTracking();
+
+        if (publishedOnly)
+        {
+            query = Published(query);
+        }
 
         if (categoryId.HasValue && categoryId.Value > 0)
         {
@@ -40,7 +48,7 @@ public class CourseService(AppDbContext context, IFileService fileService) : ICo
 
     public async Task<IEnumerable<Course>> GetPopularCoursesAsync(int count = 6, CancellationToken ct = default)
     {
-        return await context.Courses
+        return await Published(context.Courses)
                             .Include(c => c.Category)
                             .Include(c => c.Instructor)
                             .AsNoTracking()
@@ -53,6 +61,15 @@ public class CourseService(AppDbContext context, IFileService fileService) : ICo
     public async Task<Course?> GetCourseByIdAsync(int id, CancellationToken ct = default)
     {
         return await context.Courses
+                            .Include(c => c.Category)
+                            .Include(c => c.Instructor)
+                            .AsNoTracking()
+                            .FirstOrDefaultAsync(c => c.Id == id, ct);
+    }
+
+    public async Task<Course?> GetPublishedCourseByIdAsync(int id, CancellationToken ct = default)
+    {
+        return await Published(context.Courses)
                             .Include(c => c.Category)
                             .Include(c => c.Instructor)
                             .AsNoTracking()
@@ -106,7 +123,7 @@ public class CourseService(AppDbContext context, IFileService fileService) : ICo
 
     public async Task<IEnumerable<Course>> GetRelatedCoursesAsync(int courseId, int categoryId, int count = 3, CancellationToken ct = default)
     {
-        return await context.Courses
+        return await Published(context.Courses)
                             .Include(c => c.Category)
                             .Include(c => c.Instructor)
                             .AsNoTracking()

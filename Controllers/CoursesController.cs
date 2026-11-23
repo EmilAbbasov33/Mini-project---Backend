@@ -17,7 +17,7 @@ public class CoursesController(
     {
         var model = new CourseListViewModel
         {
-            Courses = await courseService.GetCoursesPageAsync(categoryId, search, page, ct: ct),
+            Courses = await courseService.GetCoursesPageAsync(categoryId, search, page, publishedOnly: true, ct: ct),
             Categories = await categoryService.GetAllCategoriesAsync(activeOnly: true, ct),
             SelectedCategoryId = categoryId,
             SearchTerm = search
@@ -29,7 +29,7 @@ public class CoursesController(
     [HttpGet]
     public async Task<IActionResult> Details(int id, CancellationToken ct = default)
     {
-        var course = await courseService.GetCourseByIdAsync(id, ct);
+        var course = await courseService.GetPublishedCourseByIdAsync(id, ct);
         if (course == null)
         {
             return NotFound();
