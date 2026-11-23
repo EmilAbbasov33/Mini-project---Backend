@@ -138,3 +138,18 @@ public class SiteSettingConfiguration : IEntityTypeConfiguration<SiteSetting>
         entity.Property(s => s.AboutPoints).HasMaxLength(Lengths.LongText);
     }
 }
+
+public class SliderItemConfiguration : IEntityTypeConfiguration<SliderItem>
+{
+    public void Configure(EntityTypeBuilder<SliderItem> entity)
+    {
+        entity.Property(s => s.Subtitle).HasMaxLength(Lengths.Name);
+        entity.Property(s => s.Title).HasMaxLength(Lengths.Title);
+        entity.Property(s => s.Text).HasMaxLength(Lengths.Url);
+        entity.Property(s => s.ImageUrl).HasMaxLength(Lengths.Url);
+        entity.Property(s => s.PrimaryButtonText).HasMaxLength(Lengths.Name);
+        entity.Property(s => s.PrimaryButtonUrl).HasMaxLength(Lengths.Url);
+        entity.Property(s => s.SecondaryButtonText).HasMaxLength(Lengths.Name);
+        entity.Property(s => s.SecondaryButtonUrl).HasMaxLength(Lengths.Url);
+    }
+}

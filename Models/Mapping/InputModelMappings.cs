@@ -144,4 +144,34 @@ public static class InputModelMappings
         s.AboutText = model.AboutText.Trim();
         s.AboutPoints = model.AboutPoints.Trim();
     }
+
+    public static SliderItemInputModel ToInputModel(this SliderItem item) => new()
+    {
+        Id = item.Id,
+        Subtitle = item.Subtitle,
+        Title = item.Title,
+        Text = item.Text,
+        ExistingImageUrl = item.ImageUrl,
+        PrimaryButtonText = item.PrimaryButtonText,
+        PrimaryButtonUrl = item.PrimaryButtonUrl,
+        SecondaryButtonText = item.SecondaryButtonText,
+        SecondaryButtonUrl = item.SecondaryButtonUrl,
+        SecondaryButtonGuestsOnly = item.SecondaryButtonGuestsOnly,
+        DisplayOrder = item.DisplayOrder,
+        IsActive = item.IsActive
+    };
+
+    public static void ApplyTo(this SliderItemInputModel model, SliderItem item)
+    {
+        item.Subtitle = model.Subtitle.Trim();
+        item.Title = model.Title.Trim();
+        item.Text = model.Text.Trim();
+        item.PrimaryButtonText = model.PrimaryButtonText.Trim();
+        item.PrimaryButtonUrl = model.PrimaryButtonUrl.Trim();
+        item.SecondaryButtonText = string.IsNullOrWhiteSpace(model.SecondaryButtonText) ? null : model.SecondaryButtonText.Trim();
+        item.SecondaryButtonUrl = string.IsNullOrWhiteSpace(model.SecondaryButtonUrl) ? null : model.SecondaryButtonUrl.Trim();
+        item.SecondaryButtonGuestsOnly = model.SecondaryButtonGuestsOnly;
+        item.DisplayOrder = model.DisplayOrder;
+        item.IsActive = model.IsActive;
+    }
 }

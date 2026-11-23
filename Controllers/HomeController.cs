@@ -14,13 +14,15 @@ public class HomeController(
     IInstructorService instructorService,
     ITestimonialService testimonialService,
     IContactService contactService,
-    ISiteSettingsService siteSettingsService) : Controller
+    ISiteSettingsService siteSettingsService,
+    ISliderService sliderService) : Controller
 {
     [HttpGet]
     public async Task<IActionResult> Index(CancellationToken ct)
     {
         var model = new HomeIndexViewModel
         {
+            Sliders = await sliderService.GetActiveAsync(ct),
             Categories = await categoryService.GetAllCategoriesAsync(activeOnly: true, ct),
             PopularCourses = await courseService.GetPopularCoursesAsync(count: 6, ct),
             Instructors = await instructorService.GetHomePageInstructorsAsync(ct),

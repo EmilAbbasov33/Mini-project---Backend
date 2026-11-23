@@ -152,6 +152,14 @@
                         </a>
                     </li>
                 }
+                @if (await Can(Permissions.Content.Manage))
+                {
+                    <li>
+                        <a asp-area="Admin" asp-controller="Slider" asp-action="Index" class="nav-link">
+                            <i class="fa fa-images"></i>Slayder
+                        </a>
+                    </li>
+                }
                 @if (await Can(Permissions.Settings.Manage))
                 {
                     <li>

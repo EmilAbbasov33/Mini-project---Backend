@@ -111,6 +111,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IUserManagementService, UserManagementService>();
         services.AddScoped<IDashboardService, DashboardService>();
         services.AddScoped<ISiteSettingsService, SiteSettingsService>();
+        services.AddScoped<ISliderService, SliderService>();
         return services;
     }
 }

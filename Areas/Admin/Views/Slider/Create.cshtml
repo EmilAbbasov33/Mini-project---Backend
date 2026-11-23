@@ -1,0 +1,98 @@
+@model SliderItemInputModel
+@{
+    ViewData["Title"] = "Yeni Slayd";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm rounded-3">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <h5 class="m-0 fw-bold"><i class="fa fa-plus-circle text-primary me-2"></i>Yeni Slayd Əlavə Et</h5>
+                <a asp-action="Index" class="btn btn-sm btn-outline-secondary rounded-pill">
+                    <i class="fa fa-arrow-left me-1"></i>Geri Qayıt
+                </a>
+            </div>
+            <div class="card-body p-4">
+                <form asp-action="Create" method="post" enctype="multipart/form-data">
+                    @Html.AntiForgeryToken()
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label asp-for="Subtitle" class="form-label fw-bold">Alt Başlıq (H5)</label>
+                            <input asp-for="Subtitle" class="form-control" placeholder="Məs: Ən Yaxşı Onlayn Kurslar" />
+                            <span asp-validation-for="Subtitle" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Title" class="form-label fw-bold">Əsas Başlıq (H1)</label>
+                            <input asp-for="Title" class="form-control" placeholder="Məs: Evinizdən Çıxmadan Təhsil Alın" />
+                            <span asp-validation-for="Title" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Text" class="form-label fw-bold">Mətn</label>
+                        <textarea asp-for="Text" class="form-control" rows="3" placeholder="Slaydın təsvir mətni"></textarea>
+                        <span asp-validation-for="Text" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="ImageFile" class="form-label fw-bold">Slayd Şəkli (Məcburi)</label>
+                        <input asp-for="ImageFile" type="file" class="form-control" accept="image/*" />
+                        <span asp-validation-for="ImageFile" class="text-danger small"></span>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label asp-for="PrimaryButtonText" class="form-label fw-bold">1-ci Düymə Mətni</label>
+                            <input asp-for="PrimaryButtonText" class="form-control" placeholder="Məs: Kurslara Bax" />
+                            <span asp-validation-for="PrimaryButtonText" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="PrimaryButtonUrl" class="form-label fw-bold">1-ci Düymə Linki</label>
+                            <input asp-for="PrimaryButtonUrl" class="form-control" placeholder="/Courses və ya https://..." />
+                            <span asp-validation-for="PrimaryButtonUrl" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label asp-for="SecondaryButtonText" class="form-label fw-bold">2-ci Düymə Mətni (İstəyə bağlı)</label>
+                            <input asp-for="SecondaryButtonText" class="form-control" placeholder="Məs: İndi Başla" />
+                            <span asp-validation-for="SecondaryButtonText" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="SecondaryButtonUrl" class="form-label fw-bold">2-ci Düymə Linki</label>
+                            <input asp-for="SecondaryButtonUrl" class="form-control" placeholder="/Account/Register və ya https://..." />
+                            <span asp-validation-for="SecondaryButtonUrl" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-4">
+                            <label asp-for="DisplayOrder" class="form-label fw-bold">Sıra Nömrəsi</label>
+                            <input asp-for="DisplayOrder" type="number" class="form-control" />
+                            <span asp-validation-for="DisplayOrder" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-4 d-flex align-items-center mt-4">
+                            <div class="form-check">
+                                <input asp-for="SecondaryButtonGuestsOnly" class="form-check-input" />
+                                <label asp-for="SecondaryButtonGuestsOnly" class="form-check-label fw-bold">2-ci düymə yalnız qonaqlar üçün</label>
+                            </div>
+                        </div>
+                        <div class="col-md-4 d-flex align-items-center mt-4">
+                            <div class="form-check">
+                                <input asp-for="IsActive" class="form-check-input" />
+                                <label asp-for="IsActive" class="form-check-label fw-bold">Aktivdir</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary rounded-pill w-100 py-2 fw-bold">
+                        <i class="fa fa-save me-1"></i>Yadda Saxla
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

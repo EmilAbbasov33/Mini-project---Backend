@@ -1,0 +1,87 @@
+@model IEnumerable<SliderItem>
+@{
+    ViewData["Title"] = "Slayderlər";
+}
+
+<div class="card border-0 shadow-sm rounded-3">
+    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+        <h5 class="m-0 fw-bold"><i class="fa fa-images text-primary me-2"></i>Ana Səhifə Slayderləri</h5>
+        <a asp-action="Create" class="btn btn-primary rounded-pill btn-sm">
+            <i class="fa fa-plus me-1"></i>Yeni Slayd
+        </a>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Sıra</th>
+                        <th>Şəkil</th>
+                        <th>Başlıqlar</th>
+                        <th>Düymələr</th>
+                        <th>Status</th>
+                        <th class="text-end">Əməliyyatlar</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center py-5 text-muted">Heç bir slayd tapılmadı.</td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var s in Model)
+                        {
+                            <tr>
+                                <td class="fw-bold">@s.DisplayOrder</td>
+                                <td>
+                                    <img src="~/@s.ImageUrl" alt="@s.Title" class="rounded shadow-sm" style="width: 80px; height: 45px; object-fit: cover;">
+                                </td>
+                                <td>
+                                    <div class="small text-muted text-uppercase">@s.Subtitle</div>
+                                    <div class="fw-bold">@s.Title</div>
+                                </td>
+                                <td>
+                                    <div><span class="badge bg-primary">1</span> @s.PrimaryButtonText (@s.PrimaryButtonUrl)</div>
+                                    @if (!string.IsNullOrEmpty(s.SecondaryButtonText))
+                                    {
+                                        <div class="mt-1">
+                                            <span class="badge bg-secondary">2</span> @s.SecondaryButtonText (@s.SecondaryButtonUrl)
+                                            @if (s.SecondaryButtonGuestsOnly)
+                                            {
+                                                <small class="text-muted">(Yalnız qonaqlar)</small>
+                                            }
+                                        </div>
+                                    }
+                                </td>
+                                <td>
+                                    @if (s.IsActive)
+                                    {
+                                        <span class="badge bg-success">Aktiv</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">Deaktiv</span>
+                                    }
+                                </td>
+                                <td class="text-end">
+                                    <a asp-action="Edit" asp-route-id="@s.Id" class="btn btn-sm btn-outline-primary rounded-pill me-1">
+                                        <i class="fa fa-edit"></i>
+                                    </a>
+                                    <form asp-action="Delete" asp-route-id="@s.Id" method="post" class="d-inline" onsubmit="return confirm('Bu slaydı silmək istədiyinizə əminsiniz?');">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill">
+                                            <i class="fa fa-trash"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

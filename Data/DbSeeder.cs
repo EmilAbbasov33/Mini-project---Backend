@@ -279,5 +279,43 @@ public static class DbSeeder
             context.SiteSettings.Add(new SiteSetting());
             await context.SaveChangesAsync();
         }
+
+        // 10. Seed SliderItems
+        if (!await context.SliderItems.AnyAsync())
+        {
+            var sliders = new List<SliderItem>
+            {
+                new()
+                {
+                    Subtitle = "Ən Yaxşı Onlayn Kurslar",
+                    Title = "Evinizdən Çıxmadan Təhsil Alın",
+                    Text = "Peşəkar müəllimlər tərəfindən hazırlanmış ən müasir texnologiya, proqramlaşdırma və dizayn kurslarına qoşulun.",
+                    ImageUrl = "img/carousel-1.jpg",
+                    PrimaryButtonText = "Kurslara Bax",
+                    PrimaryButtonUrl = "/Courses",
+                    SecondaryButtonText = "İndi Başla",
+                    SecondaryButtonUrl = "/Account/Register",
+                    SecondaryButtonGuestsOnly = true,
+                    DisplayOrder = 1,
+                    IsActive = true
+                },
+                new()
+                {
+                    Subtitle = "Karyeranıza Yeni Başlanğıc",
+                    Title = "Gələcəyin Peşələrinə Yiyələnin",
+                    Text = "Praktiki dərslər, real layihələr və mentor dəstəyi ilə biliklərinizi zənginləşdirin.",
+                    ImageUrl = "img/carousel-2.jpg",
+                    PrimaryButtonText = "Haqqımızda",
+                    PrimaryButtonUrl = "/Home/About",
+                    SecondaryButtonText = "Əlaqə",
+                    SecondaryButtonUrl = "/Home/Contact",
+                    SecondaryButtonGuestsOnly = false,
+                    DisplayOrder = 2,
+                    IsActive = true
+                }
+            };
+            await context.SliderItems.AddRangeAsync(sliders);
+            await context.SaveChangesAsync();
+        }
     }
 }

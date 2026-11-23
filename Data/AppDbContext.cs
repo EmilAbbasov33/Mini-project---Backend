@@ -14,6 +14,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<Enrollment> Enrollments => Set<Enrollment>();
     public DbSet<ContactMessage> ContactMessages => Set<ContactMessage>();
     public DbSet<SiteSetting> SiteSettings => Set<SiteSetting>();
+    public DbSet<SliderItem> SliderItems => Set<SliderItem>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
