@@ -159,6 +159,11 @@
                             <i class="fa fa-images"></i>Slayder
                         </a>
                     </li>
+                    <li>
+                        <a asp-area="Admin" asp-controller="Features" asp-action="Index" class="nav-link">
+                            <i class="fa fa-th-large"></i>Üstünlüklər
+                        </a>
+                    </li>
                 }
                 @if (await Can(Permissions.Settings.Manage))
                 {

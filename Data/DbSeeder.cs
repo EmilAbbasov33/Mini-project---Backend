@@ -317,5 +317,47 @@ public static class DbSeeder
             await context.SliderItems.AddRangeAsync(sliders);
             await context.SaveChangesAsync();
         }
+
+        // 11. Seed FeatureCards
+        if (!await context.FeatureCards.AnyAsync())
+        {
+            var features = new List<FeatureCard>
+            {
+                new()
+                {
+                    IconClass = "fa-graduation-cap",
+                    Title = "Təcrübəli Müəllimlər",
+                    Text = "Öz sahəsində illərin təcrübəsinə malik beynəlxalq səviyyəli mütəxəssislər.",
+                    DisplayOrder = 1,
+                    IsActive = true
+                },
+                new()
+                {
+                    IconClass = "fa-globe",
+                    Title = "Onlayn Dərslər",
+                    Text = "İstənilən vaxt və məkandan rahat qoşulma imkanı və video arxiv.",
+                    DisplayOrder = 2,
+                    IsActive = true
+                },
+                new()
+                {
+                    IconClass = "fa-home",
+                    Title = "Ev Tapşırıqları",
+                    Text = "Hər dərsin sonunda praktiki tapşırıqlar və müəllim rəyi.",
+                    DisplayOrder = 3,
+                    IsActive = true
+                },
+                new()
+                {
+                    IconClass = "fa-book-open",
+                    Title = "Geniş Kitabxana",
+                    Text = "Zəngin dərs materialları, mənbə kodları və elektron vəsaitlər.",
+                    DisplayOrder = 4,
+                    IsActive = true
+                }
+            };
+            await context.FeatureCards.AddRangeAsync(features);
+            await context.SaveChangesAsync();
+        }
     }
 }

@@ -174,4 +174,23 @@ public static class InputModelMappings
         item.DisplayOrder = model.DisplayOrder;
         item.IsActive = model.IsActive;
     }
+
+    public static FeatureCardInputModel ToInputModel(this FeatureCard card) => new()
+    {
+        Id = card.Id,
+        IconClass = card.IconClass,
+        Title = card.Title,
+        Text = card.Text,
+        DisplayOrder = card.DisplayOrder,
+        IsActive = card.IsActive
+    };
+
+    public static void ApplyTo(this FeatureCardInputModel model, FeatureCard card)
+    {
+        card.IconClass = model.IconClass.Trim();
+        card.Title = model.Title.Trim();
+        card.Text = model.Text.Trim();
+        card.DisplayOrder = model.DisplayOrder;
+        card.IsActive = model.IsActive;
+    }
 }

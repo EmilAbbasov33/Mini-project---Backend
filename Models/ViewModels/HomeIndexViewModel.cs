@@ -5,6 +5,7 @@ namespace ElearningMvc.Models.ViewModels;
 public class HomeIndexViewModel
 {
     public IEnumerable<SliderItem> Sliders { get; set; } = [];
+    public IReadOnlyList<FeatureCard> FeatureCards { get; set; } = [];
     public IEnumerable<CategorySummary> Categories { get; set; } = [];
     public IEnumerable<Course> PopularCourses { get; set; } = new List<Course>();
     public IEnumerable<Instructor> Instructors { get; set; } = new List<Instructor>();

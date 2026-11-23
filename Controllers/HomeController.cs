@@ -15,7 +15,8 @@ public class HomeController(
     ITestimonialService testimonialService,
     IContactService contactService,
     ISiteSettingsService siteSettingsService,
-    ISliderService sliderService) : Controller
+    ISliderService sliderService,
+    IFeatureCardService featureCardService) : Controller
 {
     [HttpGet]
     public async Task<IActionResult> Index(CancellationToken ct)
@@ -23,6 +24,7 @@ public class HomeController(
         var model = new HomeIndexViewModel
         {
             Sliders = await sliderService.GetActiveAsync(ct),
+            FeatureCards = await featureCardService.GetActiveAsync(ct),
             Categories = await categoryService.GetAllCategoriesAsync(activeOnly: true, ct),
             PopularCourses = await courseService.GetPopularCoursesAsync(count: 6, ct),
             Instructors = await instructorService.GetHomePageInstructorsAsync(ct),

@@ -1,0 +1,74 @@
+@model IEnumerable<FeatureCard>
+@{
+    ViewData["Title"] = "Üstünlüklər";
+}
+
+<div class="card border-0 shadow-sm rounded-3">
+    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+        <h5 class="m-0 fw-bold"><i class="fa fa-th-large text-primary me-2"></i>Ana Səhifə Üstünlük Kartları</h5>
+        <a asp-action="Create" class="btn btn-primary rounded-pill btn-sm">
+            <i class="fa fa-plus me-1"></i>Yeni Kart
+        </a>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Sıra</th>
+                        <th>İkon</th>
+                        <th>Başlıq</th>
+                        <th>Mətn</th>
+                        <th>Status</th>
+                        <th class="text-end">Əməliyyatlar</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center py-5 text-muted">Heç bir üstünlük kartı tapılmadı.</td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var c in Model)
+                        {
+                            <tr>
+                                <td class="fw-bold">@c.DisplayOrder</td>
+                                <td>
+                                    <div class="rounded-circle bg-light d-flex align-items-center justify-content-center text-primary" style="width: 45px; height: 45px;">
+                                        <i class="fa @c.IconClass fa-lg"></i>
+                                    </div>
+                                </td>
+                                <td class="fw-bold">@c.Title</td>
+                                <td>@c.Text</td>
+                                <td>
+                                    @if (c.IsActive)
+                                    {
+                                        <span class="badge bg-success">Aktiv</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">Deaktiv</span>
+                                    }
+                                </td>
+                                <td class="text-end">
+                                    <a asp-action="Edit" asp-route-id="@c.Id" class="btn btn-sm btn-outline-primary rounded-pill me-1">
+                                        <i class="fa fa-edit"></i>
+                                    </a>
+                                    <form asp-action="Delete" asp-route-id="@c.Id" method="post" class="d-inline" onsubmit="return confirm('Bu üstünlük kartını silmək istədiyinizə əminsiniz?');">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill">
+                                            <i class="fa fa-trash"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

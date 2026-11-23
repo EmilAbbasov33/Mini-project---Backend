@@ -153,3 +153,13 @@ public class SliderItemConfiguration : IEntityTypeConfiguration<SliderItem>
         entity.Property(s => s.SecondaryButtonUrl).HasMaxLength(Lengths.Url);
     }
 }
+
+public class FeatureCardConfiguration : IEntityTypeConfiguration<FeatureCard>
+{
+    public void Configure(EntityTypeBuilder<FeatureCard> entity)
+    {
+        entity.Property(f => f.IconClass).HasMaxLength(50);
+        entity.Property(f => f.Title).HasMaxLength(Lengths.Name);
+        entity.Property(f => f.Text).HasMaxLength(300);
+    }
+}

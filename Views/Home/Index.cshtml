@@ -37,48 +37,32 @@
 <!-- Carousel End -->
 
 <!-- Service Start -->
-<div class="container-xxl py-5">
-    <div class="container">
-        <div class="row g-4">
-            <div class="col-lg-3 col-sm-6 wow fadeInUp" data-wow-delay="0.1s">
-                <div class="service-item text-center pt-3">
-                    <div class="p-4">
-                        <i class="fa fa-3x fa-graduation-cap text-primary mb-4"></i>
-                        <h5 class="mb-3">Təcrübəli Müəllimlər</h5>
-                        <p>Öz sahəsində illərin təcrübəsinə malik beynəlxalq səviyyəli mütəxəssislər.</p>
+@if (Model.FeatureCards.Any())
+{
+    <div class="container-xxl py-5">
+        <div class="container">
+            <div class="row g-4">
+                @{
+                    int cardIdx = 0;
+                }
+                @foreach (var card in Model.FeatureCards)
+                {
+                    var delay = (0.1 + 0.2 * (cardIdx % 4)).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + "s";
+                    cardIdx++;
+                    <div class="col-lg-3 col-sm-6 wow fadeInUp" data-wow-delay="@delay">
+                        <div class="service-item text-center pt-3">
+                            <div class="p-4">
+                                <i class="fa fa-3x @card.IconClass text-primary mb-4"></i>
+                                <h5 class="mb-3">@Html.Raw(card.Title)</h5>
+                                <p>@Html.Raw(card.Text)</p>
+                            </div>
+                        </div>
                     </div>
-                </div>
-            </div>
-            <div class="col-lg-3 col-sm-6 wow fadeInUp" data-wow-delay="0.3s">
-                <div class="service-item text-center pt-3">
-                    <div class="p-4">
-                        <i class="fa fa-3x fa-globe text-primary mb-4"></i>
-                        <h5 class="mb-3">Onlayn Dərslər</h5>
-                        <p>İstənilən vaxt və məkandan rahat qoşulma imkanı və video arxiv.</p>
-                    </div>
-                </div>
-            </div>
-            <div class="col-lg-3 col-sm-6 wow fadeInUp" data-wow-delay="0.5s">
-                <div class="service-item text-center pt-3">
-                    <div class="p-4">
-                        <i class="fa fa-3x fa-home text-primary mb-4"></i>
-                        <h5 class="mb-3">Ev Tapşırıqları</h5>
-                        <p>Hər dərsin sonunda praktiki tapşırıqlar və müəllim rəyi.</p>
-                    </div>
-                </div>
-            </div>
-            <div class="col-lg-3 col-sm-6 wow fadeInUp" data-wow-delay="0.7s">
-                <div class="service-item text-center pt-3">
-                    <div class="p-4">
-                        <i class="fa fa-3x fa-book-open text-primary mb-4"></i>
-                        <h5 class="mb-3">Geniş Kitabxana</h5>
-                        <p>Zəngin dərs materialları, mənbə kodları və elektron vəsaitlər.</p>
-                    </div>
-                </div>
+                }
             </div>
         </div>
     </div>
-</div>
+}
 <!-- Service End -->
 
 <!-- About Start -->
