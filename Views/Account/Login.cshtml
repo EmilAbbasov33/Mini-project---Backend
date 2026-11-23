@@ -1,0 +1,77 @@
+@model LoginInputModel
+@{
+    ViewData["Title"] = "Daxil ol";
+}
+
+<!-- Header Start -->
+<div class="container-fluid bg-primary py-5 mb-5 page-header">
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-10 text-center">
+                <h1 class="display-3 text-white animated slideInDown">Daxil ol</h1>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb justify-content-center">
+                        <li class="breadcrumb-item"><a class="text-white" asp-controller="Home" asp-action="Index">Əsas səhifə</a></li>
+                        <li class="breadcrumb-item text-white active" aria-current="page">Giriş</li>
+                    </ol>
+                </nav>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Header End -->
+
+<div class="container-xxl py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-6 col-md-8">
+                <div class="wow fadeInUp" data-wow-delay="0.2s">
+                    <div class="card border-0 shadow-sm p-4 p-md-5 rounded-3">
+                        <div class="text-center mb-4">
+                            <h6 class="section-title bg-white text-center text-primary px-3">Hesabınıza Keçid</h6>
+                            <h2 class="mt-2">Xoş gəlmisiniz!</h2>
+                            <p class="text-muted">Kurslarınıza davam etmək üçün daxil olun</p>
+                        </div>
+
+                        <form asp-controller="Account" asp-action="Login" method="post">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" asp-for="ReturnUrl" />
+
+                            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                            <div class="form-floating mb-3">
+                                <input asp-for="Email" class="form-control" id="floatingEmail" placeholder="name@example.com" />
+                                <label asp-for="Email"><i class="fa fa-envelope me-2 text-primary"></i>Email ünvanı</label>
+                                <span asp-validation-for="Email" class="text-danger small"></span>
+                            </div>
+
+                            <div class="form-floating mb-3">
+                                <input asp-for="Password" class="form-control" id="floatingPassword" placeholder="Şifrə" />
+                                <label asp-for="Password"><i class="fa fa-lock me-2 text-primary"></i>Şifrə</label>
+                                <span asp-validation-for="Password" class="text-danger small"></span>
+                            </div>
+
+                            <div class="d-flex justify-content-between align-items-center mb-4">
+                                <div class="form-check">
+                                    <input asp-for="RememberMe" class="form-check-input" />
+                                    <label asp-for="RememberMe" class="form-check-label text-muted">Məni xatırla</label>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary w-100 py-3 rounded-pill fw-bold">
+                                Daxil ol <i class="fa fa-arrow-right ms-2"></i>
+                            </button>
+
+                            <div class="text-center mt-4">
+                                <span class="text-muted">Hesabınız yoxdur?</span>
+                                <a asp-controller="Account" asp-action="Register" class="text-primary fw-bold text-decoration-none ms-1">
+                                    İndi Qeydiyyatdan keçin
+                                </a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

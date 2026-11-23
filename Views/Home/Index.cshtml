@@ -1,0 +1,259 @@
+﻿@model HomeIndexViewModel
+@{
+    ViewData["Title"] = "Əsas Səhifə";
+}
+
+<!-- Carousel Start -->
+<div class="container-fluid p-0 mb-5">
+    <div class="owl-carousel header-carousel position-relative">
+        <div class="owl-carousel-item position-relative">
+            <img class="img-fluid" src="~/img/carousel-1.jpg" alt="Carousel 1">
+            <div class="position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center" style="background: rgba(24, 29, 56, .7);">
+                <div class="container">
+                    <div class="row justify-content-start">
+                        <div class="col-sm-10 col-lg-8">
+                            <h5 class="text-primary text-uppercase mb-3 animated slideInDown">Ən Yaxşı Onlayn Kurslar</h5>
+                            <h1 class="display-3 text-white animated slideInDown">Evinizdən Çıxmadan Təhsil Alın</h1>
+                            <p class="fs-5 text-white mb-4 pb-2">Peşəkar müəllimlər tərəfindən hazırlanmış ən müasir texnologiya, proqramlaşdırma və dizayn kurslarına qoşulun.</p>
+                            <a asp-controller="Courses" asp-action="Index" class="btn btn-primary py-md-3 px-md-5 me-3 animated slideInLeft">Kurslara Bax</a>
+                            @if (User.Identity?.IsAuthenticated != true)
+                            {
+                                <a asp-controller="Account" asp-action="Register" class="btn btn-light py-md-3 px-md-5 animated slideInRight">İndi Başla</a>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="owl-carousel-item position-relative">
+            <img class="img-fluid" src="~/img/carousel-2.jpg" alt="Carousel 2">
+            <div class="position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center" style="background: rgba(24, 29, 56, .7);">
+                <div class="container">
+                    <div class="row justify-content-start">
+                        <div class="col-sm-10 col-lg-8">
+                            <h5 class="text-primary text-uppercase mb-3 animated slideInDown">Karyeranıza Yeni Başlanğıc</h5>
+                            <h1 class="display-3 text-white animated slideInDown">Gələcəyin Peşələrinə Yiyələnin</h1>
+                            <p class="fs-5 text-white mb-4 pb-2">Praktiki dərslər, real layihələr və mentor dəstəyi ilə biliklərinizi zənginləşdirin.</p>
+                            <a asp-controller="Home" asp-action="About" class="btn btn-primary py-md-3 px-md-5 me-3 animated slideInLeft">Haqqımızda</a>
+                            <a asp-controller="Home" asp-action="Contact" class="btn btn-light py-md-3 px-md-5 animated slideInRight">Əlaqə</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Carousel End -->
+
+<!-- Service Start -->
+<div class="container-xxl py-5">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-3 col-sm-6 wow fadeInUp" data-wow-delay="0.1s">
+                <div class="service-item text-center pt-3">
+                    <div class="p-4">
+                        <i class="fa fa-3x fa-graduation-cap text-primary mb-4"></i>
+                        <h5 class="mb-3">Təcrübəli Müəllimlər</h5>
+                        <p>Öz sahəsində illərin təcrübəsinə malik beynəlxalq səviyyəli mütəxəssislər.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-sm-6 wow fadeInUp" data-wow-delay="0.3s">
+                <div class="service-item text-center pt-3">
+                    <div class="p-4">
+                        <i class="fa fa-3x fa-globe text-primary mb-4"></i>
+                        <h5 class="mb-3">Onlayn Dərslər</h5>
+                        <p>İstənilən vaxt və məkandan rahat qoşulma imkanı və video arxiv.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-sm-6 wow fadeInUp" data-wow-delay="0.5s">
+                <div class="service-item text-center pt-3">
+                    <div class="p-4">
+                        <i class="fa fa-3x fa-home text-primary mb-4"></i>
+                        <h5 class="mb-3">Ev Tapşırıqları</h5>
+                        <p>Hər dərsin sonunda praktiki tapşırıqlar və müəllim rəyi.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-sm-6 wow fadeInUp" data-wow-delay="0.7s">
+                <div class="service-item text-center pt-3">
+                    <div class="p-4">
+                        <i class="fa fa-3x fa-book-open text-primary mb-4"></i>
+                        <h5 class="mb-3">Geniş Kitabxana</h5>
+                        <p>Zəngin dərs materialları, mənbə kodları və elektron vəsaitlər.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Service End -->
+
+<!-- About Start -->
+<div class="container-xxl py-5">
+    <div class="container">
+        <div class="row g-5">
+            <div class="col-lg-6 wow fadeInUp" data-wow-delay="0.1s" style="min-height: 400px;">
+                <div class="position-relative h-100">
+                    <img class="img-fluid position-absolute w-100 h-100" src="~/img/about.jpg" alt="About" style="object-fit: cover;">
+                </div>
+            </div>
+            <div class="col-lg-6 wow fadeInUp" data-wow-delay="0.3s">
+                <h6 class="section-title bg-white text-start text-primary pe-3">Haqqımızda</h6>
+                <h1 class="mb-4">eLEARNING Platformasına Xoş Gəlmisiniz</h1>
+                <p class="mb-4">Biz sizə ən qabaqcıl texnoloji bilikləri əlçatan və keyfiyyətli formada təqdim edirik. Məqsədimiz hər kəsin müasir əmək bazarında tələb olunan biliklərə yiyələnməsini təmin etməkdir.</p>
+                <div class="row gy-2 gx-4 mb-4">
+                    <div class="col-sm-6">
+                        <p class="mb-0"><i class="fa fa-arrow-right text-primary me-2"></i>Peşəkar Təlimçilər</p>
+                    </div>
+                    <div class="col-sm-6">
+                        <p class="mb-0"><i class="fa fa-arrow-right text-primary me-2"></i>Daimi Dəstək və Mentorluq</p>
+                    </div>
+                    <div class="col-sm-6">
+                        <p class="mb-0"><i class="fa fa-arrow-right text-primary me-2"></i>Sertifikat Təminatı</p>
+                    </div>
+                    <div class="col-sm-6">
+                        <p class="mb-0"><i class="fa fa-arrow-right text-primary me-2"></i>Real Layihələr Üzərində Təcrübə</p>
+                    </div>
+                </div>
+                <a class="btn btn-primary py-3 px-5 mt-2" asp-controller="Home" asp-action="About">Daha Ətraflı</a>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- About End -->
+
+<!-- Categories Start -->
+<div class="container-xxl py-5 category">
+    <div class="container">
+        <div class="text-center wow fadeInUp" data-wow-delay="0.1s">
+            <h6 class="section-title bg-white text-center text-primary px-3">Kateqoriyalar</h6>
+            <h1 class="mb-5">Kurs Kateqoriyaları</h1>
+        </div>
+        <div class="row g-3">
+            @foreach (var cat in Model.Categories)
+            {
+                <div class="col-lg-3 col-md-6 wow zoomIn" data-wow-delay="0.1s">
+                    <div class="card border-0 shadow-sm h-100 text-center p-4 rounded-3 category-item">
+                        <div class="mb-3">
+                            <i class="fa fa-layer-group fa-3x text-primary"></i>
+                        </div>
+                        <h5 class="mb-2">@cat.Name</h5>
+                        <p class="text-muted small mb-3">@cat.Description</p>
+                        <span class="badge bg-light text-primary py-2 px-3 mb-3">@(cat.CourseCount) Kurs</span>
+                        <a asp-controller="Courses" asp-action="Index" asp-route-categoryId="@cat.Id" class="btn btn-outline-primary btn-sm rounded-pill">
+                            Kurslara bax <i class="fa fa-arrow-right ms-1"></i>
+                        </a>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+<!-- Categories End -->
+
+<!-- Courses Start -->
+<div class="container-xxl py-5">
+    <div class="container">
+        <div class="text-center wow fadeInUp" data-wow-delay="0.1s">
+            <h6 class="section-title bg-white text-center text-primary px-3">Kurslar</h6>
+            <h1 class="mb-5">Populyar Kurslarımız</h1>
+        </div>
+        <div class="row g-4 justify-content-center">
+            @foreach (var course in Model.PopularCourses)
+            {
+                <div class="col-lg-4 col-md-6 wow fadeInUp" data-wow-delay="0.1s">
+                    <div class="course-item bg-light shadow-sm rounded-3 overflow-hidden">
+                        <div class="position-relative overflow-hidden" style="height: 220px;">
+                            <img class="img-fluid w-100 h-100" style="object-fit: cover;" src="~/@(string.IsNullOrEmpty(course.ImageUrl) ? "img/course-1.jpg" : course.ImageUrl)" alt="@course.Title">
+                            <div class="w-100 d-flex justify-content-center position-absolute bottom-0 start-0 mb-4">
+                                <a asp-controller="Courses" asp-action="Details" asp-route-id="@course.Id" class="flex-shrink-0 btn btn-sm btn-primary px-3 border-end" style="border-radius: 30px 0 0 30px;">Ətraflı Oxu</a>
+                                <a asp-controller="Courses" asp-action="Details" asp-route-id="@course.Id" class="flex-shrink-0 btn btn-sm btn-primary px-3" style="border-radius: 0 30px 30px 0;">Qoşul</a>
+                            </div>
+                        </div>
+                        <div class="text-center p-4 pb-0">
+                            <h3 class="mb-0 text-primary">₼@course.Price.ToString("0.00")</h3>
+                            <div class="mb-3">
+                                <small class="fa fa-star text-warning"></small>
+                                <small class="fa fa-star text-warning"></small>
+                                <small class="fa fa-star text-warning"></small>
+                                <small class="fa fa-star text-warning"></small>
+                                <small class="fa fa-star text-warning"></small>
+                                <small>(@course.Rating.ToString("0.0"))</small>
+                            </div>
+                            <h5 class="mb-4">@course.Title</h5>
+                        </div>
+                        <div class="d-flex border-top">
+                            <small class="flex-fill text-center border-end py-2"><i class="fa fa-user-tie text-primary me-2"></i>@(course.Instructor?.FullName ?? "Təlimçi")</small>
+                            <small class="flex-fill text-center border-end py-2"><i class="fa fa-clock text-primary me-2"></i>@course.DurationHours Saat</small>
+                            <small class="flex-fill text-center py-2"><i class="fa fa-user text-primary me-2"></i>@course.StudentCount Tələbə</small>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+        <div class="text-center mt-5">
+            <a asp-controller="Courses" asp-action="Index" class="btn btn-primary py-3 px-5 rounded-pill">Bütün Kurslara Bax <i class="fa fa-arrow-right ms-2"></i></a>
+        </div>
+    </div>
+</div>
+<!-- Courses End -->
+
+<!-- Team Start -->
+<div class="container-xxl py-5">
+    <div class="container">
+        <div class="text-center wow fadeInUp" data-wow-delay="0.1s">
+            <h6 class="section-title bg-white text-center text-primary px-3">Müəllimlərimiz</h6>
+            <h1 class="mb-5">Təcrübəli Təlimçilər</h1>
+        </div>
+        <div class="row g-4">
+            @foreach (var ins in Model.Instructors)
+            {
+                <div class="col-lg-3 col-md-6 wow fadeInUp" data-wow-delay="0.1s">
+                    <div class="team-item bg-light shadow-sm rounded-3 overflow-hidden text-center">
+                        <div class="overflow-hidden" style="height: 260px;">
+                            <img class="img-fluid w-100 h-100" style="object-fit: cover;" src="~/@(string.IsNullOrEmpty(ins.ImageUrl) ? "img/team-1.jpg" : ins.ImageUrl)" alt="@ins.FullName">
+                        </div>
+                        <div class="position-relative d-flex justify-content-center" style="margin-top: -23px;">
+                            <div class="bg-light d-flex justify-content-center pt-2 px-1 rounded-pill shadow-sm">
+                                <a class="btn btn-sm-square btn-primary mx-1" href="@(ins.FacebookUrl ?? "#")"><i class="fab fa-facebook-f"></i></a>
+                                <a class="btn btn-sm-square btn-primary mx-1" href="@(ins.TwitterUrl ?? "#")"><i class="fab fa-twitter"></i></a>
+                                <a class="btn btn-sm-square btn-primary mx-1" href="@(ins.InstagramUrl ?? "#")"><i class="fab fa-instagram"></i></a>
+                            </div>
+                        </div>
+                        <div class="text-center p-4">
+                            <h5 class="mb-0">@ins.FullName</h5>
+                            <small class="text-primary font-weight-bold">@ins.Designation</small>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+<!-- Team End -->
+
+<!-- Testimonial Start -->
+<div class="container-xxl py-5 wow fadeInUp" data-wow-delay="0.1s">
+    <div class="container">
+        <div class="text-center">
+            <h6 class="section-title bg-white text-center text-primary px-3">Rəylər</h6>
+            <h1 class="mb-5">Tələbələrimiz Nə Deyir?</h1>
+        </div>
+        <div class="owl-carousel testimonial-carousel position-relative">
+            @foreach (var test in Model.Testimonials)
+            {
+                <div class="testimonial-item text-center bg-light p-4 rounded-3 shadow-sm">
+                    <img class="border rounded-circle p-2 mx-auto mb-3" src="~/@(string.IsNullOrEmpty(test.ImageUrl) ? "img/testimonial-1.jpg" : test.ImageUrl)" style="width: 80px; height: 80px; object-fit: cover;" alt="@test.ClientName">
+                    <h5 class="mb-0">@test.ClientName</h5>
+                    <p class="text-primary font-weight-bold">@test.Profession</p>
+                    <div class="testimonial-text bg-white text-center p-4 rounded-3 shadow-sm">
+                        <p class="mb-0">@test.Comment</p>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+<!-- Testimonial End -->

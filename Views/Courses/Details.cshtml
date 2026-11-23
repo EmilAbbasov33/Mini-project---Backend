@@ -1,0 +1,155 @@
+@model CourseDetailViewModel
+@{
+    ViewData["Title"] = Model.Course.Title;
+}
+
+<!-- Header Start -->
+<div class="container-fluid bg-primary py-5 mb-5 page-header">
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-10 text-center">
+                <h1 class="display-4 text-white animated slideInDown">@Model.Course.Title</h1>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb justify-content-center">
+                        <li class="breadcrumb-item"><a class="text-white" asp-controller="Home" asp-action="Index">Əsas səhifə</a></li>
+                        <li class="breadcrumb-item"><a class="text-white" asp-controller="Courses" asp-action="Index">Kurslar</a></li>
+                        <li class="breadcrumb-item text-white active" aria-current="page">@Model.Course.Title</li>
+                    </ol>
+                </nav>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Header End -->
+
+<div class="container-xxl py-5">
+    <div class="container">
+        <div class="row g-5">
+            <!-- Main Content -->
+            <div class="col-lg-8">
+                <div class="mb-5 overflow-hidden rounded-3 shadow-sm">
+                    <img class="img-fluid w-100" style="max-height: 450px; object-fit: cover;" src="~/@(string.IsNullOrEmpty(Model.Course.ImageUrl) ? "img/course-1.jpg" : Model.Course.ImageUrl)" alt="@Model.Course.Title">
+                </div>
+
+                <div class="mb-4">
+                    <span class="badge bg-primary text-white py-2 px-3 mb-2">@(Model.Course.Category?.Name ?? "Ümumi")</span>
+                    <h2 class="mb-3">@Model.Course.Title</h2>
+                    <div class="d-flex align-items-center mb-4">
+                        <div class="text-warning me-2">
+                            <i class="fa fa-star"></i>
+                            <i class="fa fa-star"></i>
+                            <i class="fa fa-star"></i>
+                            <i class="fa fa-star"></i>
+                            <i class="fa fa-star"></i>
+                        </div>
+                        <span class="text-muted">(@Model.Course.Rating.ToString("0.0") reytinq) | </span>
+                        <span class="text-muted ms-2"><i class="fa fa-user me-1 text-primary"></i>@Model.Course.StudentCount tələbə qeydiyyatdan keçib</span>
+                    </div>
+                </div>
+
+                <div class="card border-0 shadow-sm p-4 rounded-3 mb-5">
+                    <h4 class="mb-3">Kurs Haqqında</h4>
+                    <p class="lead" style="white-space: pre-line;">@Model.Course.Description</p>
+                </div>
+
+                <!-- Instructor Info -->
+                @if (Model.Course.Instructor != null)
+                {
+                    <div class="card border-0 shadow-sm p-4 rounded-3 mb-5">
+                        <h4 class="mb-4">Təlimçi</h4>
+                        <div class="d-flex align-items-center">
+                            <img class="rounded-circle me-4 shadow-sm" style="width: 100px; height: 100px; object-fit: cover;" src="~/@(string.IsNullOrEmpty(Model.Course.Instructor.ImageUrl) ? "img/team-1.jpg" : Model.Course.Instructor.ImageUrl)" alt="@Model.Course.Instructor.FullName">
+                            <div>
+                                <h5 class="mb-1">@Model.Course.Instructor.FullName</h5>
+                                <p class="text-primary font-weight-bold mb-2">@Model.Course.Instructor.Designation</p>
+                                <p class="text-muted mb-0">@Model.Course.Instructor.Bio</p>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <!-- Sidebar / Enrollment Card -->
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-sm p-4 rounded-3 sticky-top" style="top: 100px;">
+                    <div class="text-center mb-4 pb-3 border-bottom">
+                        <h2 class="text-primary mb-0">₼@Model.Course.Price.ToString("0.00")</h2>
+                        <span class="text-muted">Tam kurs və ömürlük giriş</span>
+                    </div>
+
+                    <ul class="list-unstyled mb-4">
+                        <li class="d-flex justify-content-between py-2 border-bottom">
+                            <span><i class="fa fa-clock text-primary me-2"></i>Müddət:</span>
+                            <span class="fw-bold">@Model.Course.DurationHours Saat</span>
+                        </li>
+                        <li class="d-flex justify-content-between py-2 border-bottom">
+                            <span><i class="fa fa-layer-group text-primary me-2"></i>Kateqoriya:</span>
+                            <span class="fw-bold">@(Model.Course.Category?.Name ?? "Ümumi")</span>
+                        </li>
+                        <li class="d-flex justify-content-between py-2 border-bottom">
+                            <span><i class="fa fa-user-tie text-primary me-2"></i>Təlimçi:</span>
+                            <span class="fw-bold">@(Model.Course.Instructor?.FullName ?? "Təyin olunmayıb")</span>
+                        </li>
+                        <li class="d-flex justify-content-between py-2 border-bottom">
+                            <span><i class="fa fa-certificate text-primary me-2"></i>Sertifikat:</span>
+                            <span class="fw-bold text-success">Bəli</span>
+                        </li>
+                        <li class="d-flex justify-content-between py-2">
+                            <span><i class="fa fa-globe text-primary me-2"></i>Format:</span>
+                            <span class="fw-bold">Onlayn</span>
+                        </li>
+                    </ul>
+
+                    @if (Model.IsUserEnrolled)
+                    {
+                        <div class="alert alert-success text-center mb-0" role="alert">
+                            <i class="fa fa-check-circle me-2"></i>Siz bu kursa uğurla yazılmısınız!
+                        </div>
+                    }
+                    else if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <form asp-controller="Courses" asp-action="Enroll" method="post">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="courseId" value="@Model.Course.Id" />
+                            <button type="submit" class="btn btn-primary w-100 py-3 rounded-pill fw-bold">
+                                Kursa Yazıl (Qoşul) <i class="fa fa-arrow-right ms-2"></i>
+                            </button>
+                        </form>
+                    }
+                    else
+                    {
+                        <a asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Url.Action("Details", new { id = Model.Course.Id })"
+                           class="btn btn-primary w-100 py-3 rounded-pill fw-bold text-center">
+                            Daxil Ol və Qoşul <i class="fa fa-sign-in-alt ms-2"></i>
+                        </a>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Related Courses -->
+        @if (Model.RelatedCourses.Any())
+        {
+            <div class="row mt-5 pt-5 border-top">
+                <div class="col-12 mb-4">
+                    <h3 class="mb-0">Oxşar Kurslar</h3>
+                </div>
+                @foreach (var rc in Model.RelatedCourses)
+                {
+                    <div class="col-lg-4 col-md-6 mb-4">
+                        <div class="course-item bg-light shadow-sm rounded-3 overflow-hidden">
+                            <div class="position-relative overflow-hidden" style="height: 180px;">
+                                <img class="img-fluid w-100 h-100" style="object-fit: cover;" src="~/@(string.IsNullOrEmpty(rc.ImageUrl) ? "img/course-1.jpg" : rc.ImageUrl)" alt="@rc.Title">
+                            </div>
+                            <div class="p-3 text-center">
+                                <h4 class="text-primary mb-1">₼@rc.Price.ToString("0.00")</h4>
+                                <h6 class="mb-2">@rc.Title</h6>
+                                <a asp-action="Details" asp-route-id="@rc.Id" class="btn btn-sm btn-outline-primary rounded-pill px-3">Bax</a>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</div>

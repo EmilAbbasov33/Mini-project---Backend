@@ -1,0 +1,32 @@
+@using ElearningMvc.Common
+@model IPagedResult
+@{
+    // Keep every current query-string value (search, category, ...) and only swap the page number.
+    string PageUrl(int page)
+    {
+        var query = Context.Request.Query
+            .Where(q => !string.Equals(q.Key, "page", StringComparison.OrdinalIgnoreCase))
+            .ToDictionary(q => q.Key, q => q.Value.ToString());
+        query["page"] = page.ToString();
+        return Context.Request.Path + Microsoft.AspNetCore.Http.QueryString.Create(query!).ToUriComponent();
+    }
+}
+@if (Model.TotalPages > 1)
+{
+    <nav aria-label="Səhifələr" class="mt-4">
+        <ul class="pagination justify-content-center mb-0">
+            <li class="page-item @(Model.Page == 1 ? "disabled" : "")">
+                <a class="page-link" href="@PageUrl(Model.Page - 1)" aria-label="Əvvəlki">&laquo;</a>
+            </li>
+            @for (var p = 1; p <= Model.TotalPages; p++)
+            {
+                <li class="page-item @(p == Model.Page ? "active" : "")">
+                    <a class="page-link" href="@PageUrl(p)">@p</a>
+                </li>
+            }
+            <li class="page-item @(Model.Page == Model.TotalPages ? "disabled" : "")">
+                <a class="page-link" href="@PageUrl(Model.Page + 1)" aria-label="Növbəti">&raquo;</a>
+            </li>
+        </ul>
+    </nav>
+}

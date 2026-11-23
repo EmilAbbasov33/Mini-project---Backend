@@ -1,0 +1,61 @@
+@using Microsoft.AspNetCore.Authorization
+@inject IAuthorizationService AuthorizationService
+<!-- Navbar Start -->
+<nav class="navbar navbar-expand-lg bg-white navbar-light shadow sticky-top p-0">
+    <a asp-controller="Home" asp-action="Index" class="navbar-brand d-flex align-items-center px-4 px-lg-5">
+        <h2 class="m-0 text-primary"><i class="fa fa-book me-3"></i>eLEARNING</h2>
+    </a>
+    <button type="button" class="navbar-toggler me-4" data-bs-toggle="collapse" data-bs-target="#navbarCollapse">
+        <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarCollapse">
+        <div class="navbar-nav ms-auto p-4 p-lg-0">
+            <a asp-controller="Home" asp-action="Index" class="nav-item nav-link">Home</a>
+            <a asp-controller="Home" asp-action="About" class="nav-item nav-link">About</a>
+            <a asp-controller="Courses" asp-action="Index" class="nav-item nav-link">Courses</a>
+            <div class="nav-item dropdown">
+                <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">Pages</a>
+                <div class="dropdown-menu fade-down m-0">
+                    <a asp-controller="Team" asp-action="Index" class="dropdown-item">Our Team</a>
+                    <a asp-controller="Testimonial" asp-action="Index" class="dropdown-item">Testimonial</a>
+                </div>
+            </div>
+            <a asp-controller="Home" asp-action="Contact" class="nav-item nav-link">Contact</a>
+
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <div class="nav-item dropdown d-flex align-items-center px-3">
+                    <a href="#" class="nav-link dropdown-toggle text-dark font-weight-bold" data-bs-toggle="dropdown">
+                        <i class="fa fa-user-circle me-1 text-primary"></i>@(User.Identity.Name ?? "Hesab")
+                    </a>
+                    <div class="dropdown-menu fade-down m-0">
+                        @if ((await AuthorizationService.AuthorizeAsync(User, Permissions.AdminPanel)).Succeeded)
+                        {
+                            <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index" class="dropdown-item text-danger fw-bold">
+                                <i class="fa fa-cogs me-2"></i>Admin Panel
+                            </a>
+                            <div class="dropdown-divider"></div>
+                        }
+                        <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="dropdown-item text-danger">
+                                <i class="fa fa-sign-out-alt me-2"></i>Çıxış
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <a asp-controller="Account" asp-action="Login" class="nav-item nav-link text-primary fw-bold">Daxil ol</a>
+            }
+        </div>
+        @if (User.Identity?.IsAuthenticated != true)
+        {
+            <a asp-controller="Account" asp-action="Register" class="btn btn-primary py-4 px-lg-5 d-none d-lg-block">
+                Qeydiyyat<i class="fa fa-arrow-right ms-3"></i>
+            </a>
+        }
+    </div>
+</nav>
+<!-- Navbar End -->
