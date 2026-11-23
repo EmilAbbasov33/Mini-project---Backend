@@ -36,11 +36,7 @@
                     <h2 class="mb-3">@Model.Course.Title</h2>
                     <div class="d-flex align-items-center mb-4">
                         <div class="text-warning me-2">
-                            <i class="fa fa-star"></i>
-                            <i class="fa fa-star"></i>
-                            <i class="fa fa-star"></i>
-                            <i class="fa fa-star"></i>
-                            <i class="fa fa-star"></i>
+                            <partial name="_RatingStars" model='new RatingStarsModel(Model.Course.Rating, "i")' />
                         </div>
                         <span class="text-muted">(@Model.Course.Rating.ToString("0.0") reytinq) | </span>
                         <span class="text-muted ms-2"><i class="fa fa-user me-1 text-primary"></i>@Model.Course.StudentCount tələbə qeydiyyatdan keçib</span>

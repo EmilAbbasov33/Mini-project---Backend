@@ -81,11 +81,7 @@
                                 <span class="badge bg-primary text-white mb-2">@(course.Category?.Name ?? "Ümumi")</span>
                                 <h3 class="mb-0 text-primary">₼@course.Price.ToString("0.00")</h3>
                                 <div class="mb-3">
-                                    <small class="fa fa-star text-warning"></small>
-                                    <small class="fa fa-star text-warning"></small>
-                                    <small class="fa fa-star text-warning"></small>
-                                    <small class="fa fa-star text-warning"></small>
-                                    <small class="fa fa-star text-warning"></small>
+                                    <partial name="_RatingStars" model='new RatingStarsModel(course.Rating, "small", "text-warning")' />
                                     <small>(@course.Rating.ToString("0.0"))</small>
                                 </div>
                                 <h5 class="mb-4">@course.Title</h5>

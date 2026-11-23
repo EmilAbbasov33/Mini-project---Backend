@@ -1,0 +1,16 @@
+@model RatingStarsModel
+@{
+    // 5.0 → 5 full; 4.5–4.9 → 4 full + half; 4.0–4.4 → 4 full + empty.
+    var rating = Math.Clamp(Model.Rating, 0, 5);
+    var full = (int)Math.Floor(rating);
+    var half = rating - full >= 0.5;
+    var empty = 5 - full - (half ? 1 : 0);
+    var extra = string.IsNullOrEmpty(Model.ExtraCss) ? "" : " " + Model.ExtraCss;
+    var classes = Enumerable.Repeat("fa fa-star", full)
+        .Concat(half ? ["fa fa-star-half-alt"] : [])
+        .Concat(Enumerable.Repeat("far fa-star", empty));
+}
+@foreach (var css in classes)
+{
+    @Html.Raw($"<{Model.Tag} class=\"{css}{extra}\"></{Model.Tag}>\n")
+}
