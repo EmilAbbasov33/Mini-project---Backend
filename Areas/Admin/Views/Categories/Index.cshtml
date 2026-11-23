@@ -16,7 +16,6 @@
                 <thead class="table-light">
                     <tr>
                         <th>#</th>
-                        <th>Şəkil</th>
                         <th>Ad</th>
                         <th>Təsvir</th>
                         <th>Kurs Sayı</th>
@@ -28,7 +27,7 @@
                     @if (!Model.Any())
                     {
                         <tr>
-                            <td colspan="7" class="text-center py-5 text-muted">Heç bir kateqoriya tapılmadı.</td>
+                            <td colspan="6" class="text-center py-5 text-muted">Heç bir kateqoriya tapılmadı.</td>
                         </tr>
                     }
                     else
@@ -38,10 +37,6 @@
                         {
                             <tr>
                                 <td>@(count++)</td>
-                                <td>
-                                    <img src="~/@(string.IsNullOrEmpty(cat.ImageUrl) ? "img/cat-1.jpg" : cat.ImageUrl)"
-                                         alt="@cat.Name" class="rounded shadow-sm" style="width: 50px; height: 50px; object-fit: cover;">
-                                </td>
                                 <td class="fw-bold">@cat.Name</td>
                                 <td>@(cat.Description ?? "-")</td>
                                 <td>

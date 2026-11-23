@@ -15,7 +15,6 @@ public static class InputModelMappings
         Id = category.Id,
         Name = category.Name,
         Description = category.Description,
-        ExistingImageUrl = category.ImageUrl,
         IsActive = category.IsActive
     };
 

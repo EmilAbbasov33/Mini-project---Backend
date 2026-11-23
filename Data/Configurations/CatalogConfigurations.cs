@@ -20,7 +20,6 @@ public class CategoryConfiguration : IEntityTypeConfiguration<Category>
     {
         entity.Property(c => c.Name).HasMaxLength(Lengths.Name);
         entity.Property(c => c.Description).HasMaxLength(Lengths.Text);
-        entity.Property(c => c.ImageUrl).HasMaxLength(Lengths.Url);
     }
 }
 

@@ -124,10 +124,10 @@ public static class DbSeeder
         {
             var categories = new List<Category>
             {
-                new() { Name = "Veb Proqramlaşdırma", Description = "Backend və Full-Stack texnologiyaları", ImageUrl = "img/cat-1.jpg" },
-                new() { Name = "Qrafik və UI/UX Dizayn", Description = "Figma, Adobe XD və müasir interfeyslər", ImageUrl = "img/cat-2.jpg" },
-                new() { Name = "Mobil Tətbiqlər", Description = "Flutter, iOS və Android inkişafı", ImageUrl = "img/cat-3.jpg" },
-                new() { Name = "Rəqəmsal Marketinq", Description = "SEO, SMM və brend idarəçiliyi", ImageUrl = "img/cat-4.jpg" }
+                new() { Name = "Veb Proqramlaşdırma", Description = "Backend və Full-Stack texnologiyaları" },
+                new() { Name = "Qrafik və UI/UX Dizayn", Description = "Figma, Adobe XD və müasir interfeyslər" },
+                new() { Name = "Mobil Tətbiqlər", Description = "Flutter, iOS və Android inkişafı" },
+                new() { Name = "Rəqəmsal Marketinq", Description = "SEO, SMM və brend idarəçiliyi" }
             };
             await context.Categories.AddRangeAsync(categories);
             await context.SaveChangesAsync();

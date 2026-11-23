@@ -9,10 +9,8 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ElearningMvc.Services.Implementations;
 
-public class CategoryService(AppDbContext context, IFileService fileService) : ICategoryService
+public class CategoryService(AppDbContext context) : ICategoryService
 {
-    private const string ImageFolder = "categories";
-
     public async Task<IReadOnlyList<CategorySummary>> GetAllCategoriesAsync(bool activeOnly = false, CancellationToken ct = default)
     {
         var query = context.Categories.AsQueryable();
@@ -23,7 +21,7 @@ public class CategoryService(AppDbContext context, IFileService fileService) : I
 
         return await query
             .OrderBy(c => c.Name)
-            .Select(c => new CategorySummary(c.Id, c.Name, c.Description, c.ImageUrl, c.IsActive, c.Courses.Count))
+            .Select(c => new CategorySummary(c.Id, c.Name, c.Description, c.IsActive, c.Courses.Count))
             .ToListAsync(ct);
     }
 
@@ -32,13 +30,11 @@ public class CategoryService(AppDbContext context, IFileService fileService) : I
 
     public async Task<OperationResult> CreateCategoryAsync(CategoryInputModel model, CancellationToken ct = default)
     {
-        using var image = await ImageReplacement.BeginAsync(fileService, model.ImageFile, currentUrl: null, ImageFolder, ct);
-        var category = new Category { ImageUrl = image.Url };
+        var category = new Category();
         model.ApplyTo(category);
 
         context.Categories.Add(category);
         await context.SaveChangesAsync(ct);
-        image.Commit();
         return OperationResult.Success();
     }
 
@@ -47,12 +43,9 @@ public class CategoryService(AppDbContext context, IFileService fileService) : I
         var category = await context.Categories.FirstOrDefaultAsync(c => c.Id == model.Id, ct);
         if (category == null) return OperationResult.NotFound("Kateqoriya tapılmadı.");
 
-        using var image = await ImageReplacement.BeginAsync(fileService, model.ImageFile, category.ImageUrl, ImageFolder, ct);
-        category.ImageUrl = image.Url;
         model.ApplyTo(category);
 
         await context.SaveChangesAsync(ct);
-        image.Commit();
         return OperationResult.Success();
     }
 
@@ -66,7 +59,6 @@ public class CategoryService(AppDbContext context, IFileService fileService) : I
 
         context.Categories.Remove(category);
         await context.SaveChangesAsync(ct);
-        fileService.DeleteFile(category.ImageUrl);
         return OperationResult.Success();
     }
 }

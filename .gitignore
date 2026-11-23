@@ -483,3 +483,6 @@ $RECYCLE.BIN/
 
 # Files uploaded through the admin panel at runtime
 wwwroot/uploads/
+
+# graphify output (local, regenerated)
+graphify-out/
