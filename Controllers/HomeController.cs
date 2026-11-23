@@ -13,7 +13,8 @@ public class HomeController(
     ICourseService courseService,
     IInstructorService instructorService,
     ITestimonialService testimonialService,
-    IContactService contactService) : Controller
+    IContactService contactService,
+    ISiteSettingsService siteSettingsService) : Controller
 {
     [HttpGet]
     public async Task<IActionResult> Index(CancellationToken ct)
@@ -23,7 +24,8 @@ public class HomeController(
             Categories = await categoryService.GetAllCategoriesAsync(activeOnly: true, ct),
             PopularCourses = await courseService.GetPopularCoursesAsync(count: 6, ct),
             Instructors = await instructorService.GetHomePageInstructorsAsync(ct),
-            Testimonials = await testimonialService.GetAllTestimonialsAsync(activeOnly: true, ct)
+            Testimonials = await testimonialService.GetAllTestimonialsAsync(activeOnly: true, ct),
+            Settings = await siteSettingsService.GetAsync(ct)
         };
 
         return View(model);
