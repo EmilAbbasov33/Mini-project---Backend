@@ -34,7 +34,8 @@ public static class InputModelMappings
         ExistingImageUrl = instructor.ImageUrl,
         FacebookUrl = instructor.FacebookUrl,
         TwitterUrl = instructor.TwitterUrl,
-        InstagramUrl = instructor.InstagramUrl
+        InstagramUrl = instructor.InstagramUrl,
+        ShowOnHomePage = instructor.ShowOnHomePage
     };
 
     public static void ApplyTo(this InstructorInputModel model, Instructor instructor)
@@ -45,6 +46,7 @@ public static class InputModelMappings
         instructor.FacebookUrl = model.FacebookUrl;
         instructor.TwitterUrl = model.TwitterUrl;
         instructor.InstagramUrl = model.InstagramUrl;
+        instructor.ShowOnHomePage = model.ShowOnHomePage;
     }
 
     public static CourseInputModel ToInputModel(this Course course) => new()

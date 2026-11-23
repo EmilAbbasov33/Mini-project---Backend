@@ -16,11 +16,18 @@ public class InstructorService(AppDbContext context, IFileService fileService) :
     public async Task<IReadOnlyList<Instructor>> GetAllInstructorsAsync(CancellationToken ct = default) =>
         await context.Instructors.AsNoTracking().OrderBy(i => i.FullName).ToListAsync(ct);
 
+    public async Task<IReadOnlyList<Instructor>> GetHomePageInstructorsAsync(CancellationToken ct = default) =>
+        await context.Instructors
+                     .AsNoTracking()
+                     .Where(i => i.ShowOnHomePage)
+                     .OrderBy(i => i.FullName)
+                     .ToListAsync(ct);
+
     public async Task<IReadOnlyList<InstructorListItem>> GetInstructorListAsync(CancellationToken ct = default) =>
         await context.Instructors
             .OrderBy(i => i.FullName)
             .Select(i => new InstructorListItem(
-                i.Id, i.FullName, i.Designation, i.ImageUrl, i.FacebookUrl, i.TwitterUrl, i.InstagramUrl, i.Courses.Count))
+                i.Id, i.FullName, i.Designation, i.ImageUrl, i.FacebookUrl, i.TwitterUrl, i.InstagramUrl, i.Courses.Count, i.ShowOnHomePage))
             .ToListAsync(ct);
 
     public async Task<Instructor?> GetInstructorByIdAsync(int id, CancellationToken ct = default) =>

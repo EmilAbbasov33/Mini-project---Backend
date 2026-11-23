@@ -22,7 +22,7 @@ public class HomeController(
         {
             Categories = await categoryService.GetAllCategoriesAsync(activeOnly: true, ct),
             PopularCourses = await courseService.GetPopularCoursesAsync(count: 6, ct),
-            Instructors = await instructorService.GetAllInstructorsAsync(ct),
+            Instructors = await instructorService.GetHomePageInstructorsAsync(ct),
             Testimonials = await testimonialService.GetAllTestimonialsAsync(activeOnly: true, ct)
         };
 

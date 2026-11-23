@@ -10,6 +10,7 @@ public class Instructor
     public string? FacebookUrl { get; set; }
     public string? TwitterUrl { get; set; }
     public string? InstagramUrl { get; set; }
+    public bool ShowOnHomePage { get; set; } = true;
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
     public ICollection<Course> Courses { get; set; } = new List<Course>();

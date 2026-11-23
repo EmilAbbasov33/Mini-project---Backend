@@ -31,4 +31,6 @@ public class InstructorInputModel
 
     [Url(ErrorMessage = "Düzgün link daxil edin."), StringLength(500)]
     public string? InstagramUrl { get; set; }
+
+    public bool ShowOnHomePage { get; set; } = true;
 }

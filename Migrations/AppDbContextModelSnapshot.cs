@@ -341,6 +341,9 @@ namespace ElearningMvc.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
 
+                    b.Property<bool>("ShowOnHomePage")
+                        .HasColumnType("bit");
+
                     b.Property<string>("TwitterUrl")
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");

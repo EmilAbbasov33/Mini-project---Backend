@@ -12,7 +12,8 @@ public sealed record InstructorListItem(
     string? FacebookUrl,
     string? TwitterUrl,
     string? InstagramUrl,
-    int CourseCount);
+    int CourseCount,
+    bool ShowOnHomePage = true);
 
 /// <summary>Input for the _RatingStars partial: <paramref name="Tag"/> is the element used per star ("small" or "i").</summary>
 public sealed record RatingStarsModel(double Rating, string Tag, string ExtraCss = "");
