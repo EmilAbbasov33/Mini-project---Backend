@@ -252,24 +252,21 @@ public static class DbSeeder
                     ClientName = "Əli Hüseynov",
                     Profession = "Junior Software Developer",
                     Comment = "Bu platformadakı dərslər sayəsində ilk proqramçı işimi tapdım! Müəllimlər hər detalı incəliyinə qədər izah edirlər.",
-                    ImageUrl = "img/testimonial-1.jpg",
-                    Rating = 5.0
+                    ImageUrl = "img/testimonial-1.jpg"
                 },
                 new()
                 {
                     ClientName = "Leyla Kərimova",
                     Profession = "UI/UX Dizayner",
                     Comment = "Praktiki tapşırıqlar və rəylər inanılmaz dərəcədə faydalı oldu. Hamıya tövsiyə edirəm!",
-                    ImageUrl = "img/testimonial-2.jpg",
-                    Rating = 5.0
+                    ImageUrl = "img/testimonial-2.jpg"
                 },
                 new()
                 {
                     ClientName = "Murad Rzayev",
                     Profession = "Frontend Mühəndisi",
                     Comment = "Layihələrin strukturu və Clean Code yanaşması tədrisin ən güclü cəhətidir.",
-                    ImageUrl = "img/testimonial-3.jpg",
-                    Rating = 5.0
+                    ImageUrl = "img/testimonial-3.jpg"
                 }
             };
             await context.Testimonials.AddRangeAsync(testimonials);

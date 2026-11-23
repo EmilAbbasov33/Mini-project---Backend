@@ -80,7 +80,6 @@ public static class InputModelMappings
         Profession = testimonial.Profession,
         Comment = testimonial.Comment,
         ExistingImageUrl = testimonial.ImageUrl,
-        Rating = testimonial.Rating,
         IsActive = testimonial.IsActive
     };
 
@@ -89,7 +88,6 @@ public static class InputModelMappings
         testimonial.ClientName = model.ClientName;
         testimonial.Profession = model.Profession;
         testimonial.Comment = model.Comment;
-        testimonial.Rating = model.Rating;
         testimonial.IsActive = model.IsActive;
     }
 

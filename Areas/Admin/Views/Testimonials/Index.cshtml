@@ -20,7 +20,6 @@
                         <th>Məzun/Tələbə</th>
                         <th>Vəzifə</th>
                         <th>Rəy</th>
-                        <th>Reytinq</th>
                         <th>Status</th>
                         <th class="text-end">Əməliyyatlar</th>
                     </tr>
@@ -29,7 +28,7 @@
                     @if (!Model.Any())
                     {
                         <tr>
-                            <td colspan="8" class="text-center py-5 text-muted">Heç bir rəy tapılmadı.</td>
+                            <td colspan="7" class="text-center py-5 text-muted">Heç bir rəy tapılmadı.</td>
                         </tr>
                     }
                     else
@@ -46,9 +45,6 @@
                                 <td class="fw-bold">@test.ClientName</td>
                                 <td>@test.Profession</td>
                                 <td><small class="text-muted text-truncate d-inline-block" style="max-width: 250px;">@test.Comment</small></td>
-                                <td>
-                                    <span class="text-warning"><i class="fa fa-star me-1"></i>@test.Rating.ToString("0.0")</span>
-                                </td>
                                 <td>
                                     @if (test.IsActive)
                                     {
