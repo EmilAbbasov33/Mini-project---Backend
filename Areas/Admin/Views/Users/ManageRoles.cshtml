@@ -1,0 +1,50 @@
+@model ManageUserRolesInputModel
+@{
+    ViewData["Title"] = $"{Model.UserName} - Rolları Tənzimlə";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm rounded-3">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <div>
+                    <h5 class="m-0 fw-bold"><i class="fa fa-user-tag text-primary me-2"></i>İstifadəçi Rollarını Tənzimlə</h5>
+                    <small class="text-muted">@Model.UserEmail</small>
+                </div>
+                <a asp-action="Index" class="btn btn-sm btn-outline-secondary rounded-pill">
+                    <i class="fa fa-arrow-left me-1"></i>Geri Qayıt
+                </a>
+            </div>
+            <div class="card-body p-4">
+                <form asp-action="ManageRoles" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="userId" value="@Model.UserId" />
+
+                    <p class="text-muted mb-3">Bu istifadəçiyə aid olacaq rolları işarələyin:</p>
+
+                    <div class="list-group mb-4">
+                        @for (int i = 0; i < Model.Roles.Count; i++)
+                        {
+                            <label class="list-group-item d-flex align-items-center">
+                                <input class="form-check-input me-3" type="checkbox"
+                                       name="selectedRoles" value="@Model.Roles[i].RoleName"
+                                       @(Model.Roles[i].IsSelected ? "checked" : "") />
+                                <div>
+                                    <span class="fw-bold">@Model.Roles[i].RoleName</span>
+                                    @if (Model.Roles[i].RoleName == AppRoles.SuperAdmin)
+                                    {
+                                        <span class="badge bg-danger ms-2">Tam İnzibatçı</span>
+                                    }
+                                </div>
+                            </label>
+                        }
+                    </div>
+
+                    <button type="submit" class="btn btn-primary rounded-pill w-100 py-2 fw-bold">
+                        <i class="fa fa-save me-1"></i>Rolları Yadda Saxla
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

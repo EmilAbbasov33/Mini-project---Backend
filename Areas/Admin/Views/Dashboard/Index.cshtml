@@ -1,0 +1,185 @@
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard - İcmal";
+}
+
+<!-- Stats Overview Cards -->
+<div class="row g-4 mb-4">
+    <div class="col-xl-2 col-md-4 col-sm-6">
+        <div class="card stat-card shadow-sm p-3 bg-white text-dark">
+            <div class="d-flex align-items-center">
+                <div class="rounded-circle bg-primary bg-opacity-10 p-3 text-primary me-3">
+                    <i class="fa fa-graduation-cap fa-2x"></i>
+                </div>
+                <div>
+                    <h3 class="mb-0 fw-bold">@Model.TotalCourses</h3>
+                    <small class="text-muted">Kurslar</small>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-2 col-md-4 col-sm-6">
+        <div class="card stat-card shadow-sm p-3 bg-white text-dark">
+            <div class="d-flex align-items-center">
+                <div class="rounded-circle bg-info bg-opacity-10 p-3 text-info me-3">
+                    <i class="fa fa-layer-group fa-2x"></i>
+                </div>
+                <div>
+                    <h3 class="mb-0 fw-bold">@Model.TotalCategories</h3>
+                    <small class="text-muted">Kateqoriyalar</small>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-2 col-md-4 col-sm-6">
+        <div class="card stat-card shadow-sm p-3 bg-white text-dark">
+            <div class="d-flex align-items-center">
+                <div class="rounded-circle bg-success bg-opacity-10 p-3 text-success me-3">
+                    <i class="fa fa-chalkboard-teacher fa-2x"></i>
+                </div>
+                <div>
+                    <h3 class="mb-0 fw-bold">@Model.TotalInstructors</h3>
+                    <small class="text-muted">Təlimçilər</small>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-2 col-md-4 col-sm-6">
+        <div class="card stat-card shadow-sm p-3 bg-white text-dark">
+            <div class="d-flex align-items-center">
+                <div class="rounded-circle bg-warning bg-opacity-10 p-3 text-warning me-3">
+                    <i class="fa fa-users fa-2x"></i>
+                </div>
+                <div>
+                    <h3 class="mb-0 fw-bold">@Model.TotalStudents</h3>
+                    <small class="text-muted">Tələbələr</small>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-2 col-md-4 col-sm-6">
+        <div class="card stat-card shadow-sm p-3 bg-white text-dark">
+            <div class="d-flex align-items-center">
+                <div class="rounded-circle bg-secondary bg-opacity-10 p-3 text-secondary me-3">
+                    <i class="fa fa-user-check fa-2x"></i>
+                </div>
+                <div>
+                    <h3 class="mb-0 fw-bold">@Model.TotalEnrollments</h3>
+                    <small class="text-muted">Qeydiyyatlar</small>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-2 col-md-4 col-sm-6">
+        <div class="card stat-card shadow-sm p-3 bg-white text-dark">
+            <div class="d-flex align-items-center">
+                <div class="rounded-circle bg-danger bg-opacity-10 p-3 text-danger me-3">
+                    <i class="fa fa-envelope fa-2x"></i>
+                </div>
+                <div>
+                    <h3 class="mb-0 fw-bold text-danger">@Model.UnreadMessages</h3>
+                    <small class="text-muted">Yeni Mesaj</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Tables: Recent Activity -->
+<div class="row g-4">
+    <!-- Recent Enrollments -->
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm rounded-3 h-100">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <h6 class="m-0 fw-bold text-dark"><i class="fa fa-user-check text-primary me-2"></i>Son Qeydiyyatlar</h6>
+                <a asp-area="Admin" asp-controller="Enrollments" asp-action="Index" class="btn btn-sm btn-outline-primary rounded-pill">Hamısına bax</a>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Tələbə</th>
+                                <th>Kurs</th>
+                                <th>Tarix</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (!Model.RecentEnrollments.Any())
+                            {
+                                <tr>
+                                    <td colspan="3" class="text-center py-4 text-muted">Hələ heç bir qeydiyyat yoxdur.</td>
+                                </tr>
+                            }
+                            else
+                            {
+                                @foreach (var en in Model.RecentEnrollments)
+                                {
+                                    <tr>
+                                        <td class="fw-bold">@(en.AppUser?.FullName ?? en.AppUser?.Email ?? "İstifadəçi")</td>
+                                        <td>@(en.Course?.Title ?? "Kurs")</td>
+                                        <td><small class="text-muted">@en.EnrolledAt.ToString("dd.MM.yyyy HH:mm")</small></td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Contact Messages -->
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm rounded-3 h-100">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <h6 class="m-0 fw-bold text-dark"><i class="fa fa-envelope text-primary me-2"></i>Son Müraciətlər</h6>
+                <a asp-area="Admin" asp-controller="Messages" asp-action="Index" class="btn btn-sm btn-outline-primary rounded-pill">Hamısına bax</a>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Göndərən</th>
+                                <th>Mövzu</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (!Model.RecentMessages.Any())
+                            {
+                                <tr>
+                                    <td colspan="3" class="text-center py-4 text-muted">Hələ heç bir mesaj daxil olmayıb.</td>
+                                </tr>
+                            }
+                            else
+                            {
+                                @foreach (var msg in Model.RecentMessages)
+                                {
+                                    <tr>
+                                        <td>
+                                            <div class="fw-bold">@msg.Name</div>
+                                            <small class="text-muted">@msg.Email</small>
+                                        </td>
+                                        <td>@msg.Subject</td>
+                                        <td>
+                                            @if (msg.IsRead)
+                                            {
+                                                <span class="badge bg-secondary">Oxunub</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-danger">Yeni</span>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

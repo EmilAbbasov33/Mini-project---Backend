@@ -1,0 +1,74 @@
+@using ElearningMvc.Common
+@model PagedResult<ContactMessage>
+@{
+    ViewData["Title"] = "Müraciətlər";
+}
+
+<div class="card border-0 shadow-sm rounded-3">
+    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+        <h5 class="m-0 fw-bold"><i class="fa fa-envelope text-primary me-2"></i>Əlaqə Müraciətləri</h5>
+        <span class="badge bg-primary">Cəmi: @Model.TotalCount</span>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>#</th>
+                        <th>Ad və Email</th>
+                        <th>Mövzu</th>
+                        <th>Tarix</th>
+                        <th>Status</th>
+                        <th class="text-end">Əməliyyatlar</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.Items.Any())
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center py-5 text-muted">Heç bir müraciət tapılmadı.</td>
+                        </tr>
+                    }
+                    else
+                    {
+                        int count = 1;
+                        @foreach (var msg in Model.Items)
+                        {
+                            <tr class="@(!msg.IsRead ? "table-light fw-bold" : "")">
+                                <td>@(count++)</td>
+                                <td>
+                                    <div>@msg.Name</div>
+                                    <small class="text-muted fw-normal">@msg.Email</small>
+                                </td>
+                                <td>@msg.Subject</td>
+                                <td><small class="text-muted fw-normal">@msg.CreatedAt.ToString("dd.MM.yyyy HH:mm")</small></td>
+                                <td>
+                                    @if (msg.IsRead)
+                                    {
+                                        <span class="badge bg-secondary">Oxunub</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger">Yeni</span>
+                                    }
+                                </td>
+                                <td class="text-end">
+                                    <a asp-action="Details" asp-route-id="@msg.Id" class="btn btn-sm btn-outline-primary rounded-pill me-1">
+                                        <i class="fa fa-eye me-1"></i>Bax
+                                    </a>
+                                    <form asp-action="Delete" asp-route-id="@msg.Id" method="post" class="d-inline" onsubmit="return confirm('Bu mesajı silmək istədiyinizdən əminsiniz?');">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill">
+                                            <i class="fa fa-trash"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <partial name="_Pager" model="Model" />
+</div>

@@ -1,0 +1,56 @@
+@using ElearningMvc.Common
+@model PagedResult<Enrollment>
+@{
+    ViewData["Title"] = "Kurs Qeydiyyatları";
+}
+
+<div class="card border-0 shadow-sm rounded-3">
+    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+        <h5 class="m-0 fw-bold"><i class="fa fa-user-check text-primary me-2"></i>Tələbə Kurs Qeydiyyatları</h5>
+        <span class="badge bg-primary">Cəmi: @Model.TotalCount</span>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>#</th>
+                        <th>Tələbə</th>
+                        <th>Email</th>
+                        <th>Kurs</th>
+                        <th>Qiymət</th>
+                        <th>Qeydiyyat Tarixi</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.Items.Any())
+                    {
+                        <tr>
+                            <td colspan="7" class="text-center py-5 text-muted">Hələ heç bir tələbə qeydiyyatdan keçməyib.</td>
+                        </tr>
+                    }
+                    else
+                    {
+                        int count = 1;
+                        @foreach (var en in Model.Items)
+                        {
+                            <tr>
+                                <td>@(count++)</td>
+                                <td class="fw-bold">@(en.AppUser?.FullName ?? "İstifadəçi")</td>
+                                <td><a href="mailto:@en.AppUser?.Email">@en.AppUser?.Email</a></td>
+                                <td>@(en.Course?.Title ?? "Kurs")</td>
+                                <td class="text-primary fw-bold">₼@(en.Course?.Price.ToString("0.00") ?? "0.00")</td>
+                                <td><small class="text-muted">@en.EnrolledAt.ToString("dd.MM.yyyy HH:mm")</small></td>
+                                <td>
+                                    <span class="badge bg-success">@en.Status</span>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <partial name="_Pager" model="Model" />
+</div>

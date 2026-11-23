@@ -1,0 +1,100 @@
+@using ElearningMvc.Common
+@using Microsoft.AspNetCore.Authorization
+@inject IAuthorizationService AuthorizationService
+@functions {
+    private async Task<bool> Can(string policy) => (await AuthorizationService.AuthorizeAsync(User, policy)).Succeeded;
+}
+@model PagedResult<Course>
+@{
+    ViewData["Title"] = "Kurslar";
+}
+
+<div class="card border-0 shadow-sm rounded-3">
+    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+        <h5 class="m-0 fw-bold"><i class="fa fa-graduation-cap text-primary me-2"></i>Bütün Kurslar</h5>
+        @if (await Can(Permissions.Courses.Create))
+        {
+            <a asp-action="Create" class="btn btn-primary rounded-pill btn-sm">
+                <i class="fa fa-plus me-1"></i>Yeni Kurs
+            </a>
+        }
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>#</th>
+                        <th>Şəkil</th>
+                        <th>Başlıq</th>
+                        <th>Kateqoriya</th>
+                        <th>Təlimçi</th>
+                        <th>Qiymət</th>
+                        <th>Müddət</th>
+                        <th>Tələbə</th>
+                        <th>Populyar</th>
+                        <th class="text-end">Əməliyyatlar</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.Items.Any())
+                    {
+                        <tr>
+                            <td colspan="10" class="text-center py-5 text-muted">Heç bir kurs tapılmadı.</td>
+                        </tr>
+                    }
+                    else
+                    {
+                        int count = 1;
+                        @foreach (var course in Model.Items)
+                        {
+                            <tr>
+                                <td>@(count++)</td>
+                                <td>
+                                    <img src="~/@(string.IsNullOrEmpty(course.ImageUrl) ? "img/course-1.jpg" : course.ImageUrl)"
+                                         alt="@course.Title" class="rounded shadow-sm" style="width: 55px; height: 40px; object-fit: cover;">
+                                </td>
+                                <td class="fw-bold">@course.Title</td>
+                                <td>
+                                    <span class="badge bg-light text-primary">@(course.Category?.Name ?? "-")</span>
+                                </td>
+                                <td>@(course.Instructor?.FullName ?? "-")</td>
+                                <td class="text-primary fw-bold">₼@course.Price.ToString("0.00")</td>
+                                <td>@course.DurationHours Saat</td>
+                                <td><i class="fa fa-user text-muted me-1"></i>@course.StudentCount</td>
+                                <td>
+                                    @if (course.IsPopular)
+                                    {
+                                        <span class="badge bg-success">Bəli</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">Xeyr</span>
+                                    }
+                                </td>
+                                <td class="text-end">
+                                    @if (await Can(Permissions.Courses.Edit))
+                                    {
+                                        <a asp-action="Edit" asp-route-id="@course.Id" class="btn btn-sm btn-outline-warning rounded-pill me-1">
+                                            <i class="fa fa-edit me-1"></i>Redaktə
+                                        </a>
+                                    }
+                                    @if (await Can(Permissions.Courses.Delete))
+                                    {
+                                        <form asp-action="Delete" asp-route-id="@course.Id" method="post" class="d-inline" onsubmit="return confirm('Bu kursu silmək istədiyinizdən əminsiniz?');">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill">
+                                                <i class="fa fa-trash"></i>
+                                            </button>
+                                        </form>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <partial name="_Pager" model="Model" />
+</div>

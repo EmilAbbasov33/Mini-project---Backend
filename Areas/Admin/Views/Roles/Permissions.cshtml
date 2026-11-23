@@ -1,0 +1,81 @@
+@model ManagePermissionsViewModel
+@{
+    ViewData["Title"] = $"{Model.RoleName} - Səlahiyyətləri İdarə Et";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="card border-0 shadow-sm rounded-3">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <div>
+                    <h5 class="m-0 fw-bold">
+                        <i class="fa fa-key text-primary me-2"></i>
+                        <span>@Model.RoleName</span> Rolunun Səlahiyyətləri
+                    </h5>
+                    <small class="text-muted">Bu rola malik istifadəçilərin edə biləcəyi əməliyyatları seçin</small>
+                </div>
+                <a asp-action="Index" class="btn btn-sm btn-outline-secondary rounded-pill">
+                    <i class="fa fa-arrow-left me-1"></i>Geri Qayıt
+                </a>
+            </div>
+            <div class="card-body p-4">
+                <form asp-action="Permissions" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="roleId" value="@Model.RoleId" />
+
+                    <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
+                        <span class="fw-bold text-dark">Bütün icazələri tənzimləyin:</span>
+                        <button type="button" class="btn btn-sm btn-outline-primary rounded-pill" onclick="toggleAllPermissions(true)">
+                            <i class="fa fa-check-double me-1"></i>Hamısını Seç
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill" onclick="toggleAllPermissions(false)">
+                            <i class="fa fa-times me-1"></i>Seçimi Təmizlə
+                        </button>
+                    </div>
+
+                    <div class="row g-4">
+                        @foreach (var (groupName, permissions) in Model.GroupedPermissions)
+                        {
+                            <div class="col-md-6">
+                                <div class="card border h-100 shadow-none">
+                                    <div class="card-header bg-light py-2 fw-bold text-dark">
+                                        <i class="fa fa-folder-open text-primary me-2"></i>@groupName
+                                    </div>
+                                    <div class="card-body py-2">
+                                        @foreach (var perm in permissions)
+                                        {
+                                            <div class="form-check my-2">
+                                                <input class="form-check-input perm-checkbox" type="checkbox"
+                                                       name="selectedPermissions" value="@perm.PermissionValue"
+                                                       id="perm_@perm.PermissionValue" @(perm.IsSelected ? "checked" : "") />
+                                                <label class="form-check-label" for="perm_@perm.PermissionValue">
+                                                    @perm.DisplayName
+                                                </label>
+                                            </div>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+
+                    <div class="mt-4 pt-3 border-top text-end">
+                        <button type="submit" class="btn btn-primary rounded-pill px-5 py-2 fw-bold">
+                            <i class="fa fa-save me-1"></i>Səlahiyyətləri Yadda Saxla
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function toggleAllPermissions(select) {
+            document.querySelectorAll('.perm-checkbox').forEach(cb => {
+                cb.checked = select;
+            });
+        }
+    </script>
+}
