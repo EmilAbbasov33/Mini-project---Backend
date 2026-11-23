@@ -1,0 +1,132 @@
+@model SiteSettingInputModel
+@{
+    ViewData["Title"] = "Sayt Ayarları";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="card border-0 shadow-sm rounded-3">
+            <div class="card-header bg-white py-3">
+                <h5 class="m-0 fw-bold"><i class="fa fa-cogs text-primary me-2"></i>Sayt Parametrləri və Məzmun</h5>
+            </div>
+            <div class="card-body p-4">
+                <form asp-action="Edit" method="post" enctype="multipart/form-data">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="Id" />
+                    <input type="hidden" asp-for="ExistingAboutImageUrl" />
+
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                    <!-- Əlaqə məlumatları -->
+                    <h6 class="fw-bold text-primary border-bottom pb-2 mb-3">
+                        <i class="fa fa-address-book me-2"></i>Əlaqə Məlumatları (Footer)
+                    </h6>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-4">
+                            <label asp-for="Address" class="form-label fw-bold">Ünvan</label>
+                            <input asp-for="Address" class="form-control" />
+                            <span asp-validation-for="Address" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="Phone" class="form-label fw-bold">Telefon</label>
+                            <input asp-for="Phone" class="form-control" />
+                            <span asp-validation-for="Phone" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="Email" class="form-label fw-bold">Email</label>
+                            <input asp-for="Email" class="form-control" />
+                            <span asp-validation-for="Email" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <!-- Sosial şəbəkə linkləri -->
+                    <h6 class="fw-bold text-primary border-bottom pb-2 mb-3">
+                        <i class="fa fa-share-alt me-2"></i>Sosial Şəbəkələr (Footer)
+                    </h6>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-3">
+                            <label asp-for="TwitterUrl" class="form-label fw-bold">Twitter/X Linki</label>
+                            <input asp-for="TwitterUrl" class="form-control" placeholder="https://... və ya #" />
+                            <span asp-validation-for="TwitterUrl" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-3">
+                            <label asp-for="FacebookUrl" class="form-label fw-bold">Facebook Linki</label>
+                            <input asp-for="FacebookUrl" class="form-control" placeholder="https://... və ya #" />
+                            <span asp-validation-for="FacebookUrl" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-3">
+                            <label asp-for="YoutubeUrl" class="form-label fw-bold">YouTube Linki</label>
+                            <input asp-for="YoutubeUrl" class="form-control" placeholder="https://... və ya #" />
+                            <span asp-validation-for="YoutubeUrl" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-3">
+                            <label asp-for="LinkedinUrl" class="form-label fw-bold">LinkedIn Linki</label>
+                            <input asp-for="LinkedinUrl" class="form-control" placeholder="https://... və ya #" />
+                            <span asp-validation-for="LinkedinUrl" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <!-- Müəllif hüququ və Bülleten -->
+                    <h6 class="fw-bold text-primary border-bottom pb-2 mb-3">
+                        <i class="fa fa-copyright me-2"></i>Müəllif Hüququ və Bülleten
+                    </h6>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-4">
+                            <label asp-for="CopyrightHolder" class="form-label fw-bold">Müəllif Hüququ Sahibi</label>
+                            <input asp-for="CopyrightHolder" class="form-control" />
+                            <span asp-validation-for="CopyrightHolder" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-8">
+                            <label asp-for="CopyrightText" class="form-label fw-bold">Müəllif Hüququ Mətni</label>
+                            <input asp-for="CopyrightText" class="form-control" />
+                            <span asp-validation-for="CopyrightText" class="text-danger small"></span>
+                        </div>
+                        <div class="col-12">
+                            <label asp-for="NewsletterText" class="form-label fw-bold">Yeniliklər (Bülleten) Mətni</label>
+                            <input asp-for="NewsletterText" class="form-control" />
+                            <span asp-validation-for="NewsletterText" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <!-- Haqqımızda bloku -->
+                    <h6 class="fw-bold text-primary border-bottom pb-2 mb-3">
+                        <i class="fa fa-info-circle me-2"></i>Haqqımızda Bloku (Əsas Səhifə)
+                    </h6>
+                    <div class="row g-3 mb-4">
+                        <div class="col-12">
+                            <label asp-for="AboutTitle" class="form-label fw-bold">Başlıq</label>
+                            <input asp-for="AboutTitle" class="form-control" />
+                            <span asp-validation-for="AboutTitle" class="text-danger small"></span>
+                        </div>
+                        <div class="col-12">
+                            <label asp-for="AboutText" class="form-label fw-bold">Mətn</label>
+                            <textarea asp-for="AboutText" class="form-control" rows="3"></textarea>
+                            <span asp-validation-for="AboutText" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            @if (!string.IsNullOrEmpty(Model.ExistingAboutImageUrl))
+                            {
+                                <div class="mb-2">
+                                    <label class="form-label fw-bold d-block">Mövcud Şəkil:</label>
+                                    <img src="~/@Model.ExistingAboutImageUrl" alt="About" class="rounded shadow-sm" style="max-height: 120px; object-fit: cover;">
+                                </div>
+                            }
+                            <label asp-for="AboutImageFile" class="form-label fw-bold">Şəkil Seçin</label>
+                            <input asp-for="AboutImageFile" type="file" class="form-control" accept="image/*" />
+                            <span asp-validation-for="AboutImageFile" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="AboutPoints" class="form-label fw-bold">Üstünlük Bəndləri (Hər sətirdə 1 bənd)</label>
+                            <textarea asp-for="AboutPoints" class="form-control" rows="4"></textarea>
+                            <span asp-validation-for="AboutPoints" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary rounded-pill w-100 py-2 fw-bold">
+                        <i class="fa fa-save me-1"></i>Parametrləri Yadda Saxla
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

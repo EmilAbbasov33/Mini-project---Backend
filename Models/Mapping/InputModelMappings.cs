@@ -108,4 +108,40 @@ public static class InputModelMappings
         Subject = model.Subject,
         Message = model.Message
     };
+
+    public static SiteSettingInputModel ToInputModel(this SiteSetting s) => new()
+    {
+        Id = s.Id,
+        Address = s.Address,
+        Phone = s.Phone,
+        Email = s.Email,
+        TwitterUrl = s.TwitterUrl,
+        FacebookUrl = s.FacebookUrl,
+        YoutubeUrl = s.YoutubeUrl,
+        LinkedinUrl = s.LinkedinUrl,
+        CopyrightHolder = s.CopyrightHolder,
+        CopyrightText = s.CopyrightText,
+        NewsletterText = s.NewsletterText,
+        AboutTitle = s.AboutTitle,
+        AboutText = s.AboutText,
+        ExistingAboutImageUrl = s.AboutImageUrl,
+        AboutPoints = s.AboutPoints
+    };
+
+    public static void ApplyTo(this SiteSettingInputModel model, SiteSetting s)
+    {
+        s.Address = model.Address.Trim();
+        s.Phone = model.Phone.Trim();
+        s.Email = model.Email.Trim();
+        s.TwitterUrl = string.IsNullOrWhiteSpace(model.TwitterUrl) ? null : model.TwitterUrl.Trim();
+        s.FacebookUrl = string.IsNullOrWhiteSpace(model.FacebookUrl) ? null : model.FacebookUrl.Trim();
+        s.YoutubeUrl = string.IsNullOrWhiteSpace(model.YoutubeUrl) ? null : model.YoutubeUrl.Trim();
+        s.LinkedinUrl = string.IsNullOrWhiteSpace(model.LinkedinUrl) ? null : model.LinkedinUrl.Trim();
+        s.CopyrightHolder = model.CopyrightHolder.Trim();
+        s.CopyrightText = model.CopyrightText.Trim();
+        s.NewsletterText = model.NewsletterText.Trim();
+        s.AboutTitle = model.AboutTitle.Trim();
+        s.AboutText = model.AboutText.Trim();
+        s.AboutPoints = model.AboutPoints.Trim();
+    }
 }

@@ -272,5 +272,12 @@ public static class DbSeeder
             await context.Testimonials.AddRangeAsync(testimonials);
             await context.SaveChangesAsync();
         }
+
+        // 9. Seed SiteSettings
+        if (!await context.SiteSettings.AnyAsync())
+        {
+            context.SiteSettings.Add(new SiteSetting());
+            await context.SaveChangesAsync();
+        }
     }
 }

@@ -152,6 +152,14 @@
                         </a>
                     </li>
                 }
+                @if (await Can(Permissions.Settings.Manage))
+                {
+                    <li>
+                        <a asp-area="Admin" asp-controller="Settings" asp-action="Edit" class="nav-link">
+                            <i class="fa fa-cogs"></i>Sayt ayarları
+                        </a>
+                    </li>
+                }
                 <li class="my-2 border-top border-secondary opacity-50"></li>
                 <li>
                     <a asp-area="" asp-controller="Home" asp-action="Index" class="nav-link text-warning" target="_blank">

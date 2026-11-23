@@ -48,6 +48,11 @@ public static class Permissions
         public const string Manage = "Permissions.Users.Manage";
     }
 
+    public static class Settings
+    {
+        public const string Manage = "Permissions.Settings.Manage";
+    }
+
     public static List<string> GetAllPermissions()
     {
         return
@@ -62,7 +67,8 @@ public static class Permissions
             Messages.Manage,
             Enrollments.View,
             Roles.Manage,
-            Users.Manage
+            Users.Manage,
+            Settings.Manage
         ];
     }
 
@@ -77,7 +83,8 @@ public static class Permissions
             ["Müraciətlər"] = [Messages.Manage],
             ["Qeydiyyatlar"] = [Enrollments.View],
             ["Rollar"] = [Roles.Manage],
-            ["İstifadəçilər"] = [Users.Manage]
+            ["İstifadəçilər"] = [Users.Manage],
+            ["Sayt ayarları"] = [Settings.Manage]
         };
     }
 }
