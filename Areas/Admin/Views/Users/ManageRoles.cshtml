@@ -31,7 +31,7 @@
                                        @(Model.Roles[i].IsSelected ? "checked" : "") />
                                 <div>
                                     <span class="fw-bold">@Model.Roles[i].RoleName</span>
-                                    @if (Model.Roles[i].RoleName == AppRoles.SuperAdmin)
+                                    @if (Model.Roles[i].RoleName == nameof(Roles.SuperAdmin))
                                     {
                                         <span class="badge bg-danger ms-2">Tam İnzibatçı</span>
                                     }

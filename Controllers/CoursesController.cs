@@ -1,4 +1,3 @@
-using ElearningMvc.Extensions;
 using System.Security.Claims;
 using ElearningMvc.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;

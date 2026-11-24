@@ -1,9 +1,6 @@
 using System.Security.Claims;
-using ElearningMvc.Common;
 using ElearningMvc.Data;
-using ElearningMvc.Extensions;
 using ElearningMvc.Models.Entities;
-using ElearningMvc.Security;
 using ElearningMvc.Services.Interfaces;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -75,7 +72,7 @@ public class RoleService(
         var role = await roleManager.FindByIdAsync(model.Id!);
         if (role == null) return OperationResult.NotFound("Rol tapılmadı.");
 
-        if (AppRoles.Protected.Contains(role.Name!) && model.Name != role.Name)
+        if (role.Name.IsProtectedRole() && model.Name != role.Name)
         {
             return OperationResult.Failure($"{role.Name} sistem rolunun adı dəyişdirilə bilməz.");
         }
@@ -92,7 +89,7 @@ public class RoleService(
         var role = await roleManager.FindByIdAsync(roleId);
         if (role == null) return OperationResult.NotFound("Rol tapılmadı.");
 
-        if (AppRoles.Protected.Contains(role.Name!))
+        if (role.Name.IsProtectedRole())
         {
             return OperationResult.Failure($"{role.Name} sistemi təmin edən əsas roldur və silinə bilməz.");
         }
@@ -116,14 +113,14 @@ public class RoleService(
         var existingClaimValues = existingClaims.Where(c => c.Type == AppClaimTypes.Permission).Select(c => c.Value).ToHashSet();
 
         var groupedDict = Permissions.GetGroupedPermissions();
-        var resultGrouped = new Dictionary<string, List<PermissionSelection>>();
+        var resultGrouped = new Dictionary<string, List<PermissionSelectionVM>>();
 
         foreach (var (groupName, permissionValues) in groupedDict)
         {
-            var list = new List<PermissionSelection>();
+            var list = new List<PermissionSelectionVM>();
             foreach (var perm in permissionValues)
             {
-                list.Add(new PermissionSelection
+                list.Add(new PermissionSelectionVM
                 {
                     PermissionValue = perm,
                     DisplayName = perm.Replace("Permissions.", "").Replace(".", " - "),
@@ -147,12 +144,12 @@ public class RoleService(
         var role = await roleManager.FindByIdAsync(roleId);
         if (role == null) return OperationResult.NotFound("Rol tapılmadı.");
 
-        if (role.Name == AppRoles.SuperAdmin)
+        if (role.Name == nameof(Roles.SuperAdmin))
         {
             return OperationResult.Failure("SuperAdmin rolu bütün icazələrə avtomatik malikdir və dəyişdirilə bilməz.");
         }
 
-        if (!actor.IsInRole(AppRoles.SuperAdmin) && actor.IsInRole(role.Name!))
+        if (!actor.IsInRole(nameof(Roles.SuperAdmin)) && actor.IsInRole(role.Name!))
         {
             return OperationResult.Failure("Özünüzün aid olduğunuz rolun icazələrini dəyişə bilməzsiniz.");
         }

@@ -33,7 +33,7 @@
                         <tr>
                             <td>@(count++)</td>
                             <td class="fw-bold">
-                                <span class="badge @(role.Name == AppRoles.SuperAdmin ? "bg-danger" : "bg-primary") px-3 py-2">
+                                <span class="badge @(role.Name == nameof(Roles.SuperAdmin) ? "bg-danger" : "bg-primary") px-3 py-2">
                                     <i class="fa fa-shield-alt me-1"></i>@role.Name
                                 </span>
                             </td>
@@ -50,7 +50,7 @@
                             </td>
                             <td class="text-end">
                                 @* SuperAdmin always has every permission, so it has nothing to configure. *@
-                                @if (role.Name != AppRoles.SuperAdmin)
+                                @if (role.Name != nameof(Roles.SuperAdmin))
                                 {
                                     <a asp-action="Permissions" asp-route-id="@role.Id" class="btn btn-sm btn-outline-primary rounded-pill me-1" title="İcazələri Tənzimlə">
                                         <i class="fa fa-key me-1"></i>Səlahiyyətlər
@@ -58,7 +58,7 @@
                                     <a asp-action="Edit" asp-route-id="@role.Id" class="btn btn-sm btn-outline-warning rounded-pill me-1">
                                         <i class="fa fa-edit me-1"></i>Redaktə
                                     </a>
-                                    @if (!AppRoles.Protected.Contains(role.Name))
+                                    @if (!role.Name.IsProtectedRole())
                                     {
                                         <form asp-action="Delete" asp-route-id="@role.Id" method="post" class="d-inline" onsubmit="return confirm('Bu rolu silmək istədiyinizdən əminsiniz?');">
                                             @Html.AntiForgeryToken()

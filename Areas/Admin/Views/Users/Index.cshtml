@@ -42,7 +42,7 @@
                                 {
                                     @foreach (var r in user.Roles)
                                     {
-                                        <span class="badge @(r == AppRoles.SuperAdmin ? "bg-danger" : "bg-primary") me-1">@r</span>
+                                        <span class="badge @(r == nameof(Roles.SuperAdmin) ? "bg-danger" : "bg-primary") me-1">@r</span>
                                     }
                                 }
                             </td>

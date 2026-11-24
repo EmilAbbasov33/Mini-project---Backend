@@ -1,5 +1,3 @@
-using ElearningMvc.Extensions;
-using ElearningMvc.Security;
 using ElearningMvc.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -7,7 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace ElearningMvc.Areas.Admin.Controllers;
 
 [Area("Admin")]
-[Authorize(Policy = ElearningMvc.Security.Permissions.Roles.Manage)]
+[Authorize(Policy = ElearningMvc.Helpers.Security.Permissions.Roles.Manage)]
 public class RolesController(IRoleService roleService) : Controller
 {
     [HttpGet]

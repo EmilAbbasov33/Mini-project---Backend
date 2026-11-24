@@ -1,6 +1,5 @@
 using System.Security.Claims;
 using ElearningMvc.Models.Entities;
-using ElearningMvc.Security;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -39,9 +38,9 @@ public static class DbSeeder
     {
         var defaultRoles = new List<(string Name, string Description)>
         {
-            (AppRoles.SuperAdmin, "Bütün sistemə tam nəzarət və idarəetmə səlahiyyəti"),
-            (AppRoles.Instructor, "Kurs və tədris materiallarını idarə etmək səlahiyyəti"),
-            (AppRoles.Member, "Saytda qeydiyyatdan keçmiş standart tələbə")
+            (nameof(Roles.SuperAdmin), "Bütün sistemə tam nəzarət və idarəetmə səlahiyyəti"),
+            (nameof(Roles.Instructor), "Kurs və tədris materiallarını idarə etmək səlahiyyəti"),
+            (nameof(Roles.Member), "Saytda qeydiyyatdan keçmiş standart tələbə")
         };
 
         foreach (var (name, desc) in defaultRoles)
@@ -56,7 +55,7 @@ public static class DbSeeder
     private static async Task SeedRolePermissionsAsync(RoleManager<AppRole> roleManager)
     {
         // SuperAdmin always holds every permission.
-        var adminRole = await roleManager.FindByNameAsync(AppRoles.SuperAdmin);
+        var adminRole = await roleManager.FindByNameAsync(nameof(Roles.SuperAdmin));
         if (adminRole != null)
         {
             var existingClaims = await roleManager.GetClaimsAsync(adminRole);
@@ -73,7 +72,7 @@ public static class DbSeeder
 
         // Default permissions for Instructor, applied only while the role has none,
         // so changes an admin makes later are never overwritten.
-        var instructorRole = await roleManager.FindByNameAsync(AppRoles.Instructor);
+        var instructorRole = await roleManager.FindByNameAsync(nameof(Roles.Instructor));
         if (instructorRole != null &&
             !(await roleManager.GetClaimsAsync(instructorRole)).Any(c => c.Type == AppClaimTypes.Permission))
         {
@@ -106,7 +105,7 @@ public static class DbSeeder
             var createResult = await userManager.CreateAsync(adminUser, adminPassword);
             if (createResult.Succeeded)
             {
-                await userManager.AddToRoleAsync(adminUser, AppRoles.SuperAdmin);
+                await userManager.AddToRoleAsync(adminUser, nameof(Roles.SuperAdmin));
             }
             else
             {

@@ -1,5 +1,3 @@
-using ElearningMvc.Extensions;
-using ElearningMvc.Security;
 using ElearningMvc.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;

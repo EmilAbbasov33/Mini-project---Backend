@@ -1,4 +1,3 @@
-using ElearningMvc.Extensions;
 
 var builder = WebApplication.CreateBuilder(args);
 

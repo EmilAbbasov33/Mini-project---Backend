@@ -1,7 +1,5 @@
 using System.Security.Claims;
-using ElearningMvc.Common;
 using ElearningMvc.Models.Entities;
-using ElearningMvc.Security;
 using ElearningMvc.Services.Interfaces;
 using Microsoft.AspNetCore.Identity;
 
@@ -30,7 +28,7 @@ public class AccountService(
             return (false, result.Errors.Select(e => e.Description));
         }
 
-        var roleResult = await userManager.AddToRoleAsync(user, AppRoles.Member);
+        var roleResult = await userManager.AddToRoleAsync(user, nameof(Roles.Member));
         if (!roleResult.Succeeded)
         {
             return (false, roleResult.Errors.Select(e => e.Description));

@@ -1,4 +1,3 @@
-using ElearningMvc.Common;
 using ElearningMvc.Models.Entities;
 
 namespace ElearningMvc.ViewModels.Courses;

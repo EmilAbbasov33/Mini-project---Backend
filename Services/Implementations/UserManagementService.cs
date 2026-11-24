@@ -1,9 +1,6 @@
 using System.Security.Claims;
-using ElearningMvc.Common;
 using ElearningMvc.Data;
-using ElearningMvc.Extensions;
 using ElearningMvc.Models.Entities;
-using ElearningMvc.Security;
 using ElearningMvc.Services.Interfaces;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -53,7 +50,7 @@ public class UserManagementService(
             UserId = user.Id,
             UserName = user.UserName ?? user.Email ?? "",
             UserEmail = user.Email ?? "",
-            Roles = allRoles.Select(r => new UserRoleSelection
+            Roles = allRoles.Select(r => new UserRoleSelectionVM
             {
                 RoleName = r.Name!,
                 IsSelected = userRoles.Contains(r.Name!)
@@ -85,8 +82,8 @@ public class UserManagementService(
         var toRemove = current.Except(desired).ToList();
         var toAdd = desired.Except(current).ToList();
 
-        var touchesSuperAdmin = toRemove.Contains(AppRoles.SuperAdmin) || toAdd.Contains(AppRoles.SuperAdmin);
-        if (touchesSuperAdmin && !actor.IsInRole(AppRoles.SuperAdmin))
+        var touchesSuperAdmin = toRemove.Contains(nameof(Roles.SuperAdmin)) || toAdd.Contains(nameof(Roles.SuperAdmin));
+        if (touchesSuperAdmin && !actor.IsInRole(nameof(Roles.SuperAdmin)))
         {
             return OperationResult.Failure("SuperAdmin rolunu yalnız SuperAdmin təyin edə və ya geri ala bilər.");
         }
@@ -102,8 +99,8 @@ public class UserManagementService(
             return OperationResult.Failure("Sizdə olmayan icazələri daşıyan rolu təyin edə və ya geri ala bilməzsiniz.");
         }
 
-        if (toRemove.Contains(AppRoles.SuperAdmin) &&
-            (await userManager.GetUsersInRoleAsync(AppRoles.SuperAdmin)).Count <= 1)
+        if (toRemove.Contains(nameof(Roles.SuperAdmin)) &&
+            (await userManager.GetUsersInRoleAsync(nameof(Roles.SuperAdmin))).Count <= 1)
         {
             return OperationResult.Failure("Sistemdə ən azı bir SuperAdmin qalmalıdır.");
         }

@@ -206,17 +206,17 @@
 
             <!-- Main Content Container -->
             <div class="p-4 flex-grow-1">
-                @if (TempData[ElearningMvc.Extensions.FlashMessageExtensions.SuccessKey] != null)
+                @if (TempData[ElearningMvc.Helpers.Extensions.FlashMessageExtensions.SuccessKey] != null)
                 {
                     <div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
-                        <i class="fa fa-check-circle me-2"></i>@TempData[ElearningMvc.Extensions.FlashMessageExtensions.SuccessKey]
+                        <i class="fa fa-check-circle me-2"></i>@TempData[ElearningMvc.Helpers.Extensions.FlashMessageExtensions.SuccessKey]
                         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                     </div>
                 }
-                @if (TempData[ElearningMvc.Extensions.FlashMessageExtensions.ErrorKey] != null)
+                @if (TempData[ElearningMvc.Helpers.Extensions.FlashMessageExtensions.ErrorKey] != null)
                 {
                     <div class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert">
-                        <i class="fa fa-exclamation-circle me-2"></i>@TempData[ElearningMvc.Extensions.FlashMessageExtensions.ErrorKey]
+                        <i class="fa fa-exclamation-circle me-2"></i>@TempData[ElearningMvc.Helpers.Extensions.FlashMessageExtensions.ErrorKey]
                         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                     </div>
                 }
