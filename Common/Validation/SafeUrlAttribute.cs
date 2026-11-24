@@ -28,7 +28,7 @@ public sealed class SafeUrlAttribute : ValidationAttribute
             return ValidationResult.Success;
         }
 
-        if (trimmed.StartsWith('/') && !trimmed.StartsWith("//", StringComparison.Ordinal))
+        if (trimmed.StartsWith('/') && !trimmed.StartsWith("//", StringComparison.Ordinal) && !trimmed.StartsWith("/\\", StringComparison.Ordinal))
         {
             return ValidationResult.Success;
         }

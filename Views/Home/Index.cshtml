@@ -17,13 +17,13 @@
                         <div class="container">
                             <div class="row justify-content-start">
                                 <div class="col-sm-10 col-lg-8">
-                                    <h5 class="text-primary text-uppercase mb-3 animated slideInDown">@Html.Raw(slide.Subtitle)</h5>
-                                    <h1 class="display-3 text-white animated slideInDown">@Html.Raw(slide.Title)</h1>
-                                    <p class="fs-5 text-white mb-4 pb-2">@Html.Raw(slide.Text)</p>
-                                    <a class="btn btn-primary py-md-3 px-md-5 me-3 animated slideInLeft" href="@slide.PrimaryButtonUrl">@Html.Raw(slide.PrimaryButtonText)</a>
+                                    <h5 class="text-primary text-uppercase mb-3 animated slideInDown">@slide.Subtitle</h5>
+                                    <h1 class="display-3 text-white animated slideInDown">@slide.Title</h1>
+                                    <p class="fs-5 text-white mb-4 pb-2">@slide.Text</p>
+                                    <a class="btn btn-primary py-md-3 px-md-5 me-3 animated slideInLeft" href="@slide.PrimaryButtonUrl">@slide.PrimaryButtonText</a>
                                     @if (!string.IsNullOrEmpty(slide.SecondaryButtonText) && (!slide.SecondaryButtonGuestsOnly || User.Identity?.IsAuthenticated != true))
                                     {
-                                        <a class="btn btn-light py-md-3 px-md-5 animated slideInRight" href="@slide.SecondaryButtonUrl">@Html.Raw(slide.SecondaryButtonText)</a>
+                                        <a class="btn btn-light py-md-3 px-md-5 animated slideInRight" href="@slide.SecondaryButtonUrl">@slide.SecondaryButtonText</a>
                                     }
                                 </div>
                             </div>
@@ -53,8 +53,8 @@
                         <div class="service-item text-center pt-3">
                             <div class="p-4">
                                 <i class="fa fa-3x @card.IconClass text-primary mb-4"></i>
-                                <h5 class="mb-3">@Html.Raw(card.Title)</h5>
-                                <p>@Html.Raw(card.Text)</p>
+                                <h5 class="mb-3">@card.Title</h5>
+                                <p>@card.Text</p>
                             </div>
                         </div>
                     </div>
@@ -76,13 +76,13 @@
             </div>
             <div class="col-lg-6 wow fadeInUp" data-wow-delay="0.3s">
                 <h6 class="section-title bg-white text-start text-primary pe-3">Haqqımızda</h6>
-                <h1 class="mb-4">@Html.Raw(Model.Settings.AboutTitle)</h1>
-                <p class="mb-4">@Html.Raw(Model.Settings.AboutText)</p>
+                <h1 class="mb-4">@Model.Settings.AboutTitle</h1>
+                <p class="mb-4">@Model.Settings.AboutText</p>
                 <div class="row gy-2 gx-4 mb-4">
                     @foreach (var point in Model.Settings.AboutPointList)
                     {
                         <div class="col-sm-6">
-                            <p class="mb-0"><i class="fa fa-arrow-right text-primary me-2"></i>@Html.Raw(point)</p>
+                            <p class="mb-0"><i class="fa fa-arrow-right text-primary me-2"></i>@point</p>
                         </div>
                     }
                 </div>
