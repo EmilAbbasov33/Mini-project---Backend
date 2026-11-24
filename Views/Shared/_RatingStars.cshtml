@@ -1,4 +1,4 @@
-@model RatingStarsModel
+@model RatingStarsVM
 @{
     // 5.0 → 5 full; 4.5–4.9 → 4 full + half; 4.0–4.4 → 4 full + empty.
     var rating = Math.Clamp(Model.Rating, 0, 5);

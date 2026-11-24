@@ -1,7 +1,6 @@
 using ElearningMvc.Common;
 using ElearningMvc.Data;
 using ElearningMvc.Models.Entities;
-using ElearningMvc.Models.InputModels;
 using ElearningMvc.Models.Mapping;
 using ElearningMvc.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
@@ -26,7 +25,7 @@ public class TestimonialService(AppDbContext context, IFileService fileService) 
     public async Task<Testimonial?> GetTestimonialByIdAsync(int id, CancellationToken ct = default) =>
         await context.Testimonials.AsNoTracking().FirstOrDefaultAsync(t => t.Id == id, ct);
 
-    public async Task<OperationResult> CreateTestimonialAsync(TestimonialInputModel model, CancellationToken ct = default)
+    public async Task<OperationResult> CreateTestimonialAsync(TestimonialVM model, CancellationToken ct = default)
     {
         using var image = await ImageReplacement.BeginAsync(fileService, model.ImageFile, currentUrl: null, ImageFolder, ct);
         var testimonial = new Testimonial { ImageUrl = image.Url };
@@ -38,7 +37,7 @@ public class TestimonialService(AppDbContext context, IFileService fileService) 
         return OperationResult.Success();
     }
 
-    public async Task<OperationResult> UpdateTestimonialAsync(TestimonialInputModel model, CancellationToken ct = default)
+    public async Task<OperationResult> UpdateTestimonialAsync(TestimonialVM model, CancellationToken ct = default)
     {
         var testimonial = await context.Testimonials.FirstOrDefaultAsync(t => t.Id == model.Id, ct);
         if (testimonial == null) return OperationResult.NotFound("Rəy tapılmadı.");

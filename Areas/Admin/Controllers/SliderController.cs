@@ -1,5 +1,4 @@
 using ElearningMvc.Extensions;
-using ElearningMvc.Models.InputModels;
 using ElearningMvc.Models.Mapping;
 using ElearningMvc.Security;
 using ElearningMvc.Services.Interfaces;
@@ -22,12 +21,12 @@ public class SliderController(ISliderService sliderService) : Controller
     [HttpGet]
     public IActionResult Create()
     {
-        return View(new SliderItemInputModel());
+        return View(new SliderItemVM());
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create(SliderItemInputModel model, CancellationToken ct)
+    public async Task<IActionResult> Create(SliderItemVM model, CancellationToken ct)
     {
         if (model.ImageFile == null)
         {
@@ -59,12 +58,12 @@ public class SliderController(ISliderService sliderService) : Controller
             return NotFound();
         }
 
-        return View(item.ToInputModel());
+        return View(item.ToViewModel());
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(SliderItemInputModel model, CancellationToken ct)
+    public async Task<IActionResult> Edit(SliderItemVM model, CancellationToken ct)
     {
         if (!ModelState.IsValid)
         {

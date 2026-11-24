@@ -1,8 +1,8 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace ElearningMvc.Models.InputModels;
+namespace ElearningMvc.ViewModels.Features;
 
-public class FeatureCardInputModel
+public class FeatureCardVM
 {
     public int Id { get; set; }
 

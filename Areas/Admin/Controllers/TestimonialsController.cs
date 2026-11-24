@@ -1,5 +1,4 @@
 using ElearningMvc.Extensions;
-using ElearningMvc.Models.InputModels;
 using ElearningMvc.Models.Mapping;
 using ElearningMvc.Security;
 using ElearningMvc.Services.Interfaces;
@@ -19,11 +18,11 @@ public class TestimonialsController(ITestimonialService testimonialService) : Co
     }
 
     [HttpGet]
-    public IActionResult Create() => View(new TestimonialInputModel());
+    public IActionResult Create() => View(new TestimonialVM());
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create(TestimonialInputModel model, CancellationToken ct)
+    public async Task<IActionResult> Create(TestimonialVM model, CancellationToken ct)
     {
         if (!ModelState.IsValid)
         {
@@ -39,12 +38,12 @@ public class TestimonialsController(ITestimonialService testimonialService) : Co
     public async Task<IActionResult> Edit(int id, CancellationToken ct)
     {
         var entity = await testimonialService.GetTestimonialByIdAsync(id, ct);
-        return entity == null ? NotFound() : View(entity.ToInputModel());
+        return entity == null ? NotFound() : View(entity.ToViewModel());
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(TestimonialInputModel model, CancellationToken ct)
+    public async Task<IActionResult> Edit(TestimonialVM model, CancellationToken ct)
     {
         if (!ModelState.IsValid)
         {

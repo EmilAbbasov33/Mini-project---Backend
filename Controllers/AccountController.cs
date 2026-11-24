@@ -1,5 +1,4 @@
 using ElearningMvc.Extensions;
-using ElearningMvc.Models.InputModels;
 using ElearningMvc.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -17,13 +16,13 @@ public class AccountController(IAccountService accountService) : Controller
             return RedirectToAction("Index", "Home");
         }
 
-        return View(new LoginInputModel { ReturnUrl = returnUrl });
+        return View(new LoginVM { ReturnUrl = returnUrl });
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
     [EnableRateLimiting(ServiceCollectionExtensions.AuthRateLimitPolicy)]
-    public async Task<IActionResult> Login(LoginInputModel model)
+    public async Task<IActionResult> Login(LoginVM model)
     {
         if (!ModelState.IsValid)
         {
@@ -51,13 +50,13 @@ public class AccountController(IAccountService accountService) : Controller
             return RedirectToAction("Index", "Home");
         }
 
-        return View(new RegisterInputModel());
+        return View(new RegisterVM());
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
     [EnableRateLimiting(ServiceCollectionExtensions.AuthRateLimitPolicy)]
-    public async Task<IActionResult> Register(RegisterInputModel model)
+    public async Task<IActionResult> Register(RegisterVM model)
     {
         if (!ModelState.IsValid)
         {

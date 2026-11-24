@@ -1,6 +1,5 @@
 using ElearningMvc.Data;
 using ElearningMvc.Models.Entities;
-using ElearningMvc.Models.ViewModels;
 using ElearningMvc.Services.Interfaces;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -11,9 +10,9 @@ public class DashboardService(
     AppDbContext context,
     UserManager<AppUser> userManager) : IDashboardService
 {
-    public async Task<DashboardViewModel> GetDashboardStatsAsync(CancellationToken ct = default)
+    public async Task<DashboardVM> GetDashboardStatsAsync(CancellationToken ct = default)
     {
-        return new DashboardViewModel
+        return new DashboardVM
         {
             TotalCourses = await context.Courses.CountAsync(ct),
             TotalCategories = await context.Categories.CountAsync(ct),

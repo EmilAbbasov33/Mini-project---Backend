@@ -1,7 +1,6 @@
 using ElearningMvc.Common;
 using ElearningMvc.Data;
 using ElearningMvc.Models.Entities;
-using ElearningMvc.Models.InputModels;
 using ElearningMvc.Models.Mapping;
 using ElearningMvc.Services;
 using ElearningMvc.Services.Interfaces;
@@ -76,7 +75,7 @@ public class CourseService(AppDbContext context, IFileService fileService) : ICo
                             .FirstOrDefaultAsync(c => c.Id == id, ct);
     }
 
-    public async Task<OperationResult> CreateCourseAsync(CourseInputModel model, CancellationToken ct = default)
+    public async Task<OperationResult> CreateCourseAsync(CourseVM model, CancellationToken ct = default)
     {
         var referenceError = await ValidateReferencesAsync(model, ct);
         if (referenceError != null) return OperationResult.Failure(referenceError);
@@ -92,7 +91,7 @@ public class CourseService(AppDbContext context, IFileService fileService) : ICo
         return OperationResult.Success();
     }
 
-    public async Task<OperationResult> UpdateCourseAsync(CourseInputModel model, CancellationToken ct = default)
+    public async Task<OperationResult> UpdateCourseAsync(CourseVM model, CancellationToken ct = default)
     {
         var course = await context.Courses.FirstOrDefaultAsync(c => c.Id == model.Id, ct);
         if (course == null) return OperationResult.NotFound("Kurs tapılmadı.");
@@ -133,7 +132,7 @@ public class CourseService(AppDbContext context, IFileService fileService) : ICo
                             .ToListAsync(ct);
     }
 
-    private async Task<string?> ValidateReferencesAsync(CourseInputModel model, CancellationToken ct)
+    private async Task<string?> ValidateReferencesAsync(CourseVM model, CancellationToken ct)
     {
         if (!await context.Categories.AnyAsync(c => c.Id == model.CategoryId, ct))
             return "Seçilmiş kateqoriya mövcud deyil.";

@@ -1,8 +1,8 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace ElearningMvc.Models.InputModels;
+namespace ElearningMvc.ViewModels.Roles;
 
-public class RoleInputModel
+public class RoleVM
 {
     public string? Id { get; set; }
 

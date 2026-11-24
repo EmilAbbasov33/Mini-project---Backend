@@ -3,8 +3,6 @@ using ElearningMvc.Common;
 using ElearningMvc.Data;
 using ElearningMvc.Extensions;
 using ElearningMvc.Models.Entities;
-using ElearningMvc.Models.InputModels;
-using ElearningMvc.Models.ViewModels;
 using ElearningMvc.Security;
 using ElearningMvc.Services.Interfaces;
 using Microsoft.AspNetCore.Identity;
@@ -17,7 +15,7 @@ public class RoleService(
     RoleManager<AppRole> roleManager,
     UserManager<AppUser> userManager) : IRoleService
 {
-    public async Task<IEnumerable<RoleViewModel>> GetAllRolesAsync()
+    public async Task<IEnumerable<RoleListItemVM>> GetAllRolesAsync()
     {
         var roles = await roleManager.Roles.AsNoTracking().ToListAsync();
 
@@ -33,7 +31,7 @@ public class RoleService(
             .Select(g => new { RoleId = g.Key, Count = g.Count() })
             .ToDictionaryAsync(x => x.RoleId, x => x.Count);
 
-        return roles.Select(role => new RoleViewModel
+        return roles.Select(role => new RoleListItemVM
         {
             Id = role.Id,
             Name = role.Name!,
@@ -43,7 +41,7 @@ public class RoleService(
         }).ToList();
     }
 
-    public async Task<RoleViewModel?> GetRoleByIdAsync(string roleId)
+    public async Task<RoleListItemVM?> GetRoleByIdAsync(string roleId)
     {
         var role = await roleManager.FindByIdAsync(roleId);
         if (role == null) return null;
@@ -51,7 +49,7 @@ public class RoleService(
         var usersInRole = await userManager.GetUsersInRoleAsync(role.Name!);
         var claims = await roleManager.GetClaimsAsync(role);
 
-        return new RoleViewModel
+        return new RoleListItemVM
         {
             Id = role.Id,
             Name = role.Name!,
@@ -61,7 +59,7 @@ public class RoleService(
         };
     }
 
-    public async Task<OperationResult> CreateRoleAsync(RoleInputModel model)
+    public async Task<OperationResult> CreateRoleAsync(RoleVM model)
     {
         if (await roleManager.RoleExistsAsync(model.Name))
         {
@@ -72,7 +70,7 @@ public class RoleService(
         return result.ToOperationResult();
     }
 
-    public async Task<OperationResult> UpdateRoleAsync(RoleInputModel model)
+    public async Task<OperationResult> UpdateRoleAsync(RoleVM model)
     {
         var role = await roleManager.FindByIdAsync(model.Id!);
         if (role == null) return OperationResult.NotFound("Rol tapılmadı.");
@@ -109,7 +107,7 @@ public class RoleService(
         return result.ToOperationResult();
     }
 
-    public async Task<ManagePermissionsViewModel?> GetRolePermissionsAsync(string roleId)
+    public async Task<ManagePermissionsVM?> GetRolePermissionsAsync(string roleId)
     {
         var role = await roleManager.FindByIdAsync(roleId);
         if (role == null) return null;
@@ -135,7 +133,7 @@ public class RoleService(
             resultGrouped[groupName] = list;
         }
 
-        return new ManagePermissionsViewModel
+        return new ManagePermissionsVM
         {
             RoleId = role.Id,
             RoleName = role.Name!,

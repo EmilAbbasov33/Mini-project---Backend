@@ -3,8 +3,6 @@ using ElearningMvc.Common;
 using ElearningMvc.Data;
 using ElearningMvc.Extensions;
 using ElearningMvc.Models.Entities;
-using ElearningMvc.Models.InputModels;
-using ElearningMvc.Models.ViewModels;
 using ElearningMvc.Security;
 using ElearningMvc.Services.Interfaces;
 using Microsoft.AspNetCore.Identity;
@@ -18,7 +16,7 @@ public class UserManagementService(
     RoleManager<AppRole> roleManager,
     UserManager<AppUser> userManager) : IUserManagementService
 {
-    public async Task<IEnumerable<UserManagementViewModel>> GetAllUsersWithRolesAsync()
+    public async Task<IEnumerable<UserListItemVM>> GetAllUsersWithRolesAsync()
     {
         var users = await userManager.Users.AsNoTracking().ToListAsync();
 
@@ -32,7 +30,7 @@ public class UserManagementService(
             .GroupBy(x => x.UserId)
             .ToDictionary(g => g.Key, g => (IList<string>)g.Select(x => x.RoleName!).ToList());
 
-        return users.Select(user => new UserManagementViewModel
+        return users.Select(user => new UserListItemVM
         {
             Id = user.Id,
             FullName = user.FullName,
@@ -42,7 +40,7 @@ public class UserManagementService(
         }).ToList();
     }
 
-    public async Task<ManageUserRolesInputModel?> GetUserRolesForManagementAsync(string userId)
+    public async Task<ManageUserRolesVM?> GetUserRolesForManagementAsync(string userId)
     {
         var user = await userManager.FindByIdAsync(userId);
         if (user == null) return null;
@@ -50,7 +48,7 @@ public class UserManagementService(
         var allRoles = await roleManager.Roles.ToListAsync();
         var userRoles = await userManager.GetRolesAsync(user);
 
-        var model = new ManageUserRolesInputModel
+        var model = new ManageUserRolesVM
         {
             UserId = user.Id,
             UserName = user.UserName ?? user.Email ?? "",

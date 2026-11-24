@@ -1,5 +1,4 @@
 using ElearningMvc.Extensions;
-using ElearningMvc.Models.InputModels;
 using ElearningMvc.Models.Mapping;
 using ElearningMvc.Security;
 using ElearningMvc.Services.Interfaces;
@@ -22,12 +21,12 @@ public class FeaturesController(IFeatureCardService featureService) : Controller
     [HttpGet]
     public IActionResult Create()
     {
-        return View(new FeatureCardInputModel());
+        return View(new FeatureCardVM());
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create(FeatureCardInputModel model, CancellationToken ct)
+    public async Task<IActionResult> Create(FeatureCardVM model, CancellationToken ct)
     {
         if (!ModelState.IsValid)
         {
@@ -54,12 +53,12 @@ public class FeaturesController(IFeatureCardService featureService) : Controller
             return NotFound();
         }
 
-        return View(item.ToInputModel());
+        return View(item.ToViewModel());
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(FeatureCardInputModel model, CancellationToken ct)
+    public async Task<IActionResult> Edit(FeatureCardVM model, CancellationToken ct)
     {
         if (!ModelState.IsValid)
         {

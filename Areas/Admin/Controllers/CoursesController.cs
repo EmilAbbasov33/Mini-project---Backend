@@ -1,5 +1,4 @@
 using ElearningMvc.Extensions;
-using ElearningMvc.Models.InputModels;
 using ElearningMvc.Models.Mapping;
 using ElearningMvc.Security;
 using ElearningMvc.Services.Interfaces;
@@ -28,7 +27,7 @@ public class CoursesController(
     [Authorize(Policy = Permissions.Courses.Create)]
     public async Task<IActionResult> Create(CancellationToken ct)
     {
-        var model = new CourseInputModel();
+        var model = new CourseVM();
         await FillDropdownsAsync(model, ct);
         return View(model);
     }
@@ -36,7 +35,7 @@ public class CoursesController(
     [HttpPost]
     [ValidateAntiForgeryToken]
     [Authorize(Policy = Permissions.Courses.Create)]
-    public async Task<IActionResult> Create(CourseInputModel model, CancellationToken ct)
+    public async Task<IActionResult> Create(CourseVM model, CancellationToken ct)
     {
         if (!ModelState.IsValid)
         {
@@ -63,7 +62,7 @@ public class CoursesController(
         var course = await courseService.GetCourseByIdAsync(id, ct);
         if (course == null) return NotFound();
 
-        var model = course.ToInputModel();
+        var model = course.ToViewModel();
         await FillDropdownsAsync(model, ct);
 
         return View(model);
@@ -72,7 +71,7 @@ public class CoursesController(
     [HttpPost]
     [ValidateAntiForgeryToken]
     [Authorize(Policy = Permissions.Courses.Edit)]
-    public async Task<IActionResult> Edit(CourseInputModel model, CancellationToken ct)
+    public async Task<IActionResult> Edit(CourseVM model, CancellationToken ct)
     {
         if (!ModelState.IsValid)
         {
@@ -115,7 +114,7 @@ public class CoursesController(
         return RedirectToAction(nameof(Index));
     }
 
-    private async Task FillDropdownsAsync(CourseInputModel model, CancellationToken ct)
+    private async Task FillDropdownsAsync(CourseVM model, CancellationToken ct)
     {
         var categories = await categoryService.GetAllCategoriesAsync(activeOnly: false, ct);
         var instructors = await instructorService.GetAllInstructorsAsync(ct);

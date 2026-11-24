@@ -3,9 +3,9 @@ using ElearningMvc.Common.Validation;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc.Rendering;
 
-namespace ElearningMvc.Models.InputModels;
+namespace ElearningMvc.ViewModels.Courses;
 
-public class CourseInputModel
+public class CourseVM
 {
     public int Id { get; set; }
 

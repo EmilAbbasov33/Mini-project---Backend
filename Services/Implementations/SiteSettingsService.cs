@@ -1,7 +1,6 @@
 using ElearningMvc.Common;
 using ElearningMvc.Data;
 using ElearningMvc.Models.Entities;
-using ElearningMvc.Models.InputModels;
 using ElearningMvc.Models.Mapping;
 using ElearningMvc.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
@@ -31,7 +30,7 @@ public class SiteSettingsService(
         return setting;
     }
 
-    public async Task<OperationResult> UpdateAsync(SiteSettingInputModel model, CancellationToken ct = default)
+    public async Task<OperationResult> UpdateAsync(SiteSettingVM model, CancellationToken ct = default)
     {
         var setting = await context.SiteSettings.FirstOrDefaultAsync(ct);
         if (setting == null)

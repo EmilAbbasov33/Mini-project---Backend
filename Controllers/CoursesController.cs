@@ -1,6 +1,5 @@
 using ElearningMvc.Extensions;
 using System.Security.Claims;
-using ElearningMvc.Models.ViewModels;
 using ElearningMvc.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -15,7 +14,7 @@ public class CoursesController(
     [HttpGet]
     public async Task<IActionResult> Index(int? categoryId = null, string? search = null, int page = 1, CancellationToken ct = default)
     {
-        var model = new CourseListViewModel
+        var model = new CourseListVM
         {
             Courses = await courseService.GetCoursesPageAsync(categoryId, search, page, publishedOnly: true, ct: ct),
             Categories = await categoryService.GetAllCategoriesAsync(activeOnly: true, ct),
@@ -47,7 +46,7 @@ public class CoursesController(
 
         var relatedCourses = await courseService.GetRelatedCoursesAsync(id, course.CategoryId, count: 3, ct);
 
-        var model = new CourseDetailViewModel
+        var model = new CourseDetailVM
         {
             Course = course,
             IsUserEnrolled = isEnrolled,

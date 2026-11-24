@@ -1,9 +1,7 @@
 using ElearningMvc.Common;
 using ElearningMvc.Data;
 using ElearningMvc.Models.Entities;
-using ElearningMvc.Models.InputModels;
 using ElearningMvc.Models.Mapping;
-using ElearningMvc.Models.ViewModels;
 using ElearningMvc.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
@@ -23,17 +21,17 @@ public class InstructorService(AppDbContext context, IFileService fileService) :
                      .OrderBy(i => i.FullName)
                      .ToListAsync(ct);
 
-    public async Task<IReadOnlyList<InstructorListItem>> GetInstructorListAsync(CancellationToken ct = default) =>
+    public async Task<IReadOnlyList<InstructorListItemVM>> GetInstructorListAsync(CancellationToken ct = default) =>
         await context.Instructors
             .OrderBy(i => i.FullName)
-            .Select(i => new InstructorListItem(
+            .Select(i => new InstructorListItemVM(
                 i.Id, i.FullName, i.Designation, i.ImageUrl, i.FacebookUrl, i.TwitterUrl, i.InstagramUrl, i.Courses.Count, i.ShowOnHomePage))
             .ToListAsync(ct);
 
     public async Task<Instructor?> GetInstructorByIdAsync(int id, CancellationToken ct = default) =>
         await context.Instructors.AsNoTracking().FirstOrDefaultAsync(i => i.Id == id, ct);
 
-    public async Task<OperationResult> CreateInstructorAsync(InstructorInputModel model, CancellationToken ct = default)
+    public async Task<OperationResult> CreateInstructorAsync(InstructorVM model, CancellationToken ct = default)
     {
         using var image = await ImageReplacement.BeginAsync(fileService, model.ImageFile, currentUrl: null, ImageFolder, ct);
         var instructor = new Instructor { ImageUrl = image.Url };
@@ -45,7 +43,7 @@ public class InstructorService(AppDbContext context, IFileService fileService) :
         return OperationResult.Success();
     }
 
-    public async Task<OperationResult> UpdateInstructorAsync(InstructorInputModel model, CancellationToken ct = default)
+    public async Task<OperationResult> UpdateInstructorAsync(InstructorVM model, CancellationToken ct = default)
     {
         var instructor = await context.Instructors.FirstOrDefaultAsync(i => i.Id == model.Id, ct);
         if (instructor == null) return OperationResult.NotFound("Təlimçi tapılmadı.");

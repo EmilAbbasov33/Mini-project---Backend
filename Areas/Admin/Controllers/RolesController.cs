@@ -1,5 +1,4 @@
 using ElearningMvc.Extensions;
-using ElearningMvc.Models.InputModels;
 using ElearningMvc.Security;
 using ElearningMvc.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
@@ -21,12 +20,12 @@ public class RolesController(IRoleService roleService) : Controller
     [HttpGet]
     public IActionResult Create()
     {
-        return View(new RoleInputModel());
+        return View(new RoleVM());
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create(RoleInputModel model)
+    public async Task<IActionResult> Create(RoleVM model)
     {
         if (!ModelState.IsValid)
         {
@@ -50,7 +49,7 @@ public class RolesController(IRoleService roleService) : Controller
         var role = await roleService.GetRoleByIdAsync(id);
         if (role == null) return NotFound();
 
-        var model = new RoleInputModel
+        var model = new RoleVM
         {
             Id = role.Id,
             Name = role.Name,
@@ -62,7 +61,7 @@ public class RolesController(IRoleService roleService) : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(RoleInputModel model)
+    public async Task<IActionResult> Edit(RoleVM model)
     {
         if (!ModelState.IsValid)
         {

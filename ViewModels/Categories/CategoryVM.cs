@@ -1,8 +1,8 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace ElearningMvc.Models.InputModels;
+namespace ElearningMvc.ViewModels.Categories;
 
-public class CategoryInputModel
+public class CategoryVM
 {
     public int Id { get; set; }
 

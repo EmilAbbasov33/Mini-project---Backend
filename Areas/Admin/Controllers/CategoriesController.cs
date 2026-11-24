@@ -1,5 +1,4 @@
 using ElearningMvc.Extensions;
-using ElearningMvc.Models.InputModels;
 using ElearningMvc.Models.Mapping;
 using ElearningMvc.Security;
 using ElearningMvc.Services.Interfaces;
@@ -19,11 +18,11 @@ public class CategoriesController(ICategoryService categoryService) : Controller
     }
 
     [HttpGet]
-    public IActionResult Create() => View(new CategoryInputModel());
+    public IActionResult Create() => View(new CategoryVM());
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create(CategoryInputModel model, CancellationToken ct)
+    public async Task<IActionResult> Create(CategoryVM model, CancellationToken ct)
     {
         if (!ModelState.IsValid)
         {
@@ -39,12 +38,12 @@ public class CategoriesController(ICategoryService categoryService) : Controller
     public async Task<IActionResult> Edit(int id, CancellationToken ct)
     {
         var entity = await categoryService.GetCategoryByIdAsync(id, ct);
-        return entity == null ? NotFound() : View(entity.ToInputModel());
+        return entity == null ? NotFound() : View(entity.ToViewModel());
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(CategoryInputModel model, CancellationToken ct)
+    public async Task<IActionResult> Edit(CategoryVM model, CancellationToken ct)
     {
         if (!ModelState.IsValid)
         {

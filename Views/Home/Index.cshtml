@@ -1,4 +1,4 @@
-﻿@model HomeIndexViewModel
+﻿@model HomeVM
 @{
     ViewData["Title"] = "Əsas Səhifə";
 }
@@ -144,7 +144,7 @@
                         <div class="text-center p-4 pb-0">
                             <h3 class="mb-0 text-primary">₼@course.Price.ToString("0.00")</h3>
                             <div class="mb-3">
-                                <partial name="_RatingStars" model='new RatingStarsModel(course.Rating, "small", "text-warning")' />
+                                <partial name="_RatingStars" model='new RatingStarsVM(course.Rating, "small", "text-warning")' />
                                 <small>(@course.Rating.ToString("0.0"))</small>
                             </div>
                             <h5 class="mb-4">@course.Title</h5>

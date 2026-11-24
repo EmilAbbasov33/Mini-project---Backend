@@ -1,0 +1,13 @@
+global using ElearningMvc.ViewModels.Account;
+global using ElearningMvc.ViewModels.Categories;
+global using ElearningMvc.ViewModels.Courses;
+global using ElearningMvc.ViewModels.Dashboard;
+global using ElearningMvc.ViewModels.Features;
+global using ElearningMvc.ViewModels.Home;
+global using ElearningMvc.ViewModels.Instructors;
+global using ElearningMvc.ViewModels.Roles;
+global using ElearningMvc.ViewModels.Settings;
+global using ElearningMvc.ViewModels.Shared;
+global using ElearningMvc.ViewModels.Slider;
+global using ElearningMvc.ViewModels.Testimonials;
+global using ElearningMvc.ViewModels.Users;

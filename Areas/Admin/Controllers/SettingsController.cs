@@ -1,5 +1,4 @@
 using ElearningMvc.Extensions;
-using ElearningMvc.Models.InputModels;
 using ElearningMvc.Models.Mapping;
 using ElearningMvc.Security;
 using ElearningMvc.Services.Interfaces;
@@ -16,13 +15,13 @@ public class SettingsController(ISiteSettingsService settingsService) : Controll
     public async Task<IActionResult> Edit(CancellationToken ct)
     {
         var setting = await settingsService.GetAsync(ct);
-        var model = setting.ToInputModel();
+        var model = setting.ToViewModel();
         return View(model);
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(SiteSettingInputModel model, CancellationToken ct)
+    public async Task<IActionResult> Edit(SiteSettingVM model, CancellationToken ct)
     {
         if (!ModelState.IsValid)
         {

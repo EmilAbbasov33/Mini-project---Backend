@@ -1,6 +1,6 @@
-namespace ElearningMvc.Models;
+namespace ElearningMvc.ViewModels.Shared;
 
-public class ErrorViewModel
+public class ErrorVM
 {
     public string? RequestId { get; set; }
 

@@ -1,16 +1,15 @@
 using ElearningMvc.Models.Entities;
-using ElearningMvc.Models.InputModels;
 
 namespace ElearningMvc.Models.Mapping;
 
 /// <summary>
 /// Entity &lt;-&gt; form model mapping in one place.
-/// <c>ToInputModel</c> fills an edit form; <c>ApplyTo</c> copies the editable fields back.
+/// <c>ToViewModel</c> fills an edit form; <c>ApplyTo</c> copies the editable fields back.
 /// Images are handled separately (see <see cref="Services.ImageReplacement"/>), so they are not mapped here.
 /// </summary>
-public static class InputModelMappings
+public static class ViewModelMappings
 {
-    public static CategoryInputModel ToInputModel(this Category category) => new()
+    public static CategoryVM ToViewModel(this Category category) => new()
     {
         Id = category.Id,
         Name = category.Name,
@@ -18,14 +17,14 @@ public static class InputModelMappings
         IsActive = category.IsActive
     };
 
-    public static void ApplyTo(this CategoryInputModel model, Category category)
+    public static void ApplyTo(this CategoryVM model, Category category)
     {
         category.Name = model.Name;
         category.Description = model.Description;
         category.IsActive = model.IsActive;
     }
 
-    public static InstructorInputModel ToInputModel(this Instructor instructor) => new()
+    public static InstructorVM ToViewModel(this Instructor instructor) => new()
     {
         Id = instructor.Id,
         FullName = instructor.FullName,
@@ -38,7 +37,7 @@ public static class InputModelMappings
         ShowOnHomePage = instructor.ShowOnHomePage
     };
 
-    public static void ApplyTo(this InstructorInputModel model, Instructor instructor)
+    public static void ApplyTo(this InstructorVM model, Instructor instructor)
     {
         instructor.FullName = model.FullName;
         instructor.Designation = model.Designation;
@@ -49,7 +48,7 @@ public static class InputModelMappings
         instructor.ShowOnHomePage = model.ShowOnHomePage;
     }
 
-    public static CourseInputModel ToInputModel(this Course course) => new()
+    public static CourseVM ToViewModel(this Course course) => new()
     {
         Id = course.Id,
         Title = course.Title,
@@ -67,7 +66,7 @@ public static class InputModelMappings
         InstructorId = course.InstructorId
     };
 
-    public static void ApplyTo(this CourseInputModel model, Course course)
+    public static void ApplyTo(this CourseVM model, Course course)
     {
         course.Title = model.Title;
         course.Description = model.Description;
@@ -83,7 +82,7 @@ public static class InputModelMappings
         course.InstructorId = model.InstructorId;
     }
 
-    public static TestimonialInputModel ToInputModel(this Testimonial testimonial) => new()
+    public static TestimonialVM ToViewModel(this Testimonial testimonial) => new()
     {
         Id = testimonial.Id,
         ClientName = testimonial.ClientName,
@@ -93,7 +92,7 @@ public static class InputModelMappings
         IsActive = testimonial.IsActive
     };
 
-    public static void ApplyTo(this TestimonialInputModel model, Testimonial testimonial)
+    public static void ApplyTo(this TestimonialVM model, Testimonial testimonial)
     {
         testimonial.ClientName = model.ClientName;
         testimonial.Profession = model.Profession;
@@ -101,7 +100,7 @@ public static class InputModelMappings
         testimonial.IsActive = model.IsActive;
     }
 
-    public static ContactMessage ToEntity(this ContactMessageInputModel model) => new()
+    public static ContactMessage ToEntity(this ContactVM model) => new()
     {
         Name = model.Name,
         Email = model.Email,
@@ -109,7 +108,7 @@ public static class InputModelMappings
         Message = model.Message
     };
 
-    public static SiteSettingInputModel ToInputModel(this SiteSetting s) => new()
+    public static SiteSettingVM ToViewModel(this SiteSetting s) => new()
     {
         Id = s.Id,
         Address = s.Address,
@@ -128,7 +127,7 @@ public static class InputModelMappings
         AboutPoints = s.AboutPoints
     };
 
-    public static void ApplyTo(this SiteSettingInputModel model, SiteSetting s)
+    public static void ApplyTo(this SiteSettingVM model, SiteSetting s)
     {
         s.Address = model.Address.Trim();
         s.Phone = model.Phone.Trim();
@@ -145,7 +144,7 @@ public static class InputModelMappings
         s.AboutPoints = model.AboutPoints.Trim();
     }
 
-    public static SliderItemInputModel ToInputModel(this SliderItem item) => new()
+    public static SliderItemVM ToViewModel(this SliderItem item) => new()
     {
         Id = item.Id,
         Subtitle = item.Subtitle,
@@ -161,7 +160,7 @@ public static class InputModelMappings
         IsActive = item.IsActive
     };
 
-    public static void ApplyTo(this SliderItemInputModel model, SliderItem item)
+    public static void ApplyTo(this SliderItemVM model, SliderItem item)
     {
         item.Subtitle = model.Subtitle.Trim();
         item.Title = model.Title.Trim();
@@ -175,7 +174,7 @@ public static class InputModelMappings
         item.IsActive = model.IsActive;
     }
 
-    public static FeatureCardInputModel ToInputModel(this FeatureCard card) => new()
+    public static FeatureCardVM ToViewModel(this FeatureCard card) => new()
     {
         Id = card.Id,
         IconClass = card.IconClass,
@@ -185,7 +184,7 @@ public static class InputModelMappings
         IsActive = card.IsActive
     };
 
-    public static void ApplyTo(this FeatureCardInputModel model, FeatureCard card)
+    public static void ApplyTo(this FeatureCardVM model, FeatureCard card)
     {
         card.IconClass = model.IconClass.Trim();
         card.Title = model.Title.Trim();

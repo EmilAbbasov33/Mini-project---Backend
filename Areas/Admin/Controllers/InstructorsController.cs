@@ -1,5 +1,4 @@
 using ElearningMvc.Extensions;
-using ElearningMvc.Models.InputModels;
 using ElearningMvc.Models.Mapping;
 using ElearningMvc.Security;
 using ElearningMvc.Services.Interfaces;
@@ -19,11 +18,11 @@ public class InstructorsController(IInstructorService instructorService) : Contr
     }
 
     [HttpGet]
-    public IActionResult Create() => View(new InstructorInputModel());
+    public IActionResult Create() => View(new InstructorVM());
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create(InstructorInputModel model, CancellationToken ct)
+    public async Task<IActionResult> Create(InstructorVM model, CancellationToken ct)
     {
         if (!ModelState.IsValid)
         {
@@ -39,12 +38,12 @@ public class InstructorsController(IInstructorService instructorService) : Contr
     public async Task<IActionResult> Edit(int id, CancellationToken ct)
     {
         var entity = await instructorService.GetInstructorByIdAsync(id, ct);
-        return entity == null ? NotFound() : View(entity.ToInputModel());
+        return entity == null ? NotFound() : View(entity.ToViewModel());
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(InstructorInputModel model, CancellationToken ct)
+    public async Task<IActionResult> Edit(InstructorVM model, CancellationToken ct)
     {
         if (!ModelState.IsValid)
         {

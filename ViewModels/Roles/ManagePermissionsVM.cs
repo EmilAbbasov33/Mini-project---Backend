@@ -1,15 +1,6 @@
-namespace ElearningMvc.Models.ViewModels;
+namespace ElearningMvc.ViewModels.Roles;
 
-public class RoleViewModel
-{
-    public string Id { get; set; } = string.Empty;
-    public string Name { get; set; } = string.Empty;
-    public string? Description { get; set; }
-    public int UsersCount { get; set; }
-    public int PermissionsCount { get; set; }
-}
-
-public class ManagePermissionsViewModel
+public class ManagePermissionsVM
 {
     public string RoleId { get; set; } = string.Empty;
     public string RoleName { get; set; } = string.Empty;

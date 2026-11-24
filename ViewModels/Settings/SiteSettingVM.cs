@@ -2,9 +2,9 @@ using System.ComponentModel.DataAnnotations;
 using ElearningMvc.Common.Validation;
 using Microsoft.AspNetCore.Http;
 
-namespace ElearningMvc.Models.InputModels;
+namespace ElearningMvc.ViewModels.Settings;
 
-public class SiteSettingInputModel
+public class SiteSettingVM
 {
     public int Id { get; set; }
 

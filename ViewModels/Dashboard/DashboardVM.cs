@@ -1,17 +1,8 @@
 using ElearningMvc.Models.Entities;
 
-namespace ElearningMvc.Models.ViewModels;
+namespace ElearningMvc.ViewModels.Dashboard;
 
-public class UserManagementViewModel
-{
-    public string Id { get; set; } = string.Empty;
-    public string FullName { get; set; } = string.Empty;
-    public string Email { get; set; } = string.Empty;
-    public DateTime CreatedAt { get; set; }
-    public IList<string> Roles { get; set; } = new List<string>();
-}
-
-public class DashboardViewModel
+public class DashboardVM
 {
     public int TotalCourses { get; set; }
     public int TotalCategories { get; set; }

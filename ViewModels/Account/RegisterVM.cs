@@ -1,8 +1,8 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace ElearningMvc.Models.InputModels;
+namespace ElearningMvc.ViewModels.Account;
 
-public class RegisterInputModel
+public class RegisterVM
 {
     [Required(ErrorMessage = "Ad və Soyad daxil edilməlidir.")]
     [StringLength(100, MinimumLength = 3, ErrorMessage = "Ad və Soyad ən az 3 simvol olmalıdır.")]

@@ -1,7 +1,6 @@
 using ElearningMvc.Common;
 using ElearningMvc.Data;
 using ElearningMvc.Models.Entities;
-using ElearningMvc.Models.InputModels;
 using ElearningMvc.Models.Mapping;
 using ElearningMvc.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
@@ -10,7 +9,7 @@ namespace ElearningMvc.Services.Implementations;
 
 public class ContactService(AppDbContext context) : IContactService
 {
-    public async Task<int> SendMessageAsync(ContactMessageInputModel model, CancellationToken ct = default)
+    public async Task<int> SendMessageAsync(ContactVM model, CancellationToken ct = default)
     {
         var message = model.ToEntity();
 

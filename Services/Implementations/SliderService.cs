@@ -1,7 +1,6 @@
 using ElearningMvc.Common;
 using ElearningMvc.Data;
 using ElearningMvc.Models.Entities;
-using ElearningMvc.Models.InputModels;
 using ElearningMvc.Models.Mapping;
 using ElearningMvc.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
@@ -30,7 +29,7 @@ public class SliderService(AppDbContext context, IFileService fileService) : ISl
     public async Task<SliderItem?> GetByIdAsync(int id, CancellationToken ct = default) =>
         await context.SliderItems.AsNoTracking().FirstOrDefaultAsync(s => s.Id == id, ct);
 
-    public async Task<OperationResult> CreateAsync(SliderItemInputModel model, CancellationToken ct = default)
+    public async Task<OperationResult> CreateAsync(SliderItemVM model, CancellationToken ct = default)
     {
         if (model.ImageFile == null)
         {
@@ -47,7 +46,7 @@ public class SliderService(AppDbContext context, IFileService fileService) : ISl
         return OperationResult.Success();
     }
 
-    public async Task<OperationResult> UpdateAsync(SliderItemInputModel model, CancellationToken ct = default)
+    public async Task<OperationResult> UpdateAsync(SliderItemVM model, CancellationToken ct = default)
     {
         var item = await context.SliderItems.FirstOrDefaultAsync(s => s.Id == model.Id, ct);
         if (item == null)

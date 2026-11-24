@@ -1,8 +1,8 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace ElearningMvc.Models.InputModels;
+namespace ElearningMvc.ViewModels.Account;
 
-public class LoginInputModel
+public class LoginVM
 {
     [Required(ErrorMessage = "Email daxil edilməlidir.")]
     [EmailAddress(ErrorMessage = "Düzgün email formatı daxil edin.")]

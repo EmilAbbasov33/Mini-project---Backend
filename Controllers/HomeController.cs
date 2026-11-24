@@ -1,8 +1,6 @@
 using ElearningMvc.Extensions;
 using System.Diagnostics;
 using ElearningMvc.Models;
-using ElearningMvc.Models.InputModels;
-using ElearningMvc.Models.ViewModels;
 using ElearningMvc.Services.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 
@@ -21,7 +19,7 @@ public class HomeController(
     [HttpGet]
     public async Task<IActionResult> Index(CancellationToken ct)
     {
-        var model = new HomeIndexViewModel
+        var model = new HomeVM
         {
             Sliders = await sliderService.GetActiveAsync(ct),
             FeatureCards = await featureCardService.GetActiveAsync(ct),
@@ -45,12 +43,12 @@ public class HomeController(
     [HttpGet]
     public IActionResult Contact()
     {
-        return View(new ContactMessageInputModel());
+        return View(new ContactVM());
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Contact(ContactMessageInputModel model, CancellationToken ct)
+    public async Task<IActionResult> Contact(ContactVM model, CancellationToken ct)
     {
         if (!ModelState.IsValid)
         {
@@ -65,6 +63,6 @@ public class HomeController(
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public IActionResult Error()
     {
-        return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
+        return View(new ErrorVM { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
     }
 }

@@ -1,7 +1,6 @@
 using ElearningMvc.Common;
 using ElearningMvc.Data;
 using ElearningMvc.Models.Entities;
-using ElearningMvc.Models.InputModels;
 using ElearningMvc.Models.Mapping;
 using ElearningMvc.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
@@ -28,7 +27,7 @@ public class FeatureCardService(AppDbContext context) : IFeatureCardService
     public async Task<FeatureCard?> GetByIdAsync(int id, CancellationToken ct = default) =>
         await context.FeatureCards.AsNoTracking().FirstOrDefaultAsync(f => f.Id == id, ct);
 
-    public async Task<OperationResult> CreateAsync(FeatureCardInputModel model, CancellationToken ct = default)
+    public async Task<OperationResult> CreateAsync(FeatureCardVM model, CancellationToken ct = default)
     {
         var card = new FeatureCard();
         model.ApplyTo(card);
@@ -38,7 +37,7 @@ public class FeatureCardService(AppDbContext context) : IFeatureCardService
         return OperationResult.Success();
     }
 
-    public async Task<OperationResult> UpdateAsync(FeatureCardInputModel model, CancellationToken ct = default)
+    public async Task<OperationResult> UpdateAsync(FeatureCardVM model, CancellationToken ct = default)
     {
         var card = await context.FeatureCards.FirstOrDefaultAsync(f => f.Id == model.Id, ct);
         if (card == null)

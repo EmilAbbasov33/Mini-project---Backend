@@ -1,7 +1,6 @@
 using System.Security.Claims;
 using ElearningMvc.Common;
 using ElearningMvc.Models.Entities;
-using ElearningMvc.Models.InputModels;
 using ElearningMvc.Security;
 using ElearningMvc.Services.Interfaces;
 using Microsoft.AspNetCore.Identity;
@@ -15,7 +14,7 @@ public class AccountService(
     // Same message for unknown email and wrong password, so accounts cannot be enumerated.
     private const string InvalidCredentialsMessage = "Email və ya şifrə yalnışdır.";
 
-    public async Task<(bool Succeeded, IEnumerable<string> Errors)> RegisterAsync(RegisterInputModel model)
+    public async Task<(bool Succeeded, IEnumerable<string> Errors)> RegisterAsync(RegisterVM model)
     {
         var user = new AppUser
         {
@@ -43,7 +42,7 @@ public class AccountService(
         return (true, Enumerable.Empty<string>());
     }
 
-    public async Task<OperationResult> LoginAsync(LoginInputModel model)
+    public async Task<OperationResult> LoginAsync(LoginVM model)
     {
         var user = await userManager.FindByEmailAsync(model.Email);
         if (user == null)

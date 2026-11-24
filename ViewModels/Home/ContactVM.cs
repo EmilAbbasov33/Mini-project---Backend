@@ -1,8 +1,8 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace ElearningMvc.Models.InputModels;
+namespace ElearningMvc.ViewModels.Home;
 
-public class ContactMessageInputModel
+public class ContactVM
 {
     [Required(ErrorMessage = "Adınızı daxil edin.")]
     [StringLength(100, MinimumLength = 2, ErrorMessage = "Ad ən az 2 simvol olmalıdır.")]

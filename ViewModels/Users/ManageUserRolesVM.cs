@@ -1,6 +1,6 @@
-namespace ElearningMvc.Models.InputModels;
+namespace ElearningMvc.ViewModels.Users;
 
-public class ManageUserRolesInputModel
+public class ManageUserRolesVM
 {
     public string UserId { get; set; } = string.Empty;
     public string UserName { get; set; } = string.Empty;
