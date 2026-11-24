@@ -486,3 +486,8 @@ wwwroot/uploads/
 
 # graphify output (local, regenerated)
 graphify-out/
+
+# Local working notes and tool config (not part of the project)
+docs/plans/
+.graphifyignore
+.superpowers/
