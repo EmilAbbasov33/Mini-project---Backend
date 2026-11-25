@@ -1,0 +1,70 @@
+@model AsideCardVM
+@{
+    var data = Model.SceneData ?? new VitrinSceneDataVM();
+    var envCount = Math.Clamp(data.UnreadMessages, 0, 3);
+    var flagDown = data.UnreadMessages <= 0;
+}
+
+<div class="vitrin-scene vitrin-messages" aria-hidden="true" data-scene-w="440" data-scene-h="440">
+    <div class="ground-shadow"></div>
+    <div class="mailbox-post"></div>
+
+    <div class="mailbox-head">
+        <div class="mailbox-body">
+            <div class="mailbox-nameplate"></div>
+        </div>
+        <div class="mailbox-rim"></div>
+        <div class="mailbox-cavity"></div>
+
+        <div class="envelopes-layer">
+            @if (envCount >= 3)
+            {
+                <div class="env-slot env-slot-1">
+                    <div class="envelope env-1">
+                        <svg viewBox="0 0 102 60">
+                            <rect x="1" y="1" width="100" height="58" rx="1.5" fill="#ffffff" stroke="#c8d2da" stroke-width="2" />
+                            <path d="M2 58 L38 30 M100 58 L64 30" stroke="#c8d2da" stroke-width="1.8" fill="none" stroke-linecap="round" />
+                            <path d="M2 2 L51 35 L100 2" stroke="#c8d2da" stroke-width="2" fill="none" stroke-linejoin="round" />
+                        </svg>
+                    </div>
+                </div>
+            }
+            @if (envCount >= 2)
+            {
+                <div class="env-slot env-slot-2">
+                    <div class="envelope env-2">
+                        <svg viewBox="0 0 102 60">
+                            <rect x="1" y="1" width="100" height="58" rx="1.5" fill="#ffffff" stroke="#c8d2da" stroke-width="2" />
+                            <path d="M2 58 L38 30 M100 58 L64 30" stroke="#c8d2da" stroke-width="1.8" fill="none" stroke-linecap="round" />
+                            <path d="M2 2 L51 35 L100 2" stroke="#c8d2da" stroke-width="2" fill="none" stroke-linejoin="round" />
+                        </svg>
+                    </div>
+                </div>
+            }
+            @if (envCount >= 1)
+            {
+                <div class="env-slot env-slot-3">
+                    <div class="envelope env-3">
+                        <svg viewBox="0 0 102 60">
+                            <rect x="1" y="1" width="100" height="58" rx="1.5" fill="#ffffff" stroke="#c8d2da" stroke-width="2" />
+                            <path d="M2 58 L38 30 M100 58 L64 30" stroke="#c8d2da" stroke-width="1.8" fill="none" stroke-linecap="round" />
+                            <path d="M2 2 L51 35 L100 2" stroke="#c8d2da" stroke-width="2" fill="none" stroke-linejoin="round" />
+                        </svg>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <div class="flag-wrapper @(flagDown ? "lowered" : null)">
+            <div class="flag-toggle-pivot">
+                <div class="flag-wave-pivot">
+                    <div class="flag-pole"></div>
+                    <div class="flag-head"></div>
+                </div>
+            </div>
+            <div class="flag-hinge">
+                <div class="flag-hinge-dot"></div>
+            </div>
+        </div>
+    </div>
+</div>

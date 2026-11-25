@@ -57,7 +57,12 @@ public class MessagesController(IContactService contactService, AppDbContext con
             [
                 new("Cəmi", allCount.ToString()),
                 new("Oxunmamış", unreadCount.ToString())
-            ]));
+            ],
+            SceneName: "Messages",
+            SceneData: new VitrinSceneDataVM
+            {
+                UnreadMessages = unreadCount
+            }));
 
         return View(vm);
     }
