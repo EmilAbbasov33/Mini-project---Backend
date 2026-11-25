@@ -37,6 +37,25 @@ public sealed class ImageReplacement : IDisposable
         return new ImageReplacement(files, currentUrl, uploaded);
     }
 
+    /// <summary>
+    /// Uploads <paramref name="newFile"/> (when present), invokes <paramref name="applyUrl"/>, awaits <paramref name="save"/>,
+    /// and commits the replacement so the old image is deleted only after a successful save and new uploads are cleaned up on failure.
+    /// </summary>
+    public static async Task SaveWithImageAsync(
+        IFileService files,
+        IFormFile? newFile,
+        string? currentUrl,
+        string folder,
+        Action<string?> applyUrl,
+        Func<Task> save,
+        CancellationToken ct = default)
+    {
+        using var image = await BeginAsync(files, newFile, currentUrl, folder, ct);
+        applyUrl(image.Url);
+        await save();
+        image.Commit();
+    }
+
     /// <summary>Call after the database save succeeded: removes the image that was replaced.</summary>
     public void Commit()
     {

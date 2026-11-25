@@ -79,14 +79,13 @@ public class CourseService(AppDbContext context, IFileService fileService) : ICo
         var referenceError = await ValidateReferencesAsync(model, ct);
         if (referenceError != null) return OperationResult.Failure(referenceError);
 
-        using var image = await ImageReplacement.BeginAsync(fileService, model.ImageFile, currentUrl: null, ImageFolder, ct);
-
-        var course = new Course { ImageUrl = image.Url };
+        var course = new Course();
         model.ApplyTo(course);
-
         context.Courses.Add(course);
-        await context.SaveChangesAsync(ct);
-        image.Commit();
+
+        await ImageReplacement.SaveWithImageAsync(
+            fileService, model.ImageFile, currentUrl: null, ImageFolder,
+            url => course.ImageUrl = url, () => context.SaveChangesAsync(ct), ct);
         return OperationResult.Success();
     }
 
@@ -98,13 +97,10 @@ public class CourseService(AppDbContext context, IFileService fileService) : ICo
         var referenceError = await ValidateReferencesAsync(model, ct);
         if (referenceError != null) return OperationResult.Failure(referenceError);
 
-        using var image = await ImageReplacement.BeginAsync(fileService, model.ImageFile, course.ImageUrl, ImageFolder, ct);
-        course.ImageUrl = image.Url;
-
         model.ApplyTo(course);
-
-        await context.SaveChangesAsync(ct);
-        image.Commit();
+        await ImageReplacement.SaveWithImageAsync(
+            fileService, model.ImageFile, course.ImageUrl, ImageFolder,
+            url => course.ImageUrl = url, () => context.SaveChangesAsync(ct), ct);
         return OperationResult.Success();
     }
 

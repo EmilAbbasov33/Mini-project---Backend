@@ -38,18 +38,10 @@ public class SiteSettingsService(
             context.SiteSettings.Add(setting);
         }
 
-        using var image = await ImageReplacement.BeginAsync(
-            fileService,
-            model.AboutImageFile,
-            setting.AboutImageUrl,
-            ImageFolder,
-            ct);
-
-        setting.AboutImageUrl = image.Url ?? setting.AboutImageUrl;
         model.ApplyTo(setting);
-
-        await context.SaveChangesAsync(ct);
-        image.Commit();
+        await ImageReplacement.SaveWithImageAsync(
+            fileService, model.AboutImageFile, setting.AboutImageUrl, ImageFolder,
+            url => setting.AboutImageUrl = url ?? setting.AboutImageUrl, () => context.SaveChangesAsync(ct), ct);
 
         cache.Remove(CacheKey);
         return OperationResult.Success();

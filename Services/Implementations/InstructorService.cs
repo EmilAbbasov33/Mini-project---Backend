@@ -32,13 +32,13 @@ public class InstructorService(AppDbContext context, IFileService fileService) :
 
     public async Task<OperationResult> CreateInstructorAsync(InstructorVM model, CancellationToken ct = default)
     {
-        using var image = await ImageReplacement.BeginAsync(fileService, model.ImageFile, currentUrl: null, ImageFolder, ct);
-        var instructor = new Instructor { ImageUrl = image.Url };
+        var instructor = new Instructor();
         model.ApplyTo(instructor);
-
         context.Instructors.Add(instructor);
-        await context.SaveChangesAsync(ct);
-        image.Commit();
+
+        await ImageReplacement.SaveWithImageAsync(
+            fileService, model.ImageFile, currentUrl: null, ImageFolder,
+            url => instructor.ImageUrl = url, () => context.SaveChangesAsync(ct), ct);
         return OperationResult.Success();
     }
 
@@ -47,12 +47,10 @@ public class InstructorService(AppDbContext context, IFileService fileService) :
         var instructor = await context.Instructors.FirstOrDefaultAsync(i => i.Id == model.Id, ct);
         if (instructor == null) return OperationResult.NotFound("Təlimçi tapılmadı.");
 
-        using var image = await ImageReplacement.BeginAsync(fileService, model.ImageFile, instructor.ImageUrl, ImageFolder, ct);
-        instructor.ImageUrl = image.Url;
         model.ApplyTo(instructor);
-
-        await context.SaveChangesAsync(ct);
-        image.Commit();
+        await ImageReplacement.SaveWithImageAsync(
+            fileService, model.ImageFile, instructor.ImageUrl, ImageFolder,
+            url => instructor.ImageUrl = url, () => context.SaveChangesAsync(ct), ct);
         return OperationResult.Success();
     }
 

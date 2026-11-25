@@ -35,13 +35,13 @@ public class SliderService(AppDbContext context, IFileService fileService) : ISl
             return OperationResult.Failure("Slayd şəkli mütləq seçilməlidir.");
         }
 
-        using var image = await ImageReplacement.BeginAsync(fileService, model.ImageFile, currentUrl: null, ImageFolder, ct);
-        var item = new SliderItem { ImageUrl = image.Url ?? string.Empty };
+        var item = new SliderItem();
         model.ApplyTo(item);
-
         context.SliderItems.Add(item);
-        await context.SaveChangesAsync(ct);
-        image.Commit();
+
+        await ImageReplacement.SaveWithImageAsync(
+            fileService, model.ImageFile, currentUrl: null, ImageFolder,
+            url => item.ImageUrl = url ?? string.Empty, () => context.SaveChangesAsync(ct), ct);
         return OperationResult.Success();
     }
 
@@ -53,12 +53,10 @@ public class SliderService(AppDbContext context, IFileService fileService) : ISl
             return OperationResult.NotFound("Slayd tapılmadı.");
         }
 
-        using var image = await ImageReplacement.BeginAsync(fileService, model.ImageFile, item.ImageUrl, ImageFolder, ct);
         model.ApplyTo(item);
-        item.ImageUrl = image.Url ?? item.ImageUrl;
-
-        await context.SaveChangesAsync(ct);
-        image.Commit();
+        await ImageReplacement.SaveWithImageAsync(
+            fileService, model.ImageFile, item.ImageUrl, ImageFolder,
+            url => item.ImageUrl = url ?? item.ImageUrl, () => context.SaveChangesAsync(ct), ct);
         return OperationResult.Success();
     }
 

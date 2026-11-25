@@ -26,13 +26,13 @@ public class TestimonialService(AppDbContext context, IFileService fileService) 
 
     public async Task<OperationResult> CreateTestimonialAsync(TestimonialVM model, CancellationToken ct = default)
     {
-        using var image = await ImageReplacement.BeginAsync(fileService, model.ImageFile, currentUrl: null, ImageFolder, ct);
-        var testimonial = new Testimonial { ImageUrl = image.Url };
+        var testimonial = new Testimonial();
         model.ApplyTo(testimonial);
-
         context.Testimonials.Add(testimonial);
-        await context.SaveChangesAsync(ct);
-        image.Commit();
+
+        await ImageReplacement.SaveWithImageAsync(
+            fileService, model.ImageFile, currentUrl: null, ImageFolder,
+            url => testimonial.ImageUrl = url, () => context.SaveChangesAsync(ct), ct);
         return OperationResult.Success();
     }
 
@@ -41,12 +41,10 @@ public class TestimonialService(AppDbContext context, IFileService fileService) 
         var testimonial = await context.Testimonials.FirstOrDefaultAsync(t => t.Id == model.Id, ct);
         if (testimonial == null) return OperationResult.NotFound("Rəy tapılmadı.");
 
-        using var image = await ImageReplacement.BeginAsync(fileService, model.ImageFile, testimonial.ImageUrl, ImageFolder, ct);
-        testimonial.ImageUrl = image.Url;
         model.ApplyTo(testimonial);
-
-        await context.SaveChangesAsync(ct);
-        image.Commit();
+        await ImageReplacement.SaveWithImageAsync(
+            fileService, model.ImageFile, testimonial.ImageUrl, ImageFolder,
+            url => testimonial.ImageUrl = url, () => context.SaveChangesAsync(ct), ct);
         return OperationResult.Success();
     }
 
