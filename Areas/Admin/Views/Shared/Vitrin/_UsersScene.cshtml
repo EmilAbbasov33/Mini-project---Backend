@@ -1,0 +1,31 @@
+@model AsideCardVM
+@{
+    var data = Model.SceneData ?? new VitrinSceneDataVM();
+    var roleCardCount = Math.Clamp(data.ActiveUserRolesCount, 1, 4);
+    int[] activeSlots = roleCardCount switch
+    {
+        1 => [2],
+        2 => [2, 3],
+        3 => [1, 2, 3],
+        _ => [1, 2, 3, 4]
+    };
+}
+
+<div class="vitrin-scene vitrin-users" aria-hidden="true" data-scene-w="540" data-scene-h="360">
+    <div class="cards-fan">
+        @foreach (var slot in activeSlots)
+        {
+            <div class="card-slot card-slot-@slot">
+                <div class="card-float">
+                    <div class="user-card card-@slot">
+                        <div class="avatar-circle"></div>
+                        <div class="pill-stack">
+                            <div class="pill-bar"></div>
+                            <div class="pill-bar"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>

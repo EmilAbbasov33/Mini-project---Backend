@@ -35,11 +35,18 @@ public class UsersController(
             userStats.Add(new AsideStatVM("Rolsuz", noRoleCount.ToString()));
         }
 
+        var activeRolesCount = orderedRoles.Count(r => r.UsersCount > 0);
+
         this.SetAside(new AsideCardVM(
             Image: "users.webp",
             Title: "Vəsiqələr",
             Summary: $"Saytda {totalUsersCount} qeydiyyatlı istifadəçi var.",
-            Stats: userStats));
+            Stats: userStats,
+            SceneName: "Users",
+            SceneData: new VitrinSceneDataVM
+            {
+                ActiveUserRolesCount = activeRolesCount
+            }));
 
         if (!string.IsNullOrWhiteSpace(search))
         {
