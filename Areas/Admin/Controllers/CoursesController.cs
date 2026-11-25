@@ -100,7 +100,13 @@ public class CoursesController(
                 new("Gizli", hiddenCount.ToString())
             ],
             ActionText: canCreate ? "Yeni kurs" : null,
-            ActionUrl: canCreate ? Url.Action("Create") : null));
+            ActionUrl: canCreate ? Url.Action("Create") : null,
+            SceneName: "Courses",
+            SceneData: new VitrinSceneDataVM
+            {
+                VisibleCourses = publishedCount,
+                HiddenCourses = hiddenCount
+            }));
 
         return View(vm);
     }

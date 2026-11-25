@@ -1,0 +1,36 @@
+@model AsideCardVM
+@{
+    var data = Model.SceneData ?? new VitrinSceneDataVM();
+    var verticalBooks = Math.Clamp(data.VisibleCourses, 1, 6);
+    var showHorizontal = data.HiddenCourses > 0;
+}
+
+<div class="vitrin-scene vitrin-courses" aria-hidden="true" data-scene-w="540" data-scene-h="320">
+    <div class="ground-shadow"></div>
+
+    <div class="books-row">
+        @for (int i = 1; i <= verticalBooks; i++)
+        {
+            var hasStripes = i != 2 && i != 3;
+            <div class="book-slot vertical slot-@i">
+                <div class="book book-vertical book-@i">
+                    @if (hasStripes)
+                    {
+                        <div class="stripe top"></div>
+                        <div class="stripe bottom"></div>
+                    }
+                </div>
+            </div>
+        }
+
+        @if (showHorizontal)
+        {
+            <div class="book-slot horizontal">
+                <div class="book book-7">
+                    <div class="v-stripe left"></div>
+                    <div class="v-stripe right"></div>
+                </div>
+            </div>
+        }
+    </div>
+</div>

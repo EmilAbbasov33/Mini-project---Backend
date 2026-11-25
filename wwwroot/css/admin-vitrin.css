@@ -365,3 +365,186 @@
     0%, 100% { transform: rotate(-5.5deg); }
     50% { transform: rotate(6.5deg); }
 }
+
+/* === Courses === */
+
+.vitrin-scene.vitrin-courses {
+    --bg-canvas: #e9eef0;
+    --shadow-color: #d1dae0;
+    --navy-dark: #1b2342;
+    --slate-navy: #35426e;
+    --bar-teal: #0f7c8a;
+    --deep-teal: #0c7c8b;
+    --bright-cyan: #0bb1c6;
+    --bar-deep-teal: #0a6d7b;
+    --golden-yellow: #f5b535;
+    --terracotta: #d96c45;
+    --seafoam-cyan: #84cbd0;
+    --pale-cyan: #bce4e7;
+    --muted-teal: #5ea3a9;
+    width: 540px;
+    height: 320px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding-bottom: 36px;
+}
+
+.vitrin-scene.vitrin-courses .ground-shadow {
+    position: absolute;
+    bottom: 18px;
+    left: 50%;
+    width: 526px;
+    height: 34px;
+    margin-left: -263px;
+    background-color: var(--shadow-color);
+    border-radius: 50%;
+    z-index: 1;
+    animation: v-courses-shadowBreathe 4.6s ease-in-out infinite;
+    will-change: transform, opacity;
+}
+
+.vitrin-scene.vitrin-courses .books-row {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    gap: 3px;
+    z-index: 2;
+}
+
+.vitrin-scene.vitrin-courses .book-slot {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    will-change: transform;
+}
+
+.vitrin-scene.vitrin-courses .book-slot.vertical {
+    animation: v-courses-bookWave 4.6s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+
+.vitrin-scene.vitrin-courses .book-slot.horizontal {
+    animation: v-courses-horizontalNudge 4.6s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+    animation-delay: 1.05s;
+}
+
+.vitrin-scene.vitrin-courses .slot-1 { animation-delay: 0.00s; }
+.vitrin-scene.vitrin-courses .slot-2 { animation-delay: 0.16s; }
+.vitrin-scene.vitrin-courses .slot-3 { animation-delay: 0.32s; }
+.vitrin-scene.vitrin-courses .slot-4 { animation-delay: 0.48s; }
+.vitrin-scene.vitrin-courses .slot-5 { animation-delay: 0.64s; }
+.vitrin-scene.vitrin-courses .slot-6 { animation-delay: 0.80s; }
+
+.vitrin-scene.vitrin-courses .book {
+    position: relative;
+    border-radius: 10px;
+    overflow: hidden;
+    transform-origin: center bottom;
+    transition: transform 0.3s cubic-bezier(.23, 1, .32, 1), filter 0.25s ease;
+    will-change: transform;
+}
+
+.vitrin-scene.vitrin-courses .book::after {
+    content: '';
+    position: absolute;
+    top: -20%;
+    left: 0;
+    width: 65%;
+    height: 140%;
+    background: linear-gradient(
+        105deg,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 255, 255, 0.22) 50%,
+        rgba(255, 255, 255, 0) 100%
+    );
+    transform: translateX(-220%) skewX(-18deg);
+    pointer-events: none;
+    animation: v-courses-sheenSweep 6.4s ease-in-out infinite;
+    will-change: transform;
+}
+
+.vitrin-scene.vitrin-courses .book-1::after { animation-delay: 0.4s; }
+.vitrin-scene.vitrin-courses .book-2::after { animation-delay: 0.6s; }
+.vitrin-scene.vitrin-courses .book-3::after { animation-delay: 0.8s; }
+.vitrin-scene.vitrin-courses .book-4::after { animation-delay: 1.0s; }
+.vitrin-scene.vitrin-courses .book-5::after { animation-delay: 1.2s; }
+.vitrin-scene.vitrin-courses .book-6::after { animation-delay: 1.4s; }
+.vitrin-scene.vitrin-courses .book-7::after { animation-delay: 1.6s; }
+
+.vitrin-scene.vitrin-courses .book-vertical { width: 48px; }
+
+.vitrin-scene.vitrin-courses .book-1 { height: 195px; background-color: var(--navy-dark); }
+.vitrin-scene.vitrin-courses .book-1 .stripe { background-color: var(--slate-navy); }
+.vitrin-scene.vitrin-courses .book-2 { height: 242px; background-color: var(--deep-teal); }
+.vitrin-scene.vitrin-courses .book-3 { height: 228px; background-color: var(--bright-cyan); }
+.vitrin-scene.vitrin-courses .book-4 { height: 195px; background-color: var(--navy-dark); }
+.vitrin-scene.vitrin-courses .book-4 .stripe { background-color: var(--bar-teal); }
+.vitrin-scene.vitrin-courses .book-5 { height: 195px; background-color: var(--bright-cyan); }
+.vitrin-scene.vitrin-courses .book-5 .stripe { background-color: var(--bar-deep-teal); }
+.vitrin-scene.vitrin-courses .book-6 { height: 195px; background-color: var(--golden-yellow); }
+.vitrin-scene.vitrin-courses .book-6 .stripe { background-color: var(--terracotta); }
+
+.vitrin-scene.vitrin-courses .stripe {
+    position: absolute;
+    left: 6px;
+    right: 6px;
+    height: 8px;
+    border-radius: 2px;
+}
+
+.vitrin-scene.vitrin-courses .stripe.top { top: 22px; }
+.vitrin-scene.vitrin-courses .stripe.bottom { bottom: 22px; }
+
+.vitrin-scene.vitrin-courses .book-7 {
+    width: 162px;
+    height: 45px;
+    background-color: var(--seafoam-cyan);
+    transform-origin: center center;
+}
+
+.vitrin-scene.vitrin-courses .v-stripe {
+    position: absolute;
+    top: 6px;
+    bottom: 6px;
+    width: 9px;
+    border-radius: 2px;
+}
+
+.vitrin-scene.vitrin-courses .v-stripe.left { left: 22px; background-color: var(--pale-cyan); }
+.vitrin-scene.vitrin-courses .v-stripe.right { right: 22px; background-color: var(--muted-teal); }
+
+@media (hover: hover) and (pointer: fine) {
+    .vitrin-scene.vitrin-courses .book-vertical:hover {
+        transform: translateY(-20px) rotate(-2deg);
+        filter: brightness(1.04);
+        z-index: 5;
+    }
+
+    .vitrin-scene.vitrin-courses .book-7:hover {
+        transform: translateY(-10px) rotate(2.5deg);
+        filter: brightness(1.03);
+    }
+}
+
+@keyframes v-courses-bookWave {
+    0%, 100% { transform: translateY(0); }
+    14% { transform: translateY(-10px); }
+    28% { transform: translateY(0); }
+}
+
+@keyframes v-courses-horizontalNudge {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    12% { transform: translateY(-6px) rotate(1.4deg); }
+    24% { transform: translateY(0) rotate(0deg); }
+}
+
+@keyframes v-courses-shadowBreathe {
+    0%, 100% { transform: scaleX(1) scaleY(1); opacity: 1; }
+    30% { transform: scaleX(0.97) scaleY(0.92); opacity: 0.88; }
+    60% { transform: scaleX(1) scaleY(1); opacity: 1; }
+}
+
+@keyframes v-courses-sheenSweep {
+    0%, 72% { transform: translateX(-220%) skewX(-18deg); }
+    88%, 100% { transform: translateX(260%) skewX(-18deg); }
+}
