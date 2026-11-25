@@ -582,4 +582,38 @@
             }
         );
     })();
+
+    /* Slider auto-rotation registered under Motion Policy */
+    (function registerSliderVitrin() {
+        var timerId = 0;
+
+        window.adminVitrin.register(
+            function start(scene) {
+                if (!scene || !scene.classList.contains('vitrin-slider')) return;
+                var track = scene.querySelector('.slider-track');
+                var slides = scene.querySelectorAll('.slide');
+                var dots = scene.querySelectorAll('.dot-btn');
+                if (!track || slides.length <= 1) return;
+
+                var count = slides.length;
+                var current = parseInt(track.getAttribute('data-slide-index') || '0', 10);
+                if (isNaN(current) || current < 0 || current >= count) current = 0;
+
+                timerId = window.setInterval(function () {
+                    current = (current + 1) % count;
+                    track.setAttribute('data-slide-index', String(current));
+                    track.style.transform = 'translateX(-' + (current * 168) + 'px)';
+                    dots.forEach(function (dot, i) {
+                        dot.classList.toggle('active', i === current);
+                    });
+                }, 3800);
+            },
+            function stop() {
+                if (timerId) {
+                    window.clearInterval(timerId);
+                    timerId = 0;
+                }
+            }
+        );
+    })();
 })();

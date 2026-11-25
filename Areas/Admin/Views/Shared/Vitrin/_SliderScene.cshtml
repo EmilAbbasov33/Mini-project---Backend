@@ -1,0 +1,62 @@
+@model AsideCardVM
+@{
+    var data = Model.SceneData ?? new VitrinSceneDataVM();
+    var slideCount = Math.Clamp(data.ActiveSlides, 0, 3);
+    var initialIndex = slideCount > 1 ? 1 : 0;
+}
+
+<div class="vitrin-scene vitrin-slider" aria-hidden="true" data-scene-w="300" data-scene-h="410">
+    <div class="ground-shadow"></div>
+
+    <div class="phone-hover-wrap">
+        <div class="phone-float-wrap">
+            <div class="phone-body">
+                <div class="top-bezel">
+                    <div class="speaker-pill"></div>
+                    <div class="bezel-indicator"></div>
+                </div>
+
+                <div class="phone-screen">
+                    <div class="screen-header">
+                        <div class="header-amber-sq"></div>
+                    </div>
+
+                    @if (slideCount == 0)
+                    {
+                        <div class="slider-viewport">
+                            <div class="slider-empty-state"></div>
+                        </div>
+                        <div class="pagination-row"></div>
+                    }
+                    else
+                    {
+                        <div class="slider-viewport">
+                            <div class="slider-track" data-slide-index="@initialIndex" style="width: @(slideCount * 168)px; transform: translateX(-@(initialIndex * 168)px);">
+                                @for (var i = 1; i <= slideCount; i++)
+                                {
+                                    <div class="slide slide-@i">
+                                        <div class="slide-top"></div>
+                                        <div class="slide-bottom">
+                                            <div class="bars-group">
+                                                <div class="content-bar"></div>
+                                                <div class="content-bar"></div>
+                                            </div>
+                                            <div class="cta-btn"></div>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+
+                        <div class="pagination-row">
+                            @for (var i = 0; i < slideCount; i++)
+                            {
+                                <div class="dot-btn @(i == initialIndex ? "active" : null)"></div>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -27,7 +27,12 @@ public class SliderController(ISliderService sliderService) : Controller
             ],
             ActionText: "Saytda bax",
             ActionUrl: Url.Action("Index", "Home", new { area = "" }) ?? "/",
-            ActionNewTab: true));
+            ActionNewTab: true,
+            SceneName: "Slider",
+            SceneData: new VitrinSceneDataVM
+            {
+                ActiveSlides = activeCount
+            }));
 
         return View(items);
     }
