@@ -1,0 +1,47 @@
+@model AsideCardVM
+@{
+    var data = Model.SceneData ?? new VitrinSceneDataVM();
+    var cardCount = Math.Clamp(data.ActiveFeatures, 0, 4);
+}
+
+<div class="vitrin-scene vitrin-features" aria-hidden="true" data-scene-w="340" data-scene-h="540">
+    <div class="ground-shadow"></div>
+
+    <div class="phone-float-wrap">
+        <div class="phone-frame">
+            <div class="phone-screen">
+                @if (cardCount == 0)
+                {
+                    <div class="feature-empty-slot"></div>
+                }
+                else
+                {
+                    @for (var i = 0; i < cardCount; i++)
+                    {
+                        var amberOnTop = i == 1 || i == 3;
+                        var amberOnBottom = i == 2;
+                        <div class="card-wave-slot" data-index="@i">
+                            <div class="feature-card">
+                                <div class="teal-circle"></div>
+                                <div class="bars-col">
+                                    <div class="pill-bar top-bar">
+                                        @if (amberOnTop)
+                                        {
+                                            <span class="amber-mark"></span>
+                                        }
+                                    </div>
+                                    <div class="pill-bar bottom-bar">
+                                        @if (amberOnBottom)
+                                        {
+                                            <span class="amber-mark"></span>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+    </div>
+</div>

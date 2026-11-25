@@ -23,7 +23,12 @@ public class FeaturesController(IFeatureCardService featureService) : Controller
             [
                 new("Aktiv", activeCount.ToString()),
                 new("Cəmi", items.Count.ToString())
-            ]));
+            ],
+            SceneName: "Features",
+            SceneData: new VitrinSceneDataVM
+            {
+                ActiveFeatures = activeCount
+            }));
 
         return View(items);
     }
