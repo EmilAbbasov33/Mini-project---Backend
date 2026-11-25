@@ -1,4 +1,3 @@
-using ElearningMvc.Areas.Admin.ViewModels;
 using ElearningMvc.Data;
 using ElearningMvc.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
@@ -94,7 +93,7 @@ public class DashboardController(IDashboardService dashboardService, AppDbContex
 
         var days = Enumerable.Range(0, 30)
             .Select(offset => windowStart.AddDays(offset))
-            .Select(d => new HeatmapDay(
+            .Select(d => new HeatmapDayVM(
                 d.Day,
                 d.Day == 1,
                 d.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday,
@@ -104,16 +103,16 @@ public class DashboardController(IDashboardService dashboardService, AppDbContex
         var heatmapRows = coursesForHeatmap.Select(c =>
         {
             var counts = days.Select(d => countLookup.GetValueOrDefault((c.Id, d.Date), 0)).ToList();
-            return new HeatmapRow(c.Id, c.Title, counts.Sum(), counts);
+            return new HeatmapRowVM(c.Id, c.Title, counts.Sum(), counts);
         }).ToList();
 
-        var attention = new List<DashboardAttentionItem>();
+        var attention = new List<DashboardAttentionItemVM>();
         if (stats.UnreadMessages > 0)
         {
             var ageText = oldestUnreadDays is > 0
                 ? $" Ən köhnəsi {oldestUnreadDays} gündür açılmayıb."
                 : string.Empty;
-            attention.Add(new DashboardAttentionItem(
+            attention.Add(new DashboardAttentionItemVM(
                 $"{stats.UnreadMessages} müraciət cavab gözləyir.{ageText}",
                 "Müraciətlər",
                 Url.Action("Index", "Messages", new { area = "Admin" })!,
@@ -122,7 +121,7 @@ public class DashboardController(IDashboardService dashboardService, AppDbContex
 
         foreach (var cat in emptyCategories.Take(2))
         {
-            attention.Add(new DashboardAttentionItem(
+            attention.Add(new DashboardAttentionItemVM(
                 $"{cat.Name} kateqoriyasında hələ kurs yoxdur, saytda boş görünür.",
                 "Kurs əlavə et",
                 Url.Action("Create", "Courses", new { area = "Admin" })!,
@@ -131,7 +130,7 @@ public class DashboardController(IDashboardService dashboardService, AppDbContex
 
         foreach (var ins in idleInstructors.Take(2))
         {
-            attention.Add(new DashboardAttentionItem(
+            attention.Add(new DashboardAttentionItemVM(
                 $"{ins.FullName} heç bir kursa bağlı deyil.",
                 "Təlimçini aç",
                 Url.Action("Edit", "Instructors", new { area = "Admin", id = ins.Id })!,
@@ -153,7 +152,7 @@ public class DashboardController(IDashboardService dashboardService, AppDbContex
         };
 
         var dashAsideSummary = topMonthDay is not null
-            ? $"Bu ayın ən çox yazılma olan günü: {topMonthDay.Day.Day} {AdminFormatting.AzMonths[topMonthDay.Day.Month - 1]} ({topMonthDay.Count} yazılma)."
+            ? $"Bu ayın ən çox yazılma olan günü: {topMonthDay.Day.Day} {AdminFormattingExtensions.AzMonths[topMonthDay.Day.Month - 1]} ({topMonthDay.Count} yazılma)."
             : "Bu ay hələ yazılma yoxdur.";
 
         this.SetAside(new AsideCardVM(

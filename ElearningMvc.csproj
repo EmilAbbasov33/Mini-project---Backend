@@ -20,6 +20,7 @@
 
   <!-- Project-wide usings (previously GlobalUsings.cs) -->
   <ItemGroup>
+    <Using Include="ElearningMvc.Helpers.Constants" />
     <Using Include="ElearningMvc.Helpers.Enums" />
     <Using Include="ElearningMvc.Helpers.Extensions" />
     <Using Include="ElearningMvc.Helpers.Results" />
@@ -30,10 +31,14 @@
     <Using Include="ElearningMvc.ViewModels.Categories" />
     <Using Include="ElearningMvc.ViewModels.Contacts" />
     <Using Include="ElearningMvc.ViewModels.Courses" />
+    <Using Include="ElearningMvc.ViewModels.Dashboard" />
+    <Using Include="ElearningMvc.ViewModels.Enrollments" />
     <Using Include="ElearningMvc.ViewModels.Features" />
     <Using Include="ElearningMvc.ViewModels.Instructors" />
+    <Using Include="ElearningMvc.ViewModels.Messages" />
     <Using Include="ElearningMvc.ViewModels.Roles" />
     <Using Include="ElearningMvc.ViewModels.Settings" />
+    <Using Include="ElearningMvc.ViewModels.Shared" />
     <Using Include="ElearningMvc.ViewModels.Sliders" />
     <Using Include="ElearningMvc.ViewModels.Testimonials" />
     <Using Include="ElearningMvc.ViewModels.Users" />

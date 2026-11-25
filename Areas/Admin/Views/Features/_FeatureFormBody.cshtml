@@ -10,7 +10,7 @@
         <span>İkon</span>
         <input type="hidden" asp-for="IconClass" id="iconInput" value="@currentIcon" />
         <div class="d-flex flex-wrap gap-2" role="radiogroup" aria-label="Hazır ikonlar">
-            @foreach (var (iconCls, label) in AdminPresets.FeatureIcons)
+            @foreach (var (iconCls, label) in FeatureIcons.Presets)
             {
                 <button type="button"
                         class="feature-icon-btn @(currentIcon == iconCls ? "is-selected" : "")"

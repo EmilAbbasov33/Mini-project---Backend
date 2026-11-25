@@ -1,5 +1,4 @@
 using System.Security.Claims;
-using ElearningMvc.Areas.Admin.ViewModels;
 using ElearningMvc.Data;
 using ElearningMvc.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;

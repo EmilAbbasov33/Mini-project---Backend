@@ -1,4 +1,4 @@
-namespace ElearningMvc.Areas.Admin.ViewModels;
+namespace ElearningMvc.ViewModels.Roles;
 
 public sealed class AdminRolesPageVM
 {

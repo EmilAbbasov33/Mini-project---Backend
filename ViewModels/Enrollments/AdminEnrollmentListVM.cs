@@ -1,13 +1,11 @@
 using ElearningMvc.Models.Entities;
 
-namespace ElearningMvc.Areas.Admin.ViewModels;
-
-public sealed record EnrollmentCourseFilterOption(int Id, string Title);
+namespace ElearningMvc.ViewModels.Enrollments;
 
 public sealed class AdminEnrollmentListVM
 {
     public PagedResult<Enrollment> Enrollments { get; init; } = null!;
-    public IReadOnlyList<EnrollmentCourseFilterOption> Courses { get; init; } = [];
+    public IReadOnlyList<EnrollmentCourseFilterOptionVM> Courses { get; init; } = [];
     public EnrollmentStatus? Status { get; init; }
     public int? CourseId { get; init; }
     public int AllCount { get; init; }

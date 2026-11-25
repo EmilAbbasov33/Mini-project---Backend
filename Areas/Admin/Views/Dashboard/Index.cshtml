@@ -6,7 +6,7 @@
     var canCreateCourse = (await AuthorizationService.AuthorizeAsync(User, Permissions.Courses.Create)).Succeeded;
 
     string[] dayNames = ["Bazar", "Bazar ertəsi", "Çərşənbə axşamı", "Çərşənbə", "Cümə axşamı", "Cümə", "Şənbə"];
-    string[] monthNames = ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avqust", "sentyabr", "oktyabr", "noyabr", "dekabr"];
+    var monthNames = AdminFormattingExtensions.AzMonths;
     var today = DateTime.Now;
     var dateLabel = $"{dayNames[(int)today.DayOfWeek]}, {today.Day} {monthNames[today.Month - 1]}";
 

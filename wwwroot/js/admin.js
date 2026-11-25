@@ -13,6 +13,7 @@
         initImageDropzones();
         initCharCounters();
         initCourseLivePreview();
+        initInstructorLivePreview();
         initFeatureIconPickers();
         initSettingsAsideLive();
     });
@@ -326,5 +327,77 @@
             el.addEventListener('input', sync);
             el.addEventListener('change', sync);
         });
+    }
+
+    /* ---------- 11. Instructor Form Live Preview ---------- */
+    function initInstructorLivePreview() {
+        var card = document.getElementById('instructorPreviewCard');
+        if (!card) return;
+
+        var nameIn = document.getElementById('InstructorNameInput');
+        var desigIn = document.getElementById('InstructorDesignationInput');
+        var imgIn = document.getElementById('InstructorImageInput');
+        var fbIn = document.getElementById('InstructorFbInput');
+        var twIn = document.getElementById('InstructorTwInput');
+        var igIn = document.getElementById('InstructorIgInput');
+        var homeIn = document.getElementById('InstructorHomeSwitch');
+
+        var nameOut = document.getElementById('instructorPreviewName');
+        var desigOut = document.getElementById('instructorPreviewDesignation');
+        var abbrOut = document.getElementById('instructorPreviewAbbr');
+        var imgOut = document.getElementById('instructorPreviewImg');
+        var socialWrap = document.getElementById('instructorPreviewSocialWrap');
+        var fbOut = document.getElementById('instructorPreviewFb');
+        var twOut = document.getElementById('instructorPreviewTw');
+        var igOut = document.getElementById('instructorPreviewIg');
+        var hiddenNote = document.getElementById('instructorPreviewHiddenNote');
+
+        var objectUrl = null;
+
+        function computeAbbr(raw) {
+            var clean = (raw || '').trim();
+            if (!clean) return 'TL';
+            var parts = clean.split(/\s+/).filter(Boolean);
+            if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+            return clean.slice(0, 2).toUpperCase();
+        }
+
+        function sync() {
+            var nameVal = nameIn ? nameIn.value.trim() : '';
+            if (nameOut) nameOut.textContent = nameVal || 'Ad və soyad';
+            if (abbrOut) abbrOut.textContent = computeAbbr(nameVal);
+            if (desigOut && desigIn) desigOut.textContent = desigIn.value.trim() || 'Vəzifə / İxtisas';
+
+            var hasFb = fbIn && fbIn.value.trim().length > 0;
+            var hasTw = twIn && twIn.value.trim().length > 0;
+            var hasIg = igIn && igIn.value.trim().length > 0;
+            if (fbOut) fbOut.classList.toggle('d-none', !hasFb);
+            if (twOut) twOut.classList.toggle('d-none', !hasTw);
+            if (igOut) igOut.classList.toggle('d-none', !hasIg);
+            if (socialWrap) socialWrap.classList.toggle('d-none', !(hasFb || hasTw || hasIg));
+
+            if (homeIn) {
+                card.classList.toggle('is-hidden', !homeIn.checked);
+                if (hiddenNote) hiddenNote.classList.toggle('d-none', homeIn.checked);
+            }
+        }
+
+        if (imgIn && imgOut) {
+            imgIn.addEventListener('change', function () {
+                var file = imgIn.files && imgIn.files[0];
+                if (!file) return;
+                if (objectUrl) URL.revokeObjectURL(objectUrl);
+                objectUrl = URL.createObjectURL(file);
+                imgOut.src = objectUrl;
+                imgOut.classList.remove('d-none');
+            });
+        }
+
+        [nameIn, desigIn, fbIn, twIn, igIn, homeIn].forEach(function (el) {
+            if (!el) return;
+            el.addEventListener('input', sync);
+            el.addEventListener('change', sync);
+        });
+        sync();
     }
 })();

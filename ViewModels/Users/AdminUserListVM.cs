@@ -1,4 +1,4 @@
-namespace ElearningMvc.Areas.Admin.ViewModels;
+namespace ElearningMvc.ViewModels.Users;
 
 public sealed class AdminUserListVM
 {

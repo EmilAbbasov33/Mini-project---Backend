@@ -1,6 +1,6 @@
 using ElearningMvc.Models.Entities;
 
-namespace ElearningMvc.Areas.Admin.ViewModels;
+namespace ElearningMvc.ViewModels.Messages;
 
 public sealed class AdminMessagesInboxVM
 {

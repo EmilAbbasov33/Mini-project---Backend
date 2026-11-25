@@ -1,4 +1,3 @@
-using ElearningMvc.Areas.Admin.ViewModels;
 using ElearningMvc.Data;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -41,7 +40,7 @@ public class EnrollmentsController(AppDbContext context) : Controller
         var courses = await context.Courses
             .AsNoTracking()
             .OrderBy(c => c.Title)
-            .Select(c => new EnrollmentCourseFilterOption(c.Id, c.Title))
+            .Select(c => new EnrollmentCourseFilterOptionVM(c.Id, c.Title))
             .ToListAsync(ct);
 
         var cutoff = DateTime.UtcNow.Date.AddDays(-29);
