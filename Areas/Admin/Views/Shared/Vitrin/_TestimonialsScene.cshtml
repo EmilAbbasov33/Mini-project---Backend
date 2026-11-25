@@ -1,0 +1,49 @@
+@model AsideCardVM
+@{
+    var data = Model.SceneData ?? new VitrinSceneDataVM();
+    var noteCount = Math.Clamp(data.TotalTestimonials, 0, 5);
+    int[] noteSlots = noteCount switch
+    {
+        0 => [],
+        1 => [3],
+        2 => [1, 2],
+        3 => [1, 2, 3],
+        4 => [1, 2, 4, 5],
+        _ => [1, 2, 3, 4, 5]
+    };
+}
+
+<div class="vitrin-scene vitrin-testimonials" aria-hidden="true" data-scene-w="360" data-scene-h="480">
+    <div class="hanging-assembly">
+        <div class="top-nail"></div>
+
+        <div class="pendulum-sway">
+            <svg class="hanging-strings" viewBox="0 0 326 62">
+                <line x1="163" y1="0" x2="104.3" y2="62" stroke="#181D38" stroke-width="2.8" stroke-linecap="round" />
+                <line x1="163" y1="0" x2="221.7" y2="62" stroke="#181D38" stroke-width="2.8" stroke-linecap="round" />
+            </svg>
+
+            <div class="pinboard">
+                @foreach (var slot in noteSlots)
+                {
+                    var cardTone = (slot % 2 == 1) ? "white" : "mint";
+                    <div class="note-slot note-@slot">
+                        <div class="note-flutter">
+                            <div class="note-card @cardTone">
+                                <div class="pushpin"></div>
+                                <div class="quote-wrap">
+                                    <svg class="quote-svg" viewBox="0 0 34 28" fill="#087E8B">
+                                        <path d="M1 2 H14 V14 C14 21.5 9.5 26 2 27 V22.2 C6.2 21.3 8.2 18.6 8.4 15 H1 Z" />
+                                        <path d="M19 2 H32 V14 C32 21.5 27.5 26 20 27 V22.2 C24.2 21.3 26.2 18.6 26.4 15 H19 Z" />
+                                    </svg>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="ground-shadow"></div>
+</div>

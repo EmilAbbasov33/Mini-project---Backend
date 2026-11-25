@@ -19,7 +19,12 @@ public class TestimonialsController(ITestimonialService testimonialService) : Co
             Image: "testimonials.webp",
             Title: "Rəylər lövhəsi",
             Summary: $"Ana səhifədə {activeCount} rəy növbə ilə göstərilir.",
-            Stats: [new("Rəy", items.Count.ToString())]));
+            Stats: [new("Rəy", items.Count.ToString())],
+            SceneName: "Testimonials",
+            SceneData: new VitrinSceneDataVM
+            {
+                TotalTestimonials = items.Count
+            }));
 
         return View(items);
     }
