@@ -118,245 +118,258 @@ public static class DbSeeder
     /// <summary>Demo content, inserted only into empty tables.</summary>
     private static async Task SeedCatalogAsync(AppDbContext context)
     {
-        // 5. Seed Categories
-        if (!await context.Categories.AnyAsync())
+        await SeedCategoriesAsync(context);
+        await SeedInstructorsAsync(context);
+        await SeedCoursesAsync(context);
+        await SeedTestimonialsAsync(context);
+        await SeedSiteSettingsAsync(context);
+        await SeedSliderAsync(context);
+        await SeedFeatureCardsAsync(context);
+    }
+
+    private static async Task SeedCategoriesAsync(AppDbContext context)
+    {
+        if (await context.Categories.AnyAsync()) return;
+
+        var categories = new List<Category>
         {
-            var categories = new List<Category>
-            {
-                new() { Name = "Veb Proqramlaşdırma", Description = "Backend və Full-Stack texnologiyaları" },
-                new() { Name = "Qrafik və UI/UX Dizayn", Description = "Figma, Adobe XD və müasir interfeyslər" },
-                new() { Name = "Mobil Tətbiqlər", Description = "Flutter, iOS və Android inkişafı" },
-                new() { Name = "Rəqəmsal Marketinq", Description = "SEO, SMM və brend idarəçiliyi" }
-            };
-            await context.Categories.AddRangeAsync(categories);
-            await context.SaveChangesAsync();
-        }
+            new() { Name = "Veb Proqramlaşdırma", Description = "Backend və Full-Stack texnologiyaları" },
+            new() { Name = "Qrafik və UI/UX Dizayn", Description = "Figma, Adobe XD və müasir interfeyslər" },
+            new() { Name = "Mobil Tətbiqlər", Description = "Flutter, iOS və Android inkişafı" },
+            new() { Name = "Rəqəmsal Marketinq", Description = "SEO, SMM və brend idarəçiliyi" }
+        };
+        await context.Categories.AddRangeAsync(categories);
+        await context.SaveChangesAsync();
+    }
 
-        // 6. Seed Instructors
-        if (!await context.Instructors.AnyAsync())
+    private static async Task SeedInstructorsAsync(AppDbContext context)
+    {
+        if (await context.Instructors.AnyAsync()) return;
+
+        var instructors = new List<Instructor>
         {
-            var instructors = new List<Instructor>
+            new()
             {
-                new()
-                {
-                    FullName = "Cavid Bəşirov",
-                    Designation = "Senior .NET & Cloud Architect",
-                    Bio = "10+ il proqramlaşdırma və arxitektura təcrübəsinə malik baş mütəxəssis.",
-                    ImageUrl = "img/team-1.jpg",
-                    FacebookUrl = "https://facebook.com",
-                    TwitterUrl = "https://twitter.com",
-                    InstagramUrl = "https://instagram.com"
-                },
-                new()
-                {
-                    FullName = "Aysel Məmmədova",
-                    Designation = "Lead UI/UX Designer",
-                    Bio = "Müasir istifadəçi təcrübəsi və dizayn sistemləri üzrə beynəlxalq mütəxəssis.",
-                    ImageUrl = "img/team-2.jpg",
-                    FacebookUrl = "https://facebook.com",
-                    TwitterUrl = "https://twitter.com",
-                    InstagramUrl = "https://instagram.com"
-                },
-                new()
-                {
-                    FullName = "Rəşad Əliyev",
-                    Designation = "Full Stack Developer",
-                    Bio = "React, Next.js və Node.js üzrə peşəkar təlimçi.",
-                    ImageUrl = "img/team-3.jpg",
-                    FacebookUrl = "https://facebook.com",
-                    TwitterUrl = "https://twitter.com",
-                    InstagramUrl = "https://instagram.com"
-                },
-                new()
-                {
-                    FullName = "Nərmin Qasımova",
-                    Designation = "Data Scientist & AI Specialist",
-                    Bio = "Süni intellekt və data analitikası sahəsində tədqiqatçı.",
-                    ImageUrl = "img/team-4.jpg",
-                    FacebookUrl = "https://facebook.com",
-                    TwitterUrl = "https://twitter.com",
-                    InstagramUrl = "https://instagram.com"
-                }
-            };
-            await context.Instructors.AddRangeAsync(instructors);
-            await context.SaveChangesAsync();
-        }
-
-        // 7. Seed Courses
-        if (!await context.Courses.AnyAsync())
-        {
-            var webCat = await context.Categories.FirstOrDefaultAsync(c => c.Name == "Veb Proqramlaşdırma");
-            var designCat = await context.Categories.FirstOrDefaultAsync(c => c.Name == "Qrafik və UI/UX Dizayn");
-            var mobileCat = await context.Categories.FirstOrDefaultAsync(c => c.Name == "Mobil Tətbiqlər");
-
-            var instructor1 = await context.Instructors.OrderBy(i => i.Id).FirstOrDefaultAsync();
-            var instructor2 = await context.Instructors.OrderBy(i => i.Id).Skip(1).FirstOrDefaultAsync() ?? instructor1;
-
-            if (webCat != null && instructor1 != null)
+                FullName = "Cavid Bəşirov",
+                Designation = "Senior .NET & Cloud Architect",
+                Bio = "10+ il proqramlaşdırma və arxitektura təcrübəsinə malik baş mütəxəssis.",
+                ImageUrl = "img/team-1.jpg",
+                FacebookUrl = "https://facebook.com",
+                TwitterUrl = "https://twitter.com",
+                InstagramUrl = "https://instagram.com"
+            },
+            new()
             {
-                var courses = new List<Course>
-                {
-                    new()
-                    {
-                        Title = "C# və ASP.NET Core MVC Sıfırdan İrəliyə",
-                        Description = "Praktiki layihələr əsasında Clean Architecture, Identity və EF Core dərsləri.",
-                        Price = 149.00m,
-                        DurationHours = 48,
-                        Rating = 4.9,
-                        StudentCount = 120,
-                        ImageUrl = "img/course-1.jpg",
-                        CategoryId = webCat.Id,
-                        InstructorId = instructor1.Id,
-                        IsPopular = true
-                    },
-                    new()
-                    {
-                        Title = "Müasir UI/UX Dizayn & Prototip Hazırlanması",
-                        Description = "Figma ilə sıfırdan dizayn sistemlərinin və mobil interfeyslərin qurulması.",
-                        Price = 119.00m,
-                        DurationHours = 36,
-                        Rating = 4.8,
-                        StudentCount = 95,
-                        ImageUrl = "img/course-2.jpg",
-                        CategoryId = designCat?.Id ?? webCat.Id,
-                        InstructorId = instructor2!.Id,
-                        IsPopular = true
-                    },
-                    new()
-                    {
-                        Title = "Full-Stack Web İnkişafı: ASP.NET & React",
-                        Description = "RESTful API və React inteqrasiyası ilə real biznes tətbiqinin hazırlanması.",
-                        Price = 189.00m,
-                        DurationHours = 60,
-                        Rating = 5.0,
-                        StudentCount = 140,
-                        ImageUrl = "img/course-3.jpg",
-                        CategoryId = webCat.Id,
-                        InstructorId = instructor1.Id,
-                        IsPopular = true
-                    }
-                };
-                await context.Courses.AddRangeAsync(courses);
-                await context.SaveChangesAsync();
+                FullName = "Aysel Məmmədova",
+                Designation = "Lead UI/UX Designer",
+                Bio = "Müasir istifadəçi təcrübəsi və dizayn sistemləri üzrə beynəlxalq mütəxəssis.",
+                ImageUrl = "img/team-2.jpg",
+                FacebookUrl = "https://facebook.com",
+                TwitterUrl = "https://twitter.com",
+                InstagramUrl = "https://instagram.com"
+            },
+            new()
+            {
+                FullName = "Rəşad Əliyev",
+                Designation = "Full Stack Developer",
+                Bio = "React, Next.js və Node.js üzrə peşəkar təlimçi.",
+                ImageUrl = "img/team-3.jpg",
+                FacebookUrl = "https://facebook.com",
+                TwitterUrl = "https://twitter.com",
+                InstagramUrl = "https://instagram.com"
+            },
+            new()
+            {
+                FullName = "Nərmin Qasımova",
+                Designation = "Data Scientist & AI Specialist",
+                Bio = "Süni intellekt və data analitikası sahəsində tədqiqatçı.",
+                ImageUrl = "img/team-4.jpg",
+                FacebookUrl = "https://facebook.com",
+                TwitterUrl = "https://twitter.com",
+                InstagramUrl = "https://instagram.com"
             }
-        }
+        };
+        await context.Instructors.AddRangeAsync(instructors);
+        await context.SaveChangesAsync();
+    }
 
-        // 8. Seed Testimonials
-        if (!await context.Testimonials.AnyAsync())
+    private static async Task SeedCoursesAsync(AppDbContext context)
+    {
+        if (await context.Courses.AnyAsync()) return;
+
+        var webCat = await context.Categories.FirstOrDefaultAsync(c => c.Name == "Veb Proqramlaşdırma");
+        var designCat = await context.Categories.FirstOrDefaultAsync(c => c.Name == "Qrafik və UI/UX Dizayn");
+
+        var instructor1 = await context.Instructors.OrderBy(i => i.Id).FirstOrDefaultAsync();
+        var instructor2 = await context.Instructors.OrderBy(i => i.Id).Skip(1).FirstOrDefaultAsync() ?? instructor1;
+
+        if (webCat == null || instructor1 == null) return;
+
+        var courses = new List<Course>
         {
-            var testimonials = new List<Testimonial>
+            new()
             {
-                new()
-                {
-                    ClientName = "Əli Hüseynov",
-                    Profession = "Junior Software Developer",
-                    Comment = "Bu platformadakı dərslər sayəsində ilk proqramçı işimi tapdım! Müəllimlər hər detalı incəliyinə qədər izah edirlər.",
-                    ImageUrl = "img/testimonial-1.jpg"
-                },
-                new()
-                {
-                    ClientName = "Leyla Kərimova",
-                    Profession = "UI/UX Dizayner",
-                    Comment = "Praktiki tapşırıqlar və rəylər inanılmaz dərəcədə faydalı oldu. Hamıya tövsiyə edirəm!",
-                    ImageUrl = "img/testimonial-2.jpg"
-                },
-                new()
-                {
-                    ClientName = "Murad Rzayev",
-                    Profession = "Frontend Mühəndisi",
-                    Comment = "Layihələrin strukturu və Clean Code yanaşması tədrisin ən güclü cəhətidir.",
-                    ImageUrl = "img/testimonial-3.jpg"
-                }
-            };
-            await context.Testimonials.AddRangeAsync(testimonials);
-            await context.SaveChangesAsync();
-        }
-
-        // 9. Seed SiteSettings
-        if (!await context.SiteSettings.AnyAsync())
-        {
-            context.SiteSettings.Add(new SiteSetting());
-            await context.SaveChangesAsync();
-        }
-
-        // 10. Seed SliderItems
-        if (!await context.SliderItems.AnyAsync())
-        {
-            var sliders = new List<SliderItem>
+                Title = "C# və ASP.NET Core MVC Sıfırdan İrəliyə",
+                Description = "Praktiki layihələr əsasında Clean Architecture, Identity və EF Core dərsləri.",
+                Price = 149.00m,
+                DurationHours = 48,
+                Rating = 4.9,
+                StudentCount = 120,
+                ImageUrl = "img/course-1.jpg",
+                CategoryId = webCat.Id,
+                InstructorId = instructor1.Id,
+                IsPopular = true
+            },
+            new()
             {
-                new()
-                {
-                    Subtitle = "Ən Yaxşı Onlayn Kurslar",
-                    Title = "Evinizdən Çıxmadan Təhsil Alın",
-                    Text = "Peşəkar müəllimlər tərəfindən hazırlanmış ən müasir texnologiya, proqramlaşdırma və dizayn kurslarına qoşulun.",
-                    ImageUrl = "img/carousel-1.jpg",
-                    PrimaryButtonText = "Kurslara Bax",
-                    PrimaryButtonUrl = "/Courses",
-                    SecondaryButtonText = "İndi Başla",
-                    SecondaryButtonUrl = "/Account/Register",
-                    SecondaryButtonGuestsOnly = true,
-                    DisplayOrder = 1,
-                    IsActive = true
-                },
-                new()
-                {
-                    Subtitle = "Karyeranıza Yeni Başlanğıc",
-                    Title = "Gələcəyin Peşələrinə Yiyələnin",
-                    Text = "Praktiki dərslər, real layihələr və mentor dəstəyi ilə biliklərinizi zənginləşdirin.",
-                    ImageUrl = "img/carousel-2.jpg",
-                    PrimaryButtonText = "Haqqımızda",
-                    PrimaryButtonUrl = "/Home/About",
-                    SecondaryButtonText = "Əlaqə",
-                    SecondaryButtonUrl = "/Home/Contact",
-                    SecondaryButtonGuestsOnly = false,
-                    DisplayOrder = 2,
-                    IsActive = true
-                }
-            };
-            await context.SliderItems.AddRangeAsync(sliders);
-            await context.SaveChangesAsync();
-        }
-
-        // 11. Seed FeatureCards
-        if (!await context.FeatureCards.AnyAsync())
-        {
-            var features = new List<FeatureCard>
+                Title = "Müasir UI/UX Dizayn & Prototip Hazırlanması",
+                Description = "Figma ilə sıfırdan dizayn sistemlərinin və mobil interfeyslərin qurulması.",
+                Price = 119.00m,
+                DurationHours = 36,
+                Rating = 4.8,
+                StudentCount = 95,
+                ImageUrl = "img/course-2.jpg",
+                CategoryId = designCat?.Id ?? webCat.Id,
+                InstructorId = instructor2!.Id,
+                IsPopular = true
+            },
+            new()
             {
-                new()
-                {
-                    IconClass = "fa-graduation-cap",
-                    Title = "Təcrübəli Müəllimlər",
-                    Text = "Öz sahəsində illərin təcrübəsinə malik beynəlxalq səviyyəli mütəxəssislər.",
-                    DisplayOrder = 1,
-                    IsActive = true
-                },
-                new()
-                {
-                    IconClass = "fa-globe",
-                    Title = "Onlayn Dərslər",
-                    Text = "İstənilən vaxt və məkandan rahat qoşulma imkanı və video arxiv.",
-                    DisplayOrder = 2,
-                    IsActive = true
-                },
-                new()
-                {
-                    IconClass = "fa-home",
-                    Title = "Ev Tapşırıqları",
-                    Text = "Hər dərsin sonunda praktiki tapşırıqlar və müəllim rəyi.",
-                    DisplayOrder = 3,
-                    IsActive = true
-                },
-                new()
-                {
-                    IconClass = "fa-book-open",
-                    Title = "Geniş Kitabxana",
-                    Text = "Zəngin dərs materialları, mənbə kodları və elektron vəsaitlər.",
-                    DisplayOrder = 4,
-                    IsActive = true
-                }
-            };
-            await context.FeatureCards.AddRangeAsync(features);
-            await context.SaveChangesAsync();
-        }
+                Title = "Full-Stack Web İnkişafı: ASP.NET & React",
+                Description = "RESTful API və React inteqrasiyası ilə real biznes tətbiqinin hazırlanması.",
+                Price = 189.00m,
+                DurationHours = 60,
+                Rating = 5.0,
+                StudentCount = 140,
+                ImageUrl = "img/course-3.jpg",
+                CategoryId = webCat.Id,
+                InstructorId = instructor1.Id,
+                IsPopular = true
+            }
+        };
+        await context.Courses.AddRangeAsync(courses);
+        await context.SaveChangesAsync();
+    }
+
+    private static async Task SeedTestimonialsAsync(AppDbContext context)
+    {
+        if (await context.Testimonials.AnyAsync()) return;
+
+        var testimonials = new List<Testimonial>
+        {
+            new()
+            {
+                ClientName = "Əli Hüseynov",
+                Profession = "Junior Software Developer",
+                Comment = "Bu platformadakı dərslər sayəsində ilk proqramçı işimi tapdım! Müəllimlər hər detalı incəliyinə qədər izah edirlər.",
+                ImageUrl = "img/testimonial-1.jpg"
+            },
+            new()
+            {
+                ClientName = "Leyla Kərimova",
+                Profession = "UI/UX Dizayner",
+                Comment = "Praktiki tapşırıqlar və rəylər inanılmaz dərəcədə faydalı oldu. Hamıya tövsiyə edirəm!",
+                ImageUrl = "img/testimonial-2.jpg"
+            },
+            new()
+            {
+                ClientName = "Murad Rzayev",
+                Profession = "Frontend Mühəndisi",
+                Comment = "Layihələrin strukturu və Clean Code yanaşması tədrisin ən güclü cəhətidir.",
+                ImageUrl = "img/testimonial-3.jpg"
+            }
+        };
+        await context.Testimonials.AddRangeAsync(testimonials);
+        await context.SaveChangesAsync();
+    }
+
+    private static async Task SeedSiteSettingsAsync(AppDbContext context)
+    {
+        if (await context.SiteSettings.AnyAsync()) return;
+
+        context.SiteSettings.Add(new SiteSetting());
+        await context.SaveChangesAsync();
+    }
+
+    private static async Task SeedSliderAsync(AppDbContext context)
+    {
+        if (await context.SliderItems.AnyAsync()) return;
+
+        var sliders = new List<SliderItem>
+        {
+            new()
+            {
+                Subtitle = "Ən Yaxşı Onlayn Kurslar",
+                Title = "Evinizdən Çıxmadan Təhsil Alın",
+                Text = "Peşəkar müəllimlər tərəfindən hazırlanmış ən müasir texnologiya, proqramlaşdırma və dizayn kurslarına qoşulun.",
+                ImageUrl = "img/carousel-1.jpg",
+                PrimaryButtonText = "Kurslara Bax",
+                PrimaryButtonUrl = "/Courses",
+                SecondaryButtonText = "İndi Başla",
+                SecondaryButtonUrl = "/Account/Register",
+                SecondaryButtonGuestsOnly = true,
+                DisplayOrder = 1,
+                IsActive = true
+            },
+            new()
+            {
+                Subtitle = "Karyeranıza Yeni Başlanğıc",
+                Title = "Gələcəyin Peşələrinə Yiyələnin",
+                Text = "Praktiki dərslər, real layihələr və mentor dəstəyi ilə biliklərinizi zənginləşdirin.",
+                ImageUrl = "img/carousel-2.jpg",
+                PrimaryButtonText = "Haqqımızda",
+                PrimaryButtonUrl = "/Home/About",
+                SecondaryButtonText = "Əlaqə",
+                SecondaryButtonUrl = "/Home/Contact",
+                SecondaryButtonGuestsOnly = false,
+                DisplayOrder = 2,
+                IsActive = true
+            }
+        };
+        await context.SliderItems.AddRangeAsync(sliders);
+        await context.SaveChangesAsync();
+    }
+
+    private static async Task SeedFeatureCardsAsync(AppDbContext context)
+    {
+        if (await context.FeatureCards.AnyAsync()) return;
+
+        var features = new List<FeatureCard>
+        {
+            new()
+            {
+                IconClass = "fa-graduation-cap",
+                Title = "Təcrübəli Müəllimlər",
+                Text = "Öz sahəsində illərin təcrübəsinə malik beynəlxalq səviyyəli mütəxəssislər.",
+                DisplayOrder = 1,
+                IsActive = true
+            },
+            new()
+            {
+                IconClass = "fa-globe",
+                Title = "Onlayn Dərslər",
+                Text = "İstənilən vaxt və məkandan rahat qoşulma imkanı və video arxiv.",
+                DisplayOrder = 2,
+                IsActive = true
+            },
+            new()
+            {
+                IconClass = "fa-home",
+                Title = "Ev Tapşırıqları",
+                Text = "Hər dərsin sonunda praktiki tapşırıqlar və müəllim rəyi.",
+                DisplayOrder = 3,
+                IsActive = true
+            },
+            new()
+            {
+                IconClass = "fa-book-open",
+                Title = "Geniş Kitabxana",
+                Text = "Zəngin dərs materialları, mənbə kodları və elektron vəsaitlər.",
+                DisplayOrder = 4,
+                IsActive = true
+            }
+        };
+        await context.FeatureCards.AddRangeAsync(features);
+        await context.SaveChangesAsync();
     }
 }
