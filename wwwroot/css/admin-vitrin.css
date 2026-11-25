@@ -1,0 +1,55 @@
+/* ==========================================================================
+   eLEARNING Admin Vitrin — Animated Stage, Motion Policy & Scoped Scenes
+   ========================================================================== */
+
+.vitrin-stage {
+    --vitrin-canvas: var(--ground, #EEF2F3);
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+    background: var(--vitrin-canvas);
+    display: grid;
+    place-items: center;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.vitrin-scene {
+    position: relative;
+    flex: none;
+    transform-origin: center center;
+    transform: scale(var(--vitrin-scale, 1));
+}
+
+.vitrin-scene *,
+.vitrin-scene *::before,
+.vitrin-scene *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+.vitrin-ground-shadow {
+    position: absolute;
+    left: 50%;
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+/* Motion Policy: rest state pauses all CSS animations */
+.vitrin-stage.is-resting *,
+.vitrin-stage.is-resting *::before,
+.vitrin-stage.is-resting *::after {
+    animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .vitrin-stage,
+    .vitrin-stage *,
+    .vitrin-stage *::before,
+    .vitrin-stage *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+}

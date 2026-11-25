@@ -8,4 +8,6 @@ public sealed record AsideCardVM(
     string? ActionText = null,
     string? ActionUrl = null,
     bool ActionNewTab = false,
-    bool IsLiveSettings = false);
+    bool IsLiveSettings = false,
+    string? SceneName = null,
+    VitrinSceneDataVM? SceneData = null);

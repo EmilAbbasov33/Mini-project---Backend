@@ -1,12 +1,24 @@
 @model AsideCardVM
+@{
+    var useAnimatedScene = VitrinSettings.Mode == VitrinMode.Animated && !string.IsNullOrEmpty(Model.SceneName);
+}
 
 <div class="aside-card">
-    <img src="~/img/admin/vitrin/@Model.Image"
-         alt="@Model.Title"
-         width="560"
-         height="560"
-         loading="lazy"
-         class="aside-card-img" />
+    @if (useAnimatedScene)
+    {
+        <div class="vitrin-stage" data-vitrin-stage>
+            <partial name="@($"Vitrin/_{Model.SceneName}Scene")" model="Model" />
+        </div>
+    }
+    else
+    {
+        <img src="~/img/admin/vitrin/@Model.Image"
+             alt="@Model.Title"
+             width="560"
+             height="560"
+             loading="lazy"
+             class="aside-card-img" />
+    }
 
     <div class="aside-card-body">
         <h2 class="aside-card-title font-condensed">@Model.Title</h2>

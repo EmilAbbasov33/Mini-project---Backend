@@ -16,6 +16,7 @@
         initInstructorLivePreview();
         initFeatureIconPickers();
         initSettingsAsideLive();
+        initVitrin();
     });
 
     /* ---------- 1. Mobile Off-Canvas Sidebar ---------- */
@@ -399,5 +400,139 @@
             el.addEventListener('change', sync);
         });
         sync();
+    }
+
+    /* ---------- 12. Animated Vitrin Scaling & Motion Policy ---------- */
+    var vitrinRegistry = [];
+    var vitrinReducedMq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+    var vitrinRestState = true;
+
+    window.adminVitrin = {
+        register: function (startFn, stopFn) {
+            vitrinRegistry.push({ start: startFn, stop: stopFn, running: false });
+        },
+        isResting: function () {
+            return vitrinRestState;
+        },
+        isReducedMotion: function () {
+            return !!vitrinReducedMq.matches;
+        }
+    };
+
+    function initVitrin() {
+        var stage = document.querySelector('[data-vitrin-stage]');
+        var scene = stage ? stage.querySelector('.vitrin-scene') : null;
+        var card = stage ? stage.closest('.aside-card') : null;
+        if (!stage || !scene || !card) return;
+
+        var canvasBg = getComputedStyle(scene).getPropertyValue('--bg-canvas').trim();
+        if (canvasBg) {
+            stage.style.setProperty('--vitrin-canvas', canvasBg);
+        }
+
+        function applyScale() {
+            var sw = parseFloat(scene.getAttribute('data-scene-w')) || 0;
+            var sh = parseFloat(scene.getAttribute('data-scene-h')) || 0;
+            var w = stage.clientWidth;
+            var h = stage.clientHeight;
+            if (w <= 0 || h <= 0 || sw <= 0 || sh <= 0) return;
+            var scale = Math.min(w / sw, h / sh);
+            scene.style.setProperty('--vitrin-scale', scale.toFixed(4));
+        }
+
+        applyScale();
+        if (typeof ResizeObserver === 'function') {
+            new ResizeObserver(applyScale).observe(stage);
+        }
+
+        var restTimer = 0;
+        var isHovered = false;
+        var isFocused = false;
+
+        function startModules() {
+            vitrinRegistry.forEach(function (entry) {
+                if (entry.running) return;
+                entry.running = true;
+                if (typeof entry.start === 'function') entry.start(scene);
+            });
+        }
+
+        function stopModules() {
+            vitrinRegistry.forEach(function (entry) {
+                if (!entry.running) return;
+                entry.running = false;
+                if (typeof entry.stop === 'function') entry.stop(scene);
+            });
+        }
+
+        function rest() {
+            clearTimeout(restTimer);
+            restTimer = 0;
+            vitrinRestState = true;
+            stage.classList.add('is-resting');
+            stopModules();
+        }
+
+        function resume() {
+            if (vitrinReducedMq.matches || document.hidden) {
+                rest();
+                return;
+            }
+            clearTimeout(restTimer);
+            restTimer = 0;
+            vitrinRestState = false;
+            stage.classList.remove('is-resting');
+            startModules();
+        }
+
+        if (vitrinReducedMq.matches || document.hidden) {
+            rest();
+        } else {
+            resume();
+            restTimer = window.setTimeout(function () {
+                if (!isHovered && !isFocused) rest();
+            }, 6000);
+        }
+
+        card.addEventListener('pointerenter', function () {
+            isHovered = true;
+            resume();
+        });
+
+        card.addEventListener('pointerleave', function () {
+            isHovered = false;
+            if (!isFocused) rest();
+        });
+
+        card.addEventListener('focusin', function () {
+            isFocused = true;
+            resume();
+        });
+
+        card.addEventListener('focusout', function (e) {
+            if (e.relatedTarget && card.contains(e.relatedTarget)) return;
+            isFocused = false;
+            if (!isHovered) rest();
+        });
+
+        document.addEventListener('visibilitychange', function () {
+            if (document.hidden) {
+                isHovered = false;
+                isFocused = false;
+                rest();
+            }
+        });
+
+        if (typeof vitrinReducedMq.addEventListener === 'function') {
+            vitrinReducedMq.addEventListener('change', function () {
+                if (vitrinReducedMq.matches) {
+                    rest();
+                } else if (!isHovered && !isFocused) {
+                    rest();
+                } else {
+                    resume();
+                }
+            });
+        }
     }
 })();
