@@ -1,0 +1,23 @@
+@{
+    var successMsg = TempData[FlashMessageExtensions.SuccessKey]?.ToString();
+    var errorMsg = TempData[FlashMessageExtensions.ErrorKey]?.ToString();
+}
+@if (!string.IsNullOrEmpty(successMsg) || !string.IsNullOrEmpty(errorMsg))
+{
+    <div class="admin-toast-container" aria-live="polite">
+        @if (!string.IsNullOrEmpty(successMsg))
+        {
+            <div class="admin-toast" role="status" data-autohide="3400">
+                <i class="fa fa-check" style="color: var(--teal);" aria-hidden="true"></i>
+                <span>@successMsg</span>
+            </div>
+        }
+        @if (!string.IsNullOrEmpty(errorMsg))
+        {
+            <div class="admin-toast admin-toast-error" role="alert" data-autohide="5000">
+                <i class="fa fa-exclamation-circle" aria-hidden="true"></i>
+                <span>@errorMsg</span>
+            </div>
+        }
+    </div>
+}

@@ -1,0 +1,16 @@
+using ElearningMvc.Models.Entities;
+
+namespace ElearningMvc.Areas.Admin.ViewModels;
+
+public sealed class AdminCourseListVM
+{
+    public PagedResult<Course> Courses { get; init; } = null!;
+    public IReadOnlyList<CategoryListItemVM> Categories { get; init; } = [];
+    public string Visibility { get; init; } = "all";
+    public string? Search { get; init; }
+    public int? CategoryId { get; init; }
+    public int AllCount { get; init; }
+    public int PublishedCount { get; init; }
+    public int HiddenCount { get; init; }
+    public int MaxStudents { get; init; }
+}

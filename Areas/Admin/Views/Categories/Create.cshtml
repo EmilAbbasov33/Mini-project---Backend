@@ -1,44 +1,49 @@
 @model CategoryVM
 @{
-    ViewData["Title"] = "Yeni Kateqoriya";
+    ViewData["Title"] = "Yeni kateqoriya";
 }
 
-<div class="row justify-content-center">
-    <div class="col-lg-6">
-        <div class="card border-0 shadow-sm rounded-3">
-            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
-                <h5 class="m-0 fw-bold"><i class="fa fa-plus-circle text-primary me-2"></i>Yeni Kateqoriya Əlavə Et</h5>
-                <a asp-action="Index" class="btn btn-sm btn-outline-secondary rounded-pill">
-                    <i class="fa fa-arrow-left me-1"></i>Geri Qayıt
-                </a>
+<header class="admin-page-header">
+    <div>
+        <div class="admin-breadcrumb">
+            <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index">Ümumi baxış</a> /
+            <a asp-action="Index">Kateqoriyalar</a> / Yeni
+        </div>
+        <h1 class="admin-page-title">Yeni kateqoriya</h1>
+    </div>
+</header>
+
+<form asp-action="Create" method="post" data-savebar>
+    @Html.AntiForgeryToken()
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+    <div class="admin-card admin-card-pad d-flex flex-column gap-3" style="max-width: 680px;">
+        <label class="admin-field" asp-for="Name">
+            <span>Kateqoriya adı</span>
+            <input asp-for="Name" class="admin-input" placeholder="Məsələn: Veb Proqramlaşdırma" />
+            <span asp-validation-for="Name" class="admin-val-msg"></span>
+        </label>
+
+        <label class="admin-field" asp-for="Description">
+            <span>Qısa təsvir</span>
+            <textarea asp-for="Description" class="admin-textarea" rows="3" placeholder="Kateqoriya haqqında qısa məlumat"></textarea>
+            <span asp-validation-for="Description" class="admin-val-msg"></span>
+        </label>
+
+        <div class="admin-switch-row" style="border-top: 1px solid var(--line-soft); padding-bottom: 0;">
+            <div>
+                <div class="fw-medium">Saytda aktivdir</div>
+                <div class="admin-hint">Deaktiv edilsə bu kateqoriyanın kursları saytda görünməz.</div>
             </div>
-            <div class="card-body p-4">
-                <form asp-action="Create" method="post">
-                    @Html.AntiForgeryToken()
-                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
-
-                    <div class="mb-3">
-                        <label asp-for="Name" class="form-label fw-bold">Kateqoriya Adı</label>
-                        <input asp-for="Name" class="form-control" placeholder="Məsələn: Veb Proqramlaşdırma" />
-                        <span asp-validation-for="Name" class="text-danger small"></span>
-                    </div>
-
-                    <div class="mb-3">
-                        <label asp-for="Description" class="form-label fw-bold">Qısa Təsvir</label>
-                        <textarea asp-for="Description" class="form-control" rows="3" placeholder="Kateqoriya haqqında qısa məlumat"></textarea>
-                        <span asp-validation-for="Description" class="text-danger small"></span>
-                    </div>
-
-                    <div class="mb-4 form-check">
-                        <input asp-for="IsActive" class="form-check-input" />
-                        <label asp-for="IsActive" class="form-check-label fw-bold">Aktivdir</label>
-                    </div>
-
-                    <button type="submit" class="btn btn-primary rounded-pill w-100 py-2 fw-bold">
-                        <i class="fa fa-save me-1"></i>Yadda Saxla
-                    </button>
-                </form>
-            </div>
+            <label class="admin-switch">
+                <input asp-for="IsActive" type="checkbox" role="switch" />
+            </label>
         </div>
     </div>
-</div>
+
+    <partial name="_SaveBar" model='new SaveBarVM(Url.Action("Index")!, "Kateqoriyanı əlavə et")' />
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

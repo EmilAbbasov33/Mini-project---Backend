@@ -1,60 +1,238 @@
-@model IEnumerable<UserListItemVM>
+@model AdminUserListVM
 @{
     ViewData["Title"] = "İstifadəçilər";
+
+    string Initials(string? name)
+    {
+        var safe = string.IsNullOrWhiteSpace(name) ? "İS" : name.Trim();
+        var parts = safe.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        return parts.Length >= 2
+            ? $"{char.ToUpperInvariant(parts[0][0])}{char.ToUpperInvariant(parts[1][0])}"
+            : (safe.Length >= 2 ? safe[..2].ToUpperInvariant() : safe.ToUpperInvariant());
+    }
+
+    string RoleChipClass(string roleName) => roleName switch
+    {
+        nameof(Roles.SuperAdmin) => "chip-ink",
+        nameof(Roles.Instructor) => "chip-amber",
+        nameof(Roles.Member) => "chip-muted",
+        _ => "chip-teal"
+    };
 }
 
-<div class="card border-0 shadow-sm rounded-3">
-    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+@section PageHeader {
+    <header class="admin-page-header">
         <div>
-            <h5 class="m-0 fw-bold"><i class="fa fa-users-cog text-primary me-2"></i>Qeydiyyatdan Keçmiş İstifadəçilər</h5>
-            <small class="text-muted">İstifadəçiləri nəzərdən keçirin və rollarını dəyişin</small>
+            <div class="admin-breadcrumb">
+                <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index">Ümumi baxış</a> / İstifadəçilər
+            </div>
+            <h1 class="admin-page-title">İstifadəçilər</h1>
+            <p class="admin-lead">Saytda qeydiyyatdan keçən hər kəs və onların rolları.</p>
         </div>
-        <span class="badge bg-primary">Cəmi: @Model.Count() İstifadəçi</span>
-    </div>
-    <div class="card-body p-0">
-        <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
-                <thead class="table-light">
+
+        <form asp-action="Index" method="get" class="d-flex gap-2 align-items-center">
+            <label class="admin-search-input">
+                <i class="fa fa-search" style="color: var(--muted);" aria-hidden="true"></i>
+                <input name="search" value="@Model.Search" aria-label="İstifadəçi axtar" placeholder="Ad və ya e-poçt" />
+            </label>
+        </form>
+    </header>
+}
+
+<section class="admin-table-card">
+    @if (!Model.Users.Any())
+    {
+        <div class="admin-empty">
+            <h2 class="admin-section-title" style="font-size: 20px;">İstifadəçi tapılmadı</h2>
+            <a asp-action="Index" class="btn-admin btn-line">Bütün istifadəçiləri göstər</a>
+        </div>
+    }
+    else
+    {
+        <div class="admin-table-wrap">
+            <table class="admin-table" style="min-width: 800px;">
+                <thead>
                     <tr>
-                        <th>#</th>
-                        <th>Ad və Soyad</th>
-                        <th>Email</th>
-                        <th>Qeydiyyat Tarixi</th>
-                        <th>Mövcud Rollar</th>
-                        <th class="text-end">Əməliyyatlar</th>
+                        <th>İstifadəçi</th>
+                        <th>Rollar</th>
+                        <th>Qeydiyyat</th>
+                        <th>Kurslar</th>
+                        <th></th>
                     </tr>
                 </thead>
                 <tbody>
-                    @{ int count = 1; }
-                    @foreach (var user in Model)
+                    @foreach (var u in Model.Users)
                     {
+                        var isSelf = u.Id == Model.CurrentUserId;
+                        var courseCount = Model.EnrollmentCounts.GetValueOrDefault(u.Id, 0);
+                        var rolesAttr = string.Join(",", u.Roles);
                         <tr>
-                            <td>@(count++)</td>
-                            <td class="fw-bold">@user.FullName</td>
-                            <td><a href="mailto:@user.Email">@user.Email</a></td>
-                            <td><small class="text-muted">@user.CreatedAt.ToString("dd.MM.yyyy HH:mm")</small></td>
                             <td>
-                                @if (!user.Roles.Any())
-                                {
-                                    <span class="badge bg-secondary">Rolu yoxdur</span>
-                                }
-                                else
-                                {
-                                    @foreach (var r in user.Roles)
-                                    {
-                                        <span class="badge @(r == nameof(Roles.SuperAdmin) ? "bg-danger" : "bg-primary") me-1">@r</span>
-                                    }
-                                }
+                                <div class="d-flex gap-3 align-items-center">
+                                    <span style="width: 36px; height: 36px; border-radius: 18px; background: @(isSelf ? "var(--teal)" : "var(--line)"); color: var(--ink); display: grid; place-items: center; font-size: 12px; font-weight: 600; flex: none;">
+                                        @Initials(u.FullName)
+                                    </span>
+                                    <span style="line-height: 1.35;">
+                                        <span style="display: block; font-weight: 500;">@u.FullName</span>
+                                        <a href="mailto:@u.Email" style="display: block; font-size: 13px; color: var(--muted);">@u.Email</a>
+                                    </span>
+                                </div>
                             </td>
-                            <td class="text-end">
-                                <a asp-action="ManageRoles" asp-route-id="@user.Id" class="btn btn-sm btn-outline-primary rounded-pill">
-                                    <i class="fa fa-user-tag me-1"></i>Rolu Dəyiş
-                                </a>
+                            <td>
+                                <div class="d-flex flex-wrap gap-1">
+                                    @if (!u.Roles.Any())
+                                    {
+                                        <span class="chip chip-muted">Rolsuz</span>
+                                    }
+                                    else
+                                    {
+                                        @foreach (var r in u.Roles)
+                                        {
+                                            <span class="chip @RoleChipClass(r)">@r</span>
+                                        }
+                                    }
+                                </div>
+                            </td>
+                            <td style="color: var(--muted); white-space: nowrap;">@u.CreatedAt.ToString("dd.MM.yyyy")</td>
+                            <td>@(courseCount > 0 ? courseCount.ToString() : "—")</td>
+                            <td style="text-align: right; white-space: nowrap;">
+                                <button type="button" class="btn-admin btn-admin-sm btn-line"
+                                        data-role-drawer-open
+                                        data-user-id="@u.Id"
+                                        data-user-name="@u.FullName"
+                                        data-user-email="@u.Email"
+                                        data-user-roles="@rolesAttr"
+                                        data-is-self="@(isSelf ? "true" : "false")">
+                                    Rolları dəyiş
+                                </button>
                             </td>
                         </tr>
                     }
                 </tbody>
             </table>
         </div>
+    }
+</section>
+
+<!-- Right-side Role Drawer -->
+<div class="admin-drawer-backdrop" id="userRoleBackdrop"></div>
+<aside class="admin-drawer" id="userRoleDrawer" role="dialog" aria-modal="true" aria-labelledby="drawerUserName" aria-hidden="true">
+    <div class="d-flex justify-content-between align-items-start gap-2" style="padding: 24px 24px 16px; border-bottom: 1px solid var(--line-soft);">
+        <div>
+            <h2 id="drawerUserName" class="admin-section-title" style="font-size: 22px;">İstifadəçi</h2>
+            <div id="drawerUserEmail" class="admin-hint mt-1"></div>
+        </div>
+        <button type="button" class="btn-admin btn-admin-icon" id="userRoleClose" aria-label="Bağla" style="background: var(--ground); border: 0; font-size: 18px;">×</button>
     </div>
-</div>
+
+    <form asp-action="ManageRoles" method="post" class="d-flex flex-column flex-grow-1" style="min-height: 0;">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="userId" id="drawerUserId" />
+
+        <div class="d-flex flex-column gap-2 flex-grow-1 overflow-auto" style="padding: 20px 24px;">
+            <div class="fw-medium mb-1" style="font-size: 14px;">Rollar</div>
+            @foreach (var role in Model.AvailableRoles)
+            {
+                var isProtectedSuper = role.Name == nameof(Roles.SuperAdmin);
+                <label class="d-flex gap-3 align-items-start role-option-label"
+                       data-role-name="@role.Name"
+                       style="padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: #fff; cursor: pointer;">
+                    <input type="checkbox" name="selectedRoles" value="@role.Name"
+                           class="form-check-input mt-1 role-drawer-checkbox"
+                           data-is-super="@(isProtectedSuper ? "true" : "false")"
+                           style="width: 17px; height: 17px; accent-color: var(--teal-deep); flex: none;" />
+                    <span>
+                        <span class="d-block fw-medium" style="font-size: 14px;">@role.Name</span>
+                        @if (!string.IsNullOrEmpty(role.Description))
+                        {
+                            <span class="d-block admin-hint mt-1">@role.Description</span>
+                        }
+                    </span>
+                </label>
+            }
+
+            <p id="drawerSelfWarning" class="d-none mb-0 mt-2"
+               style="font-size: 13px; color: var(--amber-ink); background: var(--amber-wash); border-radius: 8px; padding: 10px 12px;">
+                Öz rollarınızı dəyişə bilməzsiniz, əks halda panelə giriş itər.
+            </p>
+        </div>
+
+        <div class="d-flex justify-content-end gap-2" style="padding: 16px 24px; border-top: 1px solid var(--line-soft);">
+            <button type="button" class="btn-admin btn-line" id="userRoleCancel">Ləğv et</button>
+            <button type="submit" class="btn-admin btn-ink" id="drawerSubmitBtn">Rolları saxla</button>
+        </div>
+    </form>
+</aside>
+
+@section Scripts {
+    <script>
+        (function () {
+            var drawer = document.getElementById('userRoleDrawer');
+            var backdrop = document.getElementById('userRoleBackdrop');
+            var closeBtn = document.getElementById('userRoleClose');
+            var cancelBtn = document.getElementById('userRoleCancel');
+            var userIdInput = document.getElementById('drawerUserId');
+            var nameEl = document.getElementById('drawerUserName');
+            var emailEl = document.getElementById('drawerUserEmail');
+            var selfWarn = document.getElementById('drawerSelfWarning');
+            var submitBtn = document.getElementById('drawerSubmitBtn');
+            var isActorSuper = @(Model.IsActorSuperAdmin ? "true" : "false");
+
+            if (!drawer) return;
+
+            function syncBoxStyle(cb) {
+                var lbl = cb.closest('.role-option-label');
+                if (!lbl) return;
+                lbl.style.borderColor = cb.checked ? '#9ADDE5' : 'var(--line)';
+                lbl.style.background = cb.checked ? 'var(--teal-pale)' : '#fff';
+            }
+
+            function closeDrawer() {
+                drawer.classList.remove('is-open');
+                backdrop.classList.remove('is-open');
+                drawer.setAttribute('aria-hidden', 'true');
+            }
+
+            document.querySelectorAll('[data-role-drawer-open]').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    var roles = (btn.getAttribute('data-user-roles') || '').split(',').filter(Boolean);
+                    var isSelf = btn.getAttribute('data-is-self') === 'true';
+
+                    userIdInput.value = btn.getAttribute('data-user-id') || '';
+                    nameEl.textContent = btn.getAttribute('data-user-name') || '';
+                    emailEl.textContent = btn.getAttribute('data-user-email') || '';
+
+                    selfWarn.classList.toggle('d-none', !isSelf);
+                    submitBtn.disabled = isSelf;
+
+                    drawer.querySelectorAll('.role-drawer-checkbox').forEach(function (cb) {
+                        cb.checked = roles.indexOf(cb.value) !== -1;
+                        var isSuperOpt = cb.getAttribute('data-is-super') === 'true';
+                        cb.disabled = isSelf || (isSuperOpt && !isActorSuper);
+                        syncBoxStyle(cb);
+                    });
+
+                    drawer.classList.add('is-open');
+                    backdrop.classList.add('is-open');
+                    drawer.setAttribute('aria-hidden', 'false');
+                });
+            });
+
+            drawer.querySelectorAll('.role-drawer-checkbox').forEach(function (cb) {
+                cb.addEventListener('change', function () { syncBoxStyle(cb); });
+            });
+
+            [closeBtn, cancelBtn, backdrop].forEach(function (el) {
+                if (el) el.addEventListener('click', closeDrawer);
+            });
+
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape' && drawer.classList.contains('is-open')) closeDrawer();
+            });
+        })();
+    </script>
+}
+
+@section Aside {
+    <partial name="_AsideCard" model='(AsideCardVM)ViewData[AdminAsideExtensions.ViewDataKey]!' />
+}

@@ -1,3 +1,4 @@
+using ElearningMvc.Areas.Admin.ViewModels;
 using ElearningMvc.Models.Mapping;
 using ElearningMvc.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
@@ -12,7 +13,19 @@ public class FeaturesController(IFeatureCardService featureService) : Controller
     [HttpGet]
     public async Task<IActionResult> Index(CancellationToken ct)
     {
-        var items = await featureService.GetAllAsync(ct);
+        var items = (await featureService.GetAllAsync(ct)).ToList();
+        var activeCount = items.Count(f => f.IsActive);
+
+        this.SetAside(new AsideCardVM(
+            Image: "features.webp",
+            Title: "Üstünlük kartları",
+            Summary: $"{activeCount} kart ana səhifədə slayderin altında görünür.",
+            Stats:
+            [
+                new("Aktiv", activeCount.ToString()),
+                new("Cəmi", items.Count.ToString())
+            ]));
+
         return View(items);
     }
 

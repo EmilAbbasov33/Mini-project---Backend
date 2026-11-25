@@ -1,0 +1,31 @@
+@model PageHeaderVM
+<header class="admin-page-header">
+    <div>
+        @if (!string.IsNullOrEmpty(Model.Breadcrumb))
+        {
+            <div class="admin-breadcrumb">
+                <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index">Ümumi baxış</a> / @Model.Breadcrumb
+            </div>
+        }
+        <h1 class="admin-page-title @(Model.IsLargeTitle ? "admin-page-title-lg" : "")">@Model.Title</h1>
+        @if (!string.IsNullOrEmpty(Model.Lead))
+        {
+            <p class="admin-lead">@Model.Lead</p>
+        }
+    </div>
+    @if (!string.IsNullOrEmpty(Model.PrimaryUrl) || !string.IsNullOrEmpty(Model.SecondaryUrl))
+    {
+        <div class="admin-header-actions">
+            @if (!string.IsNullOrEmpty(Model.SecondaryUrl))
+            {
+                <a class="btn-admin btn-line" href="@Model.SecondaryUrl">@Model.SecondaryText</a>
+            }
+            @if (!string.IsNullOrEmpty(Model.PrimaryUrl))
+            {
+                <a class="btn-admin btn-ink" href="@Model.PrimaryUrl">
+                    <i class="fa fa-plus accent" aria-hidden="true"></i>@Model.PrimaryText
+                </a>
+            }
+        </div>
+    }
+</header>

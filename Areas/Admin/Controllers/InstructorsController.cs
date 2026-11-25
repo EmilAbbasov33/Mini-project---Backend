@@ -1,3 +1,4 @@
+using ElearningMvc.Areas.Admin.ViewModels;
 using ElearningMvc.Models.Mapping;
 using ElearningMvc.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
@@ -12,7 +13,22 @@ public class InstructorsController(IInstructorService instructorService) : Contr
     [HttpGet]
     public async Task<IActionResult> Index(CancellationToken ct)
     {
-        return View(await instructorService.GetInstructorListAsync(ct));
+        var list = (await instructorService.GetInstructorListAsync(ct)).ToList();
+        var homeCount = list.Count(i => i.ShowOnHomePage);
+        var noCourseCount = list.Count(i => i.CourseCount == 0);
+
+        this.SetAside(new AsideCardVM(
+            Image: "instructors.webp",
+            Title: "Müəllimlər otağı",
+            Summary: $"Ana səhifədə {homeCount} təlimçi görünür.",
+            Stats:
+            [
+                new("Təlimçi", list.Count.ToString()),
+                new("Ana səhifədə", homeCount.ToString()),
+                new("Kurssuz", noCourseCount.ToString())
+            ]));
+
+        return View(list);
     }
 
     [HttpGet]

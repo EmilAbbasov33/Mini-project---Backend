@@ -1,3 +1,4 @@
+using ElearningMvc.Areas.Admin.ViewModels;
 using ElearningMvc.Models.Mapping;
 using ElearningMvc.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
@@ -7,12 +8,33 @@ namespace ElearningMvc.Areas.Admin.Controllers;
 
 [Area("Admin")]
 [Authorize(Policy = Permissions.Categories.Manage)]
-public class CategoriesController(ICategoryService categoryService) : Controller
+public class CategoriesController(
+    ICategoryService categoryService,
+    IAuthorizationService authorizationService) : Controller
 {
     [HttpGet]
     public async Task<IActionResult> Index(CancellationToken ct)
     {
-        return View(await categoryService.GetAllCategoriesAsync(activeOnly: false, ct));
+        var list = (await categoryService.GetAllCategoriesAsync(activeOnly: false, ct)).ToList();
+        var emptyCount = list.Count(c => c.CourseCount == 0);
+        var canCreateCourse = emptyCount > 0 &&
+            (await authorizationService.AuthorizeAsync(User, Permissions.Courses.Create)).Succeeded;
+
+        this.SetAside(new AsideCardVM(
+            Image: "categories.webp",
+            Title: "Kartoteka",
+            Summary: emptyCount > 0
+                ? $"{emptyCount} kateqoriya boşdur, saytda boş görünür."
+                : "Bütün kateqoriyalarda kurs var.",
+            Stats:
+            [
+                new("Kateqoriya", list.Count.ToString()),
+                new("Boş", emptyCount.ToString())
+            ],
+            ActionText: canCreateCourse ? "Kurs əlavə et" : null,
+            ActionUrl: canCreateCourse ? Url.Action("Create", "Courses", new { area = "Admin" }) : null));
+
+        return View(list);
     }
 
     [HttpGet]

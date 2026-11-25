@@ -1,54 +1,35 @@
 @model ContactMessage
 @{
-    ViewData["Title"] = "Müraciət Detalı";
+    ViewData["Title"] = "Müraciət detalı";
 }
 
-<div class="row justify-content-center">
-    <div class="col-lg-8">
-        <div class="card border-0 shadow-sm rounded-3">
-            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
-                <h5 class="m-0 fw-bold"><i class="fa fa-envelope-open text-primary me-2"></i>Müraciət Məlumatı</h5>
-                <a asp-action="Index" class="btn btn-sm btn-outline-secondary rounded-pill">
-                    <i class="fa fa-arrow-left me-1"></i>Geri Qayıt
-                </a>
-            </div>
-            <div class="card-body p-4">
-                <div class="row g-3 mb-4">
-                    <div class="col-md-6">
-                        <label class="text-muted small">Göndərən:</label>
-                        <h6 class="mb-0">@Model.Name</h6>
-                    </div>
-                    <div class="col-md-6">
-                        <label class="text-muted small">Email:</label>
-                        <h6 class="mb-0"><a href="mailto:@Model.Email">@Model.Email</a></h6>
-                    </div>
-                    <div class="col-md-6">
-                        <label class="text-muted small">Tarix:</label>
-                        <h6 class="mb-0">@Model.CreatedAt.ToString("dd.MM.yyyy HH:mm:ss")</h6>
-                    </div>
-                    <div class="col-md-6">
-                        <label class="text-muted small">Mövzu:</label>
-                        <h6 class="mb-0 text-primary">@Model.Subject</h6>
-                    </div>
-                </div>
+<partial name="_PageHeader" model='new PageHeaderVM(
+    Title: Model.Subject,
+    Breadcrumb: "Müraciətlər / Detal",
+    SecondaryUrl: Url.Action("Index"),
+    SecondaryText: "Geri qayıt")' />
 
-                <div class="border-top pt-3">
-                    <label class="text-muted small mb-2">Mesaj:</label>
-                    <div class="p-3 bg-light rounded-3" style="min-height: 120px; white-space: pre-wrap;">@Model.Message</div>
-                </div>
-
-                <div class="d-flex justify-content-between align-items-center mt-4 pt-3 border-top">
-                    <a href="mailto:@Model.Email?subject=Cavab: @Model.Subject" class="btn btn-primary rounded-pill px-4">
-                        <i class="fa fa-reply me-1"></i>Cavab Yaz
-                    </a>
-                    <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="d-inline" onsubmit="return confirm('Bu mesajı silmək istədiyinizdən əminsiniz?');">
-                        @Html.AntiForgeryToken()
-                        <button type="submit" class="btn btn-outline-danger rounded-pill px-4">
-                            <i class="fa fa-trash me-1"></i>Sil
-                        </button>
-                    </form>
-                </div>
-            </div>
+<article class="admin-card admin-card-pad d-flex flex-column gap-3" style="max-width: 780px;">
+    <div class="d-flex flex-wrap justify-content-between gap-2 pb-3" style="border-bottom: 1px solid var(--line-soft);">
+        <div>
+            <div class="fw-semibold" style="font-size: 16px;">@Model.Name</div>
+            <a href="mailto:@Model.Email" style="font-size: 14px;">@Model.Email</a>
         </div>
+        <span class="admin-hint">@Model.CreatedAt.ToString("dd.MM.yyyy HH:mm")</span>
     </div>
-</div>
+
+    <p class="mb-0" style="font-size: 15px; line-height: 1.65; color: #2A3350; white-space: pre-line;">@Model.Message</p>
+
+    <div class="d-flex flex-wrap gap-2 pt-3" style="border-top: 1px solid var(--line-soft);">
+        <a href="mailto:@Model.Email?subject=@Uri.EscapeDataString("Re: " + Model.Subject)" class="btn-admin btn-ink">
+            <i class="fa fa-reply accent" aria-hidden="true"></i>E-poçtla cavab ver
+        </a>
+        <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="ms-auto"
+              data-confirm-title="Müraciət silinsin?"
+              data-confirm="Bu müraciəti silmək istədiyinizə əminsiniz?"
+              data-confirm-btn="Müraciəti sil">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="btn-admin btn-danger-text">Müraciəti sil</button>
+        </form>
+    </div>
+</article>

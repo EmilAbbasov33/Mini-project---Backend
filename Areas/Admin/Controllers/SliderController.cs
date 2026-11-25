@@ -1,3 +1,4 @@
+using ElearningMvc.Areas.Admin.ViewModels;
 using ElearningMvc.Models.Mapping;
 using ElearningMvc.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
@@ -12,7 +13,23 @@ public class SliderController(ISliderService sliderService) : Controller
     [HttpGet]
     public async Task<IActionResult> Index(CancellationToken ct)
     {
-        var items = await sliderService.GetAllAsync(ct);
+        var items = (await sliderService.GetAllAsync(ct)).ToList();
+        var activeCount = items.Count(s => s.IsActive);
+        var inactiveCount = items.Count - activeCount;
+
+        this.SetAside(new AsideCardVM(
+            Image: "slider.webp",
+            Title: "Telefonda görünüş",
+            Summary: $"Ana səhifədə {activeCount} aktiv slayd növbə ilə göstərilir.",
+            Stats:
+            [
+                new("Aktiv", activeCount.ToString()),
+                new("Deaktiv", inactiveCount.ToString())
+            ],
+            ActionText: "Saytda bax",
+            ActionUrl: Url.Action("Index", "Home", new { area = "" }) ?? "/",
+            ActionNewTab: true));
+
         return View(items);
     }
 

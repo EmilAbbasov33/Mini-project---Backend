@@ -1,88 +1,114 @@
 @model IEnumerable<InstructorListItemVM>
 @{
     ViewData["Title"] = "Təlimçilər";
+    var list = Model.ToList();
+    var homeCount = list.Count(i => i.ShowOnHomePage);
+
+    (string Bg, string Fg)[] coverColors =
+    [
+        ("#087E8B", "#BFF3F7"),
+        ("#F2B33D", "#181D38"),
+        ("#181D38", "#7FE6EF"),
+        ("#DDE4E7", "#55607A")
+    ];
+
+    string Initials(string? name)
+    {
+        var safe = string.IsNullOrWhiteSpace(name) ? "TL" : name.Trim();
+        var parts = safe.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        return parts.Length >= 2
+            ? $"{char.ToUpperInvariant(parts[0][0])}{char.ToUpperInvariant(parts[1][0])}"
+            : (safe.Length >= 2 ? safe[..2].ToUpperInvariant() : safe.ToUpperInvariant());
+    }
 }
 
-<div class="card border-0 shadow-sm rounded-3">
-    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
-        <h5 class="m-0 fw-bold"><i class="fa fa-chalkboard-teacher text-primary me-2"></i>Bütün Təlimçilər</h5>
-        <a asp-action="Create" class="btn btn-primary rounded-pill btn-sm">
-            <i class="fa fa-plus me-1"></i>Yeni Təlimçi
-        </a>
-    </div>
-    <div class="card-body p-0">
-        <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
-                <thead class="table-light">
-                    <tr>
-                        <th>#</th>
-                        <th>Şəkil</th>
-                        <th>Ad və Soyad</th>
-                        <th>Vəzifə/İxtisas</th>
-                        <th>Kurs Sayı</th>
-                        <th>Sosial</th>
-                        <th class="text-end">Əməliyyatlar</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @if (!Model.Any())
+@section PageHeader {
+    <partial name="_PageHeader" model='new PageHeaderVM(
+        Title: "Təlimçilər",
+        Breadcrumb: "Təlimçilər",
+        Lead: $"Ana səhifədə {homeCount} təlimçi göstərilir.",
+        PrimaryUrl: Url.Action("Create"),
+        PrimaryText: "Yeni təlimçi")' />
+}
+
+@if (!list.Any())
+{
+    <section class="admin-card admin-empty">
+        <h2 class="admin-section-title">Heç bir təlimçi tapılmadı</h2>
+        <p class="mb-2">İlk təlimçini əlavə edərək kurslara təyin edə bilərsiniz.</p>
+        <a asp-action="Create" class="btn-admin btn-ink">Yeni təlimçi</a>
+    </section>
+}
+else
+{
+    int idx = 0;
+    <div class="instructors-grid">
+        @foreach (var ins in list)
+        {
+            var (bg, fg) = coverColors[idx % coverColors.Length];
+            idx++;
+            var hasFb = !string.IsNullOrWhiteSpace(ins.FacebookUrl);
+            var hasTw = !string.IsNullOrWhiteSpace(ins.TwitterUrl);
+            var hasIg = !string.IsNullOrWhiteSpace(ins.InstagramUrl);
+            <article class="instructor-card">
+                <div class="instructor-cover" style="background: @bg; color: @fg;">
+                    @if (!string.IsNullOrEmpty(ins.ImageUrl))
                     {
-                        <tr>
-                            <td colspan="7" class="text-center py-5 text-muted">Heç bir təlimçi tapılmadı.</td>
-                        </tr>
+                        <img src="~/@ins.ImageUrl" alt="@ins.FullName" />
                     }
                     else
                     {
-                        int count = 1;
-                        @foreach (var ins in Model)
-                        {
-                            <tr>
-                                <td>@(count++)</td>
-                                <td>
-                                    <img src="~/@ins.ImageUrl.ImageOrDefault("img/team-1.jpg")"
-                                         alt="@ins.FullName" class="rounded-circle shadow-sm" style="width: 50px; height: 50px; object-fit: cover;">
-                                </td>
-                                <td class="fw-bold">
-                                    @ins.FullName
-                                    @if (!ins.ShowOnHomePage)
-                                    {
-                                        <span class="badge bg-secondary ms-1">Ana səhifədə gizli</span>
-                                    }
-                                </td>
-                                <td>@ins.Designation</td>
-                                <td>
-                                    <span class="badge bg-light text-primary">@ins.CourseCount Kurs</span>
-                                </td>
-                                <td>
-                                    @if (!string.IsNullOrEmpty(ins.FacebookUrl))
-                                    {
-                                        <a href="@ins.FacebookUrl" target="_blank" class="text-primary me-2"><i class="fab fa-facebook"></i></a>
-                                    }
-                                    @if (!string.IsNullOrEmpty(ins.TwitterUrl))
-                                    {
-                                        <a href="@ins.TwitterUrl" target="_blank" class="text-info me-2"><i class="fab fa-twitter"></i></a>
-                                    }
-                                    @if (!string.IsNullOrEmpty(ins.InstagramUrl))
-                                    {
-                                        <a href="@ins.InstagramUrl" target="_blank" class="text-danger"><i class="fab fa-instagram"></i></a>
-                                    }
-                                </td>
-                                <td class="text-end">
-                                    <a asp-action="Edit" asp-route-id="@ins.Id" class="btn btn-sm btn-outline-warning rounded-pill me-1">
-                                        <i class="fa fa-edit me-1"></i>Redaktə
-                                    </a>
-                                    <form asp-action="Delete" asp-route-id="@ins.Id" method="post" class="d-inline" onsubmit="return confirm('Bu təlimçini silmək istədiyinizdən əminsiniz?');">
-                                        @Html.AntiForgeryToken()
-                                        <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill">
-                                            <i class="fa fa-trash"></i>
-                                        </button>
-                                    </form>
-                                </td>
-                            </tr>
-                        }
+                        <span class="font-condensed" style="font-weight: 700; font-size: 60px;">@Initials(ins.FullName)</span>
                     }
-                </tbody>
-            </table>
-        </div>
+                    @if (ins.ShowOnHomePage)
+                    {
+                        <span style="position: absolute; top: 12px; left: 12px; background: #fff; color: var(--teal-ink); font-size: 12px; font-weight: 500; border-radius: 6px; padding: 3px 8px; box-shadow: 0 2px 6px rgba(24,29,56,.12);">Ana səhifədə</span>
+                    }
+                </div>
+
+                <div class="d-flex flex-column gap-1 flex-grow-1" style="padding: 16px 18px;">
+                    <h2 style="margin: 0; font-size: 17px; font-weight: 600;">@ins.FullName</h2>
+                    <div class="admin-hint" style="font-size: 14px;">@ins.Designation</div>
+                    <div style="font-size: 13px; margin-top: 6px; color: @(ins.CourseCount > 0 ? "var(--body)" : "#B76E00");">
+                        @(ins.CourseCount > 0 ? $"{ins.CourseCount} kurs aparır" : "Hələ kursu yoxdur")
+                    </div>
+                    <div class="d-flex gap-2 mt-2">
+                        <span class="social-chip @(hasFb ? "is-on" : "is-off")" title="@(hasFb ? "Facebook əlavə edilib" : "Facebook yoxdur")">fb</span>
+                        <span class="social-chip @(hasTw ? "is-on" : "is-off")" title="@(hasTw ? "X əlavə edilib" : "X yoxdur")">x</span>
+                        <span class="social-chip @(hasIg ? "is-on" : "is-off")" title="@(hasIg ? "Instagram əlavə edilib" : "Instagram yoxdur")">ig</span>
+                    </div>
+                </div>
+
+                <div class="d-flex align-items-center justify-content-end gap-2" style="padding: 12px 18px; border-top: 1px solid var(--line-soft);">
+                    <a asp-action="Edit" asp-route-id="@ins.Id" class="me-auto" style="font-size: 13px; font-weight: 500;">Redaktə et</a>
+                    @if (ins.CourseCount > 0)
+                    {
+                        <button type="button" class="btn-admin btn-admin-icon" disabled
+                                title="Təyin olunmuş kursları var, silmək olmur"
+                                aria-label="@ins.FullName təlimçisini sil (mümkün deyil)"
+                                style="width: 30px; height: 30px; color: var(--off); background: transparent; border: 0;">
+                            <i class="fa fa-trash-alt" aria-hidden="true"></i>
+                        </button>
+                    }
+                    else
+                    {
+                        <form asp-action="Delete" asp-route-id="@ins.Id" method="post" class="d-inline"
+                              data-confirm-title="“@ins.FullName” silinsin?"
+                              data-confirm="Bu təlimçini silmək istədiyinizə əminsiniz?"
+                              data-confirm-btn="Təlimçini sil">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn-admin btn-admin-icon btn-danger-text"
+                                    style="width: 30px; height: 30px;" title="Təlimçini sil" aria-label="@ins.FullName təlimçisini sil">
+                                <i class="fa fa-trash-alt" aria-hidden="true"></i>
+                            </button>
+                        </form>
+                    }
+                </div>
+            </article>
+        }
     </div>
-</div>
+}
+
+@section Aside {
+    <partial name="_AsideCard" model='(AsideCardVM)ViewData[AdminAsideExtensions.ViewDataKey]!' />
+}

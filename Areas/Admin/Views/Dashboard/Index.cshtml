@@ -1,185 +1,217 @@
-@model DashboardVM
+@using Microsoft.AspNetCore.Authorization
+@inject IAuthorizationService AuthorizationService
+@model AdminDashboardVM
 @{
-    ViewData["Title"] = "Dashboard - İcmal";
+    ViewData["Title"] = "Ümumi baxış";
+    var canCreateCourse = (await AuthorizationService.AuthorizeAsync(User, Permissions.Courses.Create)).Succeeded;
+
+    string[] dayNames = ["Bazar", "Bazar ertəsi", "Çərşənbə axşamı", "Çərşənbə", "Cümə axşamı", "Cümə", "Şənbə"];
+    string[] monthNames = ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avqust", "sentyabr", "oktyabr", "noyabr", "dekabr"];
+    var today = DateTime.Now;
+    var dateLabel = $"{dayNames[(int)today.DayOfWeek]}, {today.Day} {monthNames[today.Month - 1]}";
+
+    string trendNote;
+    if (Model.LastMonthEnrollments == 0)
+    {
+        trendNote = Model.ThisMonthEnrollments > 0 ? "Ötən ay yazılma olmayıb." : "Bu ay hələ yeni yazılma yoxdur.";
+    }
+    else
+    {
+        var diffPct = (int)Math.Round((Model.ThisMonthEnrollments - Model.LastMonthEnrollments) * 100.0 / Model.LastMonthEnrollments);
+        trendNote = diffPct >= 0
+            ? $"Ötən aydan {diffPct}% çox."
+            : $"Ötən aydan {Math.Abs(diffPct)}% az.";
+    }
+
+    var leadText = string.IsNullOrEmpty(Model.TopCourseThisMonth)
+        ? trendNote
+        : $"{trendNote} Ən çox seçilən kurs: {Model.TopCourseThisMonth}.";
+
+    string[] ramp = ["#EEF2F3", "#C3EFF3", "#7ADCE6", "#06BBCC", "#087E8B"];
+    var maxDayCount = Model.HeatmapRows.SelectMany(r => r.Counts).DefaultIfEmpty(0).Max();
+    int HeatLevel(int count) => (count <= 0 || maxDayCount <= 0)
+        ? 0
+        : Math.Clamp((int)Math.Ceiling(count * 4.0 / maxDayCount), 1, 4);
+    string[] avatarColors = ["#C3EFF3", "#FBE3B4", "#DCE3F5"];
+
+    string Initials(string? name)
+    {
+        var parts = (name ?? "İS").Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        return parts.Length >= 2
+            ? $"{char.ToUpperInvariant(parts[0][0])}{char.ToUpperInvariant(parts[1][0])}"
+            : ((name ?? "İS").Length >= 2 ? (name ?? "İS")[..2].ToUpperInvariant() : "İS");
+    }
+
+    string RelativeDate(DateTime utc)
+    {
+        var diff = DateTime.UtcNow - utc;
+        if (diff.TotalHours < 1) return "az əvvəl";
+        if (diff.TotalHours < 24 && utc.Date == DateTime.UtcNow.Date) return $"{(int)diff.TotalHours} saat əvvəl";
+        if (utc.Date == DateTime.UtcNow.AddDays(-1).Date) return "dünən";
+        return $"{utc.Day} {monthNames[utc.Month - 1]}";
+    }
 }
 
-<!-- Stats Overview Cards -->
-<div class="row g-4 mb-4">
-    <div class="col-xl-2 col-md-4 col-sm-6">
-        <div class="card stat-card shadow-sm p-3 bg-white text-dark">
-            <div class="d-flex align-items-center">
-                <div class="rounded-circle bg-primary p-3 text-white me-3">
-                    <i class="fa fa-graduation-cap fa-2x"></i>
-                </div>
-                <div>
-                    <h3 class="mb-0 fw-bold">@Model.TotalCourses</h3>
-                    <small class="text-muted">Kurslar</small>
-                </div>
-            </div>
+@section PageHeader {
+    <header class="admin-page-header">
+        <div>
+            <div class="admin-breadcrumb">@dateLabel</div>
+            <h1 class="admin-page-title admin-page-title-lg">Bu ay @Model.ThisMonthEnrollments nəfər kursa yazıldı</h1>
+            <p class="admin-lead">@leadText</p>
         </div>
-    </div>
-    <div class="col-xl-2 col-md-4 col-sm-6">
-        <div class="card stat-card shadow-sm p-3 bg-white text-dark">
-            <div class="d-flex align-items-center">
-                <div class="rounded-circle bg-info p-3 text-white me-3">
-                    <i class="fa fa-layer-group fa-2x"></i>
-                </div>
-                <div>
-                    <h3 class="mb-0 fw-bold">@Model.TotalCategories</h3>
-                    <small class="text-muted">Kateqoriyalar</small>
-                </div>
-            </div>
+        <div class="admin-header-actions">
+            <a class="btn-admin btn-line" asp-area="" asp-controller="Home" asp-action="Index" target="_blank" rel="noopener">Saytı aç</a>
+            @if (canCreateCourse)
+            {
+                <a class="btn-admin btn-ink" asp-area="Admin" asp-controller="Courses" asp-action="Create">
+                    <i class="fa fa-plus accent" aria-hidden="true"></i>Yeni kurs
+                </a>
+            }
         </div>
-    </div>
-    <div class="col-xl-2 col-md-4 col-sm-6">
-        <div class="card stat-card shadow-sm p-3 bg-white text-dark">
-            <div class="d-flex align-items-center">
-                <div class="rounded-circle bg-success p-3 text-white me-3">
-                    <i class="fa fa-chalkboard-teacher fa-2x"></i>
-                </div>
-                <div>
-                    <h3 class="mb-0 fw-bold">@Model.TotalInstructors</h3>
-                    <small class="text-muted">Təlimçilər</small>
-                </div>
-            </div>
-        </div>
-    </div>
-    <div class="col-xl-2 col-md-4 col-sm-6">
-        <div class="card stat-card shadow-sm p-3 bg-white text-dark">
-            <div class="d-flex align-items-center">
-                <div class="rounded-circle bg-warning p-3 text-dark me-3">
-                    <i class="fa fa-users fa-2x"></i>
-                </div>
-                <div>
-                    <h3 class="mb-0 fw-bold">@Model.TotalStudents</h3>
-                    <small class="text-muted">Tələbələr</small>
-                </div>
-            </div>
-        </div>
-    </div>
-    <div class="col-xl-2 col-md-4 col-sm-6">
-        <div class="card stat-card shadow-sm p-3 bg-white text-dark">
-            <div class="d-flex align-items-center">
-                <div class="rounded-circle bg-secondary p-3 text-white me-3">
-                    <i class="fa fa-user-check fa-2x"></i>
-                </div>
-                <div>
-                    <h3 class="mb-0 fw-bold">@Model.TotalEnrollments</h3>
-                    <small class="text-muted">Qeydiyyatlar</small>
-                </div>
-            </div>
-        </div>
-    </div>
-    <div class="col-xl-2 col-md-4 col-sm-6">
-        <div class="card stat-card shadow-sm p-3 bg-white text-dark">
-            <div class="d-flex align-items-center">
-                <div class="rounded-circle bg-danger p-3 text-white me-3">
-                    <i class="fa fa-envelope fa-2x"></i>
-                </div>
-                <div>
-                    <h3 class="mb-0 fw-bold text-danger">@Model.UnreadMessages</h3>
-                    <small class="text-muted">Yeni Mesaj</small>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
+    </header>
+}
 
-<!-- Tables: Recent Activity -->
-<div class="row g-4">
-    <!-- Recent Enrollments -->
-    <div class="col-lg-6">
-        <div class="card border-0 shadow-sm rounded-3 h-100">
-            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
-                <h6 class="m-0 fw-bold text-dark"><i class="fa fa-user-check text-primary me-2"></i>Son Qeydiyyatlar</h6>
-                <a asp-area="Admin" asp-controller="Enrollments" asp-action="Index" class="btn btn-sm btn-outline-primary rounded-pill">Hamısına bax</a>
-            </div>
-            <div class="card-body p-0">
-                <div class="table-responsive">
-                    <table class="table table-hover align-middle mb-0">
-                        <thead class="table-light">
-                            <tr>
-                                <th>Tələbə</th>
-                                <th>Kurs</th>
-                                <th>Tarix</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @if (!Model.RecentEnrollments.Any())
-                            {
-                                <tr>
-                                    <td colspan="3" class="text-center py-4 text-muted">Hələ heç bir qeydiyyat yoxdur.</td>
-                                </tr>
-                            }
-                            else
-                            {
-                                @foreach (var en in Model.RecentEnrollments)
-                                {
-                                    <tr>
-                                        <td class="fw-bold">@(en.AppUser?.FullName ?? en.AppUser?.Email ?? "İstifadəçi")</td>
-                                        <td>@(en.Course?.Title ?? "Kurs")</td>
-                                        <td><small class="text-muted">@en.EnrolledAt.ToString("dd.MM.yyyy HH:mm")</small></td>
-                                    </tr>
-                                }
-                            }
-                        </tbody>
-                    </table>
-                </div>
-            </div>
+<dl class="figures-strip">
+    <div class="figure-cell">
+        <dt>Saytdakı kurslar</dt>
+        <dd>
+            <span class="figure-value">@Model.PublishedCourses</span>
+            <span class="figure-note">@(Model.PublishedCourses == Model.Stats.TotalCourses ? "hamısı aktiv" : $"cəmi {Model.Stats.TotalCourses} kursdan")</span>
+        </dd>
+    </div>
+    <div class="figure-cell">
+        <dt>Tələbələr</dt>
+        <dd>
+            <span class="figure-value">@Model.Stats.TotalStudents</span>
+            <span class="figure-note">qeydiyyatlı istifadəçi</span>
+        </dd>
+    </div>
+    <div class="figure-cell">
+        <dt>Təlimçilər</dt>
+        <dd>
+            <span class="figure-value">@Model.Stats.TotalInstructors</span>
+            <span class="figure-note">@(Model.InstructorsWithoutCoursesCount > 0 ? $"{Model.InstructorsWithoutCoursesCount} kurssuz" : "hamısı aktiv")</span>
+        </dd>
+    </div>
+    <div class="figure-cell">
+        <dt>Oxunmamış müraciət</dt>
+        <dd>
+            <span class="figure-value">@Model.Stats.UnreadMessages</span>
+            <span class="figure-note">
+                @(Model.Stats.UnreadMessages == 0
+                    ? "hamısı oxunub"
+                    : (Model.OldestUnreadDays is > 0 ? $"ən köhnəsi {Model.OldestUnreadDays} gün" : "bu gün gəlib"))
+            </span>
+        </dd>
+    </div>
+</dl>
+
+<section class="admin-card admin-card-pad" aria-labelledby="jr">
+    <div class="d-flex flex-wrap gap-3 justify-content-between align-items-end mb-3">
+        <div>
+            <h2 id="jr" class="admin-section-title" style="font-size: 22px;">Kursa yazılma jurnalı</h2>
+            <div class="admin-hint mt-1">Son 30 gün. Hər xana bir gündür, rəng nə qədər tündsə, o gün bir o qədər çox yazılma olub.</div>
+        </div>
+        <div class="d-flex align-items-center gap-2 admin-hint" style="font-size: 12px;">
+            <span>az</span>
+            @foreach (var color in ramp)
+            {
+                <span style="width: 14px; height: 14px; border-radius: 3px; background: @color; display: inline-block;"></span>
+            }
+            <span>çox</span>
         </div>
     </div>
 
-    <!-- Recent Contact Messages -->
-    <div class="col-lg-6">
-        <div class="card border-0 shadow-sm rounded-3 h-100">
-            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
-                <h6 class="m-0 fw-bold text-dark"><i class="fa fa-envelope text-primary me-2"></i>Son Müraciətlər</h6>
-                <a asp-area="Admin" asp-controller="Messages" asp-action="Index" class="btn btn-sm btn-outline-primary rounded-pill">Hamısına bax</a>
-            </div>
-            <div class="card-body p-0">
-                <div class="table-responsive">
-                    <table class="table table-hover align-middle mb-0">
-                        <thead class="table-light">
-                            <tr>
-                                <th>Göndərən</th>
-                                <th>Mövzu</th>
-                                <th>Status</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @if (!Model.RecentMessages.Any())
-                            {
-                                <tr>
-                                    <td colspan="3" class="text-center py-4 text-muted">Hələ heç bir mesaj daxil olmayıb.</td>
-                                </tr>
-                            }
-                            else
-                            {
-                                @foreach (var msg in Model.RecentMessages)
-                                {
-                                    <tr>
-                                        <td>
-                                            <div class="fw-bold">@msg.Name</div>
-                                            <small class="text-muted">@msg.Email</small>
-                                        </td>
-                                        <td>@msg.Subject</td>
-                                        <td>
-                                            @if (msg.IsRead)
-                                            {
-                                                <span class="badge bg-secondary">Oxunub</span>
-                                            }
-                                            else
-                                            {
-                                                <span class="badge bg-danger">Yeni</span>
-                                            }
-                                        </td>
-                                    </tr>
-                                }
-                            }
-                        </tbody>
-                    </table>
+    @if (!Model.HeatmapRows.Any())
+    {
+        <div class="admin-hint py-3">Jurnal üçün hələ kurs yoxdur.</div>
+    }
+    else
+    {
+        <div class="admin-table-wrap">
+            <div class="heatmap-grid">
+                <span></span>
+                <div class="heatmap-days">
+                    @foreach (var d in Model.Days)
+                    {
+                        <span style="font-size: 11px; text-align: center; font-weight: @(d.IsMonthStart ? "600" : "400"); color: @(d.IsWeekend ? "#A3ACBF" : "var(--muted)");">@d.DayNumber</span>
+                    }
                 </div>
+                <span style="font-size: 12px; color: var(--muted); text-align: right;">Cəmi</span>
+
+                @for (int ri = 0; ri < Model.HeatmapRows.Count; ri++)
+                {
+                    var row = Model.HeatmapRows[ri];
+                    <a asp-area="Admin" asp-controller="Courses" asp-action="Edit" asp-route-id="@row.CourseId"
+                       style="color: var(--ink); font-size: 14px; font-weight: 500; line-height: 1.3;">@row.CourseTitle</a>
+                    <div class="heatmap-cells">
+                        @for (int di = 0; di < row.Counts.Count; di++)
+                        {
+                            var cnt = row.Counts[di];
+                            var bg = ramp[HeatLevel(cnt)];
+                            var delay = $"{di * 16 + ri * 36}ms";
+                            var tip = $"{Model.Days[di].DayNumber} {monthNames[Model.Days[di].Date.Month - 1]}: {cnt} yazılma";
+                            <span class="heatmap-cell" title="@tip" style="background: @bg; animation-delay: @delay;"></span>
+                        }
+                    </div>
+                    <span class="font-condensed" style="font-weight: 600; font-size: 20px; text-align: right;">@row.Total</span>
+                }
             </div>
         </div>
-    </div>
+    }
+</section>
+
+<div class="dashboard-split">
+    <section class="admin-card admin-card-pad" aria-labelledby="todo">
+        <h2 id="todo" class="admin-section-title mb-2">Diqqət tələb edir</h2>
+        @if (!Model.AttentionItems.Any())
+        {
+            <p class="admin-hint mb-0 pt-2">Hazırda diqqət tələb edən iş yoxdur.</p>
+        }
+        else
+        {
+            @for (int i = 0; i < Model.AttentionItems.Count; i++)
+            {
+                var item = Model.AttentionItems[i];
+                <div class="d-flex gap-3 align-items-center py-3" style="border-top: @(i == 0 ? "0" : "1px solid var(--line-soft)");">
+                    <span style="width: 10px; height: 10px; border-radius: 5px; background: @(item.IsUrgent ? "var(--amber)" : "var(--teal)"); flex: none;"></span>
+                    <span style="flex: 1; font-size: 14px; line-height: 1.45; color: #2A3350;">@item.Text</span>
+                    <a class="btn-admin btn-admin-sm btn-soft" href="@item.Url">@item.ActionText</a>
+                </div>
+            }
+        }
+    </section>
+
+    <section class="admin-card admin-card-pad" aria-labelledby="last">
+        <div class="d-flex justify-content-between align-items-baseline mb-2">
+            <h2 id="last" class="admin-section-title">Son yazılmalar</h2>
+            <a asp-area="Admin" asp-controller="Enrollments" asp-action="Index" style="font-size: 13px; font-weight: 500;">Hamısına bax</a>
+        </div>
+        @if (!Model.Stats.RecentEnrollments.Any())
+        {
+            <p class="admin-hint mb-0 pt-2">Hələ heç bir yazılma yoxdur.</p>
+        }
+        else
+        {
+            int idx = 0;
+            @foreach (var en in Model.Stats.RecentEnrollments)
+            {
+                var studentName = en.AppUser?.FullName ?? en.AppUser?.Email ?? "İstifadəçi";
+                var bg = avatarColors[idx % avatarColors.Length];
+                <div class="d-flex gap-3 align-items-center py-2" style="border-top: @(idx == 0 ? "0" : "1px solid var(--line-soft)"); padding-top: 11px !important; padding-bottom: 11px !important;">
+                    <span style="width: 34px; height: 34px; border-radius: 17px; background: @bg; color: var(--ink); display: grid; place-items: center; font-size: 12px; font-weight: 600; flex: none;">@Initials(studentName)</span>
+                    <span style="flex: 1; min-width: 0; line-height: 1.35;">
+                        <span style="display: block; font-size: 14px; font-weight: 500;">@studentName</span>
+                        <span style="display: block; font-size: 13px; color: var(--muted); overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">@(en.Course?.Title ?? "Kurs")</span>
+                    </span>
+                    <span style="font-size: 13px; color: #7A849C; white-space: nowrap;">@RelativeDate(en.EnrolledAt)</span>
+                </div>
+                idx++;
+            }
+        }
+    </section>
 </div>
+
+@section Aside {
+    <partial name="_AsideCard" model='(AsideCardVM)ViewData[AdminAsideExtensions.ViewDataKey]!' />
+}

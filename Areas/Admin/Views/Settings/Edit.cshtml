@@ -1,132 +1,210 @@
 @model SiteSettingVM
 @{
-    ViewData["Title"] = "Sayt Ayarları";
+    ViewData["Title"] = "Sayt ayarları";
+    var hasAboutImg = !string.IsNullOrEmpty(Model.ExistingAboutImageUrl);
 }
 
-<div class="row justify-content-center">
-    <div class="col-lg-10">
-        <div class="card border-0 shadow-sm rounded-3">
-            <div class="card-header bg-white py-3">
-                <h5 class="m-0 fw-bold"><i class="fa fa-cogs text-primary me-2"></i>Sayt Parametrləri və Məzmun</h5>
+@section PageHeader {
+    <partial name="_PageHeader" model='new PageHeaderVM(
+        Title: "Sayt ayarları",
+        Breadcrumb: "Sayt ayarları",
+        Lead: "Saytın footeri, əlaqə məlumatları və ana səhifədəki Haqqımızda bölməsi.")' />
+}
+
+<form asp-action="Edit" method="post" enctype="multipart/form-data" data-savebar>
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="Id" />
+    <input type="hidden" asp-for="ExistingAboutImageUrl" />
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+    <div class="settings-layout">
+        <nav class="settings-nav" aria-label="Ayar bölmələri">
+            <button type="button" class="settings-tab-btn is-active" data-settings-tab="contact" aria-current="page">
+                Əlaqə
+                <span class="d-block admin-hint" style="font-size: 12px; margin-top: 2px;">Telefon, e-poçt və ünvan</span>
+            </button>
+            <button type="button" class="settings-tab-btn" data-settings-tab="social" aria-current="false">
+                Sosial şəbəkələr
+                <span class="d-block admin-hint" style="font-size: 12px; margin-top: 2px;">Footer sosial ikonları</span>
+            </button>
+            <button type="button" class="settings-tab-btn" data-settings-tab="about" aria-current="false">
+                Haqqımızda
+                <span class="d-block admin-hint" style="font-size: 12px; margin-top: 2px;">Ana səhifə bölməsi</span>
+            </button>
+            <button type="button" class="settings-tab-btn" data-settings-tab="footer" aria-current="false">
+                Footer
+                <span class="d-block admin-hint" style="font-size: 12px; margin-top: 2px;">Bülleten və müəllif hüququ</span>
+            </button>
+        </nav>
+
+        <section class="admin-card admin-card-pad flex-grow-1" style="flex-basis: 480px; min-width: 0;">
+            <!-- Pane 1: Əlaqə -->
+            <div data-settings-pane="contact" class="d-flex flex-column gap-3">
+                <h2 class="admin-section-title" style="font-size: 22px;">Əlaqə məlumatları</h2>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="admin-field" asp-for="Phone">
+                            <span>Telefon</span>
+                            <input asp-for="Phone" class="admin-input" />
+                            <span class="admin-hint">Footer bölməsində görünür</span>
+                            <span asp-validation-for="Phone" class="admin-val-msg"></span>
+                        </label>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="admin-field" asp-for="Email">
+                            <span>E-poçt</span>
+                            <input asp-for="Email" class="admin-input" />
+                            <span class="admin-hint">Footer və əlaqə məlumatlarında göstərilir</span>
+                            <span asp-validation-for="Email" class="admin-val-msg"></span>
+                        </label>
+                    </div>
+                </div>
+                <label class="admin-field" asp-for="Address">
+                    <span>Ünvan</span>
+                    <input asp-for="Address" class="admin-input" />
+                    <span asp-validation-for="Address" class="admin-val-msg"></span>
+                </label>
             </div>
-            <div class="card-body p-4">
-                <form asp-action="Edit" method="post" enctype="multipart/form-data">
-                    @Html.AntiForgeryToken()
-                    <input type="hidden" asp-for="Id" />
-                    <input type="hidden" asp-for="ExistingAboutImageUrl" />
 
-                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+            <!-- Pane 2: Sosial şəbəkələr -->
+            <div data-settings-pane="social" class="d-flex flex-column gap-3 d-none">
+                <h2 class="admin-section-title" style="font-size: 22px;">Sosial şəbəkələr</h2>
+                <p class="admin-hint mb-0">Boş saxladığınız şəbəkənin ikonu saytda gizlənir.</p>
 
-                    <!-- Əlaqə məlumatları -->
-                    <h6 class="fw-bold text-primary border-bottom pb-2 mb-3">
-                        <i class="fa fa-address-book me-2"></i>Əlaqə Məlumatları (Footer)
-                    </h6>
-                    <div class="row g-3 mb-4">
-                        <div class="col-md-4">
-                            <label asp-for="Address" class="form-label fw-bold">Ünvan</label>
-                            <input asp-for="Address" class="form-control" />
-                            <span asp-validation-for="Address" class="text-danger small"></span>
-                        </div>
-                        <div class="col-md-4">
-                            <label asp-for="Phone" class="form-label fw-bold">Telefon</label>
-                            <input asp-for="Phone" class="form-control" />
-                            <span asp-validation-for="Phone" class="text-danger small"></span>
-                        </div>
-                        <div class="col-md-4">
-                            <label asp-for="Email" class="form-label fw-bold">Email</label>
-                            <input asp-for="Email" class="form-control" />
-                            <span asp-validation-for="Email" class="text-danger small"></span>
-                        </div>
-                    </div>
+                <label class="admin-field" asp-for="TwitterUrl">
+                    <span>Twitter / X linki</span>
+                    <input asp-for="TwitterUrl" class="admin-input" placeholder="https://... və ya #" />
+                    <span asp-validation-for="TwitterUrl" class="admin-val-msg"></span>
+                </label>
 
-                    <!-- Sosial şəbəkə linkləri -->
-                    <h6 class="fw-bold text-primary border-bottom pb-2 mb-3">
-                        <i class="fa fa-share-alt me-2"></i>Sosial Şəbəkələr (Footer)
-                    </h6>
-                    <div class="row g-3 mb-4">
-                        <div class="col-md-3">
-                            <label asp-for="TwitterUrl" class="form-label fw-bold">Twitter/X Linki</label>
-                            <input asp-for="TwitterUrl" class="form-control" placeholder="https://... və ya #" />
-                            <span asp-validation-for="TwitterUrl" class="text-danger small"></span>
-                        </div>
-                        <div class="col-md-3">
-                            <label asp-for="FacebookUrl" class="form-label fw-bold">Facebook Linki</label>
-                            <input asp-for="FacebookUrl" class="form-control" placeholder="https://... və ya #" />
-                            <span asp-validation-for="FacebookUrl" class="text-danger small"></span>
-                        </div>
-                        <div class="col-md-3">
-                            <label asp-for="YoutubeUrl" class="form-label fw-bold">YouTube Linki</label>
-                            <input asp-for="YoutubeUrl" class="form-control" placeholder="https://... və ya #" />
-                            <span asp-validation-for="YoutubeUrl" class="text-danger small"></span>
-                        </div>
-                        <div class="col-md-3">
-                            <label asp-for="LinkedinUrl" class="form-label fw-bold">LinkedIn Linki</label>
-                            <input asp-for="LinkedinUrl" class="form-control" placeholder="https://... və ya #" />
-                            <span asp-validation-for="LinkedinUrl" class="text-danger small"></span>
-                        </div>
-                    </div>
+                <label class="admin-field" asp-for="FacebookUrl">
+                    <span>Facebook linki</span>
+                    <input asp-for="FacebookUrl" class="admin-input" placeholder="https://... və ya #" />
+                    <span asp-validation-for="FacebookUrl" class="admin-val-msg"></span>
+                </label>
 
-                    <!-- Müəllif hüququ və Bülleten -->
-                    <h6 class="fw-bold text-primary border-bottom pb-2 mb-3">
-                        <i class="fa fa-copyright me-2"></i>Müəllif Hüququ və Bülleten
-                    </h6>
-                    <div class="row g-3 mb-4">
-                        <div class="col-md-4">
-                            <label asp-for="CopyrightHolder" class="form-label fw-bold">Müəllif Hüququ Sahibi</label>
-                            <input asp-for="CopyrightHolder" class="form-control" />
-                            <span asp-validation-for="CopyrightHolder" class="text-danger small"></span>
-                        </div>
-                        <div class="col-md-8">
-                            <label asp-for="CopyrightText" class="form-label fw-bold">Müəllif Hüququ Mətni</label>
-                            <input asp-for="CopyrightText" class="form-control" />
-                            <span asp-validation-for="CopyrightText" class="text-danger small"></span>
-                        </div>
-                        <div class="col-12">
-                            <label asp-for="NewsletterText" class="form-label fw-bold">Yeniliklər (Bülleten) Mətni</label>
-                            <input asp-for="NewsletterText" class="form-control" />
-                            <span asp-validation-for="NewsletterText" class="text-danger small"></span>
-                        </div>
-                    </div>
+                <label class="admin-field" asp-for="YoutubeUrl">
+                    <span>YouTube linki</span>
+                    <input asp-for="YoutubeUrl" class="admin-input" placeholder="https://... və ya #" />
+                    <span asp-validation-for="YoutubeUrl" class="admin-val-msg"></span>
+                </label>
 
-                    <!-- Haqqımızda bloku -->
-                    <h6 class="fw-bold text-primary border-bottom pb-2 mb-3">
-                        <i class="fa fa-info-circle me-2"></i>Haqqımızda Bloku (Əsas Səhifə)
-                    </h6>
-                    <div class="row g-3 mb-4">
-                        <div class="col-12">
-                            <label asp-for="AboutTitle" class="form-label fw-bold">Başlıq</label>
-                            <input asp-for="AboutTitle" class="form-control" />
-                            <span asp-validation-for="AboutTitle" class="text-danger small"></span>
-                        </div>
-                        <div class="col-12">
-                            <label asp-for="AboutText" class="form-label fw-bold">Mətn</label>
-                            <textarea asp-for="AboutText" class="form-control" rows="3"></textarea>
-                            <span asp-validation-for="AboutText" class="text-danger small"></span>
-                        </div>
-                        <div class="col-md-6">
-                            @if (!string.IsNullOrEmpty(Model.ExistingAboutImageUrl))
-                            {
-                                <div class="mb-2">
-                                    <label class="form-label fw-bold d-block">Mövcud Şəkil:</label>
-                                    <img src="~/@Model.ExistingAboutImageUrl" alt="About" class="rounded shadow-sm" style="max-height: 120px; object-fit: cover;">
-                                </div>
-                            }
-                            <label asp-for="AboutImageFile" class="form-label fw-bold">Şəkil Seçin</label>
-                            <input asp-for="AboutImageFile" type="file" class="form-control" accept="image/*" />
-                            <span asp-validation-for="AboutImageFile" class="text-danger small"></span>
-                        </div>
-                        <div class="col-md-6">
-                            <label asp-for="AboutPoints" class="form-label fw-bold">Üstünlük Bəndləri (Hər sətirdə 1 bənd)</label>
-                            <textarea asp-for="AboutPoints" class="form-control" rows="4"></textarea>
-                            <span asp-validation-for="AboutPoints" class="text-danger small"></span>
-                        </div>
-                    </div>
-
-                    <button type="submit" class="btn btn-primary rounded-pill w-100 py-2 fw-bold">
-                        <i class="fa fa-save me-1"></i>Parametrləri Yadda Saxla
-                    </button>
-                </form>
+                <label class="admin-field" asp-for="LinkedinUrl">
+                    <span>LinkedIn linki</span>
+                    <input asp-for="LinkedinUrl" class="admin-input" placeholder="https://... və ya #" />
+                    <span asp-validation-for="LinkedinUrl" class="admin-val-msg"></span>
+                </label>
             </div>
-        </div>
+
+            <!-- Pane 3: Haqqımızda -->
+            <div data-settings-pane="about" class="d-flex flex-column gap-3 d-none">
+                <h2 class="admin-section-title" style="font-size: 22px;">Haqqımızda bölməsi</h2>
+
+                <label class="admin-field" asp-for="AboutTitle">
+                    <span>Başlıq</span>
+                    <input asp-for="AboutTitle" class="admin-input" />
+                    <span asp-validation-for="AboutTitle" class="admin-val-msg"></span>
+                </label>
+
+                <label class="admin-field" asp-for="AboutText">
+                    <span>Mətn</span>
+                    <textarea asp-for="AboutText" class="admin-textarea" rows="4"></textarea>
+                    <span asp-validation-for="AboutText" class="admin-val-msg"></span>
+                </label>
+
+                <div class="d-flex flex-column gap-2">
+                    <span class="fw-medium" style="font-size: 14px;">Haqqımızda şəkli</span>
+                    <label class="admin-dropzone" data-dropzone data-preview-target="#aboutDropThumb">
+                        <span class="admin-dropzone-icon" style="width: 72px; height: 56px;">
+                            <img id="aboutDropThumb" src="@(hasAboutImg ? Url.Content("~/" + Model.ExistingAboutImageUrl) : "")" alt="About" class="@(hasAboutImg ? "" : "d-none")" />
+                            <i class="fa fa-image @(hasAboutImg ? "d-none" : "")" aria-hidden="true"></i>
+                        </span>
+                        <span>
+                            <span class="d-block fw-semibold" style="color: var(--teal-ink);" data-dropzone-name>
+                                @(hasAboutImg ? "Şəkli dəyişdirmək üçün klikləyin" : "Şəkil seçin")
+                            </span>
+                            <span class="d-block admin-hint mt-1">JPG, PNG və ya WEBP, 2 MB-dan kiçik.</span>
+                        </span>
+                        <input asp-for="AboutImageFile" type="file" accept="image/*" />
+                    </label>
+                    <span asp-validation-for="AboutImageFile" class="admin-val-msg"></span>
+                </div>
+
+                <label class="admin-field" asp-for="AboutPoints">
+                    <span>Üstünlük bəndləri (hər sətirdə 1 bənd)</span>
+                    <textarea asp-for="AboutPoints" class="admin-textarea" rows="5"></textarea>
+                    <span asp-validation-for="AboutPoints" class="admin-val-msg"></span>
+                </label>
+            </div>
+
+            <!-- Pane 4: Footer -->
+            <div data-settings-pane="footer" class="d-flex flex-column gap-3 d-none">
+                <h2 class="admin-section-title" style="font-size: 22px;">Footer</h2>
+
+                <label class="admin-field" asp-for="NewsletterText">
+                    <span>Abunə (Yeniliklər) bölməsinin mətni</span>
+                    <textarea asp-for="NewsletterText" class="admin-textarea" rows="3"></textarea>
+                    <span asp-validation-for="NewsletterText" class="admin-val-msg"></span>
+                </label>
+
+                <div class="row g-3">
+                    <div class="col-md-5">
+                        <label class="admin-field" asp-for="CopyrightHolder">
+                            <span>Müəllif hüququ sahibi</span>
+                            <input asp-for="CopyrightHolder" class="admin-input" />
+                            <span asp-validation-for="CopyrightHolder" class="admin-val-msg"></span>
+                        </label>
+                    </div>
+                    <div class="col-md-7">
+                        <label class="admin-field" asp-for="CopyrightText">
+                            <span>Müəllif hüququ mətni</span>
+                            <input asp-for="CopyrightText" class="admin-input" />
+                            <span asp-validation-for="CopyrightText" class="admin-val-msg"></span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </section>
     </div>
-</div>
+
+    <partial name="_SaveBar" model='new SaveBarVM(Url.Action("Index", "Dashboard")!, "Ayarları saxla")' />
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            var tabs = Array.prototype.slice.call(document.querySelectorAll('[data-settings-tab]'));
+            var panes = Array.prototype.slice.call(document.querySelectorAll('[data-settings-pane]'));
+
+            function activate(key) {
+                tabs.forEach(function (t) {
+                    var on = t.getAttribute('data-settings-tab') === key;
+                    t.classList.toggle('is-active', on);
+                    t.setAttribute('aria-current', on ? 'page' : 'false');
+                });
+                panes.forEach(function (p) {
+                    p.classList.toggle('d-none', p.getAttribute('data-settings-pane') !== key);
+                });
+            }
+
+            tabs.forEach(function (t) {
+                t.addEventListener('click', function () {
+                    activate(t.getAttribute('data-settings-tab'));
+                });
+            });
+
+            // Auto-focus first tab containing a validation error on POST reload
+            for (var i = 0; i < panes.length; i++) {
+                if (panes[i].querySelector('.field-validation-error, .input-validation-error')) {
+                    activate(panes[i].getAttribute('data-settings-pane'));
+                    break;
+                }
+            }
+        })();
+    </script>
+}
+
+@section Aside {
+    <partial name="_AsideCard" model='(AsideCardVM)ViewData[AdminAsideExtensions.ViewDataKey]!' />
+}

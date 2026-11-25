@@ -1,73 +1,102 @@
 @model IEnumerable<CategoryListItemVM>
 @{
     ViewData["Title"] = "Kateqoriyalar";
+    string[] spinePalette = ["#087E8B", "#181D38", "#F2B33D"];
 }
 
-<div class="card border-0 shadow-sm rounded-3">
-    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
-        <h5 class="m-0 fw-bold"><i class="fa fa-layer-group text-primary me-2"></i>Bütün Kateqoriyalar</h5>
-        <a asp-action="Create" class="btn btn-primary rounded-pill btn-sm">
-            <i class="fa fa-plus me-1"></i>Yeni Kateqoriya
-        </a>
-    </div>
-    <div class="card-body p-0">
-        <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
-                <thead class="table-light">
-                    <tr>
-                        <th>#</th>
-                        <th>Ad</th>
-                        <th>Təsvir</th>
-                        <th>Kurs Sayı</th>
-                        <th>Status</th>
-                        <th class="text-end">Əməliyyatlar</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @if (!Model.Any())
+@section PageHeader {
+    <partial name="_PageHeader" model='new PageHeaderVM(
+        Title: "Kateqoriyalar",
+        Breadcrumb: "Kateqoriyalar",
+        Lead: "Kurslar saytda bu başlıqlar altında qruplaşır. İçində kurs olan kateqoriyanı silmək olmur, əvvəlcə kursları başqa kateqoriyaya keçirin.")' />
+}
+
+<form asp-action="Create" method="post" class="admin-card d-flex flex-wrap gap-2 align-items-center" style="padding: 14px;">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="IsActive" value="true" />
+    <label class="flex-grow-1 m-0" style="min-width: 220px;">
+        <span class="visually-hidden">Yeni kateqoriyanın adı</span>
+        <input name="Name" class="admin-input" placeholder="Yeni kateqoriyanın adı, məs. Data Analitika" required maxlength="100" />
+    </label>
+    <button type="submit" class="btn-admin btn-ink">Kateqoriya əlavə et</button>
+</form>
+
+<section class="admin-card">
+    @if (!Model.Any())
+    {
+        <div class="admin-empty">
+            <h2 class="admin-section-title">Heç bir kateqoriya tapılmadı</h2>
+            <p class="mb-0">Yuxarıdakı xanadan ilk kateqoriyanı yarada bilərsiniz.</p>
+        </div>
+    }
+    else
+    {
+        @foreach (var cat in Model)
+        {
+            var hasCourses = cat.CourseCount > 0;
+            <div class="cat-row" data-cat-row="@cat.Id">
+                <div class="flex-grow-1" style="min-width: 180px;">
+                    <div class="d-flex align-items-center gap-2">
+                        <span style="font-size: 16px; font-weight: 600;">@cat.Name</span>
+                        @if (!cat.IsActive)
+                        {
+                            <span class="chip chip-muted">Deaktiv</span>
+                        }
+                    </div>
+                    <div class="admin-hint mt-1">
+                        @(hasCourses ? $"{cat.CourseCount} kurs" : "Kurs yoxdur, saytda boş görünür")
+                    </div>
+                </div>
+
+                <div class="cat-spines" aria-hidden="true">
+                    @if (hasCourses)
                     {
-                        <tr>
-                            <td colspan="6" class="text-center py-5 text-muted">Heç bir kateqoriya tapılmadı.</td>
-                        </tr>
+                        var barCount = Math.Min(cat.CourseCount, 6);
+                        for (int k = 0; k < barCount; k++)
+                        {
+                            var h = Math.Max(14, 30 - k * 3);
+                            var col = spinePalette[(cat.Id + k) % spinePalette.Length];
+                            <span class="cat-spine-bar" style="height: @(h)px; background: @col;"></span>
+                        }
                     }
                     else
                     {
-                        int count = 1;
-                        @foreach (var cat in Model)
-                        {
-                            <tr>
-                                <td>@(count++)</td>
-                                <td class="fw-bold">@cat.Name</td>
-                                <td>@(cat.Description ?? "-")</td>
-                                <td>
-                                    <span class="badge bg-light text-primary">@cat.CourseCount Kurs</span>
-                                </td>
-                                <td>
-                                    @if (cat.IsActive)
-                                    {
-                                        <span class="badge bg-success">Aktiv</span>
-                                    }
-                                    else
-                                    {
-                                        <span class="badge bg-danger">Deaktiv</span>
-                                    }
-                                </td>
-                                <td class="text-end">
-                                    <a asp-action="Edit" asp-route-id="@cat.Id" class="btn btn-sm btn-outline-warning rounded-pill me-1">
-                                        <i class="fa fa-edit me-1"></i>Redaktə
-                                    </a>
-                                    <form asp-action="Delete" asp-route-id="@cat.Id" method="post" class="d-inline" onsubmit="return confirm('Bu kateqoriyanı silmək istədiyinizdən əminsiniz?');">
-                                        @Html.AntiForgeryToken()
-                                        <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill">
-                                            <i class="fa fa-trash"></i>
-                                        </button>
-                                    </form>
-                                </td>
-                            </tr>
-                        }
+                        <span class="cat-spine-empty"></span>
                     }
-                </tbody>
-            </table>
-        </div>
-    </div>
-</div>
+                </div>
+
+                <div class="d-flex align-items-center gap-2">
+                    <a asp-action="Edit" asp-route-id="@cat.Id" class="btn-admin btn-admin-sm btn-line">Redaktə et</a>
+                    @if (hasCourses)
+                    {
+                        <button type="button" class="btn-admin btn-admin-icon" disabled
+                                title="Bu kateqoriyada kurs var, silmək olmur"
+                                aria-label="@cat.Name kateqoriyasını sil (mümkün deyil)"
+                                style="color: var(--off); background: transparent; border: 0;">
+                            <i class="fa fa-trash-alt" aria-hidden="true"></i>
+                        </button>
+                    }
+                    else
+                    {
+                        <form asp-action="Delete" asp-route-id="@cat.Id" method="post" class="d-inline"
+                              data-confirm-title="“@cat.Name” silinsin?"
+                              data-confirm="Bu kateqoriyanı silmək istədiyinizə əminsiniz?"
+                              data-confirm-btn="Kateqoriyanı sil">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn-admin btn-admin-icon btn-danger-text"
+                                    title="Kateqoriyanı sil" aria-label="@cat.Name kateqoriyasını sil">
+                                <i class="fa fa-trash-alt" aria-hidden="true"></i>
+                            </button>
+                        </form>
+                    }
+                </div>
+            </div>
+        }
+    }
+</section>
+
+<p class="admin-hint mb-0">Silmə düyməsi solğundursa, həmin kateqoriyada kurs var.</p>
+
+@section Aside {
+    <partial name="_AsideCard" model='(AsideCardVM)ViewData[AdminAsideExtensions.ViewDataKey]!' />
+}

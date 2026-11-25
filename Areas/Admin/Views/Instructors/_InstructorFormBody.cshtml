@@ -1,0 +1,91 @@
+@model InstructorVM
+@{
+    var hasImg = !string.IsNullOrEmpty(Model.ExistingImageUrl);
+}
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+<div class="d-flex flex-column gap-4" style="max-width: 780px;">
+    <section class="admin-card admin-card-pad d-flex flex-column gap-3">
+        <h2 class="admin-section-title">Şəxsi məlumatlar</h2>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label class="admin-field" asp-for="FullName">
+                    <span>Ad və soyad</span>
+                    <input asp-for="FullName" class="admin-input" placeholder="Məs: Cavid Bəşirov" />
+                    <span asp-validation-for="FullName" class="admin-val-msg"></span>
+                </label>
+            </div>
+            <div class="col-md-6">
+                <label class="admin-field" asp-for="Designation">
+                    <span>Vəzifə / İxtisas</span>
+                    <input asp-for="Designation" class="admin-input" placeholder="Məs: Senior .NET Architect" />
+                    <span asp-validation-for="Designation" class="admin-val-msg"></span>
+                </label>
+            </div>
+        </div>
+
+        <label class="admin-field" asp-for="Bio">
+            <span>Bioqrafiya</span>
+            <textarea asp-for="Bio" class="admin-textarea" rows="3" placeholder="Təlimçi haqqında məlumat"></textarea>
+            <span asp-validation-for="Bio" class="admin-val-msg"></span>
+        </label>
+    </section>
+
+    <section class="admin-card admin-card-pad d-flex flex-column gap-3">
+        <h2 class="admin-section-title">Profil şəkli</h2>
+        <label class="admin-dropzone" data-dropzone data-preview-target="#instructorDropThumb">
+            <span class="admin-dropzone-icon">
+                <img id="instructorDropThumb" src="@(hasImg ? Url.Content("~/" + Model.ExistingImageUrl) : "")" alt="Profil şəkli" class="@(hasImg ? "" : "d-none")" />
+                <i class="fa fa-user @(hasImg ? "d-none" : "")" aria-hidden="true"></i>
+            </span>
+            <span>
+                <span class="d-block fw-semibold" style="color: var(--teal-ink);" data-dropzone-name>
+                    @(hasImg ? "Şəkli dəyişdirmək üçün klikləyin" : "Profil şəkli seçin")
+                </span>
+                <span class="d-block admin-hint mt-1">JPG, PNG və ya WEBP, 2 MB-dan kiçik.</span>
+            </span>
+            <input asp-for="ImageFile" type="file" accept="image/*" />
+        </label>
+        <span asp-validation-for="ImageFile" class="admin-val-msg"></span>
+    </section>
+
+    <section class="admin-card admin-card-pad d-flex flex-column gap-3">
+        <h2 class="admin-section-title">Sosial şəbəkə linkləri</h2>
+        <div class="row g-3">
+            <div class="col-md-4">
+                <label class="admin-field" asp-for="FacebookUrl">
+                    <span>Facebook linki</span>
+                    <input asp-for="FacebookUrl" class="admin-input" placeholder="https://facebook.com/..." />
+                    <span asp-validation-for="FacebookUrl" class="admin-val-msg"></span>
+                </label>
+            </div>
+            <div class="col-md-4">
+                <label class="admin-field" asp-for="TwitterUrl">
+                    <span>Twitter / X linki</span>
+                    <input asp-for="TwitterUrl" class="admin-input" placeholder="https://twitter.com/..." />
+                    <span asp-validation-for="TwitterUrl" class="admin-val-msg"></span>
+                </label>
+            </div>
+            <div class="col-md-4">
+                <label class="admin-field" asp-for="InstagramUrl">
+                    <span>Instagram linki</span>
+                    <input asp-for="InstagramUrl" class="admin-input" placeholder="https://instagram.com/..." />
+                    <span asp-validation-for="InstagramUrl" class="admin-val-msg"></span>
+                </label>
+            </div>
+        </div>
+    </section>
+
+    <section class="admin-card" style="padding: 8px 24px;">
+        <div class="admin-switch-row">
+            <div>
+                <div class="fw-medium" style="font-size: 15px;">Ana səhifədə göstərilsin</div>
+                <div class="admin-hint mt-1">Söndürsəniz təlimçi yalnız Müəllimlərimiz (/Team) səhifəsində görünəcək.</div>
+            </div>
+            <label class="admin-switch">
+                <input asp-for="ShowOnHomePage" type="checkbox" role="switch" />
+            </label>
+        </div>
+    </section>
+</div>

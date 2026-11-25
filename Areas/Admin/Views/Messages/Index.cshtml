@@ -1,73 +1,134 @@
-@model PagedResult<ContactMessage>
+@model AdminMessagesInboxVM
 @{
     ViewData["Title"] = "Müraciətlər";
+
+    string Initials(string? name)
+    {
+        var safe = string.IsNullOrWhiteSpace(name) ? "MÜ" : name.Trim();
+        var parts = safe.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        return parts.Length >= 2
+            ? $"{char.ToUpperInvariant(parts[0][0])}{char.ToUpperInvariant(parts[1][0])}"
+            : (safe.Length >= 2 ? safe[..2].ToUpperInvariant() : safe.ToUpperInvariant());
+    }
+
+    string ShortWhen(DateTime utc)
+    {
+        var diff = DateTime.UtcNow - utc;
+        if (diff.TotalHours < 1) return "az əvvəl";
+        if (diff.TotalHours < 24 && utc.Date == DateTime.UtcNow.Date) return $"{(int)diff.TotalHours} saat";
+        if (utc.Date == DateTime.UtcNow.AddDays(-1).Date) return "dünən";
+        return utc.ToString("dd.MM");
+    }
 }
 
-<div class="card border-0 shadow-sm rounded-3">
-    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
-        <h5 class="m-0 fw-bold"><i class="fa fa-envelope text-primary me-2"></i>Əlaqə Müraciətləri</h5>
-        <span class="badge bg-primary">Cəmi: @Model.TotalCount</span>
-    </div>
-    <div class="card-body p-0">
-        <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
-                <thead class="table-light">
-                    <tr>
-                        <th>#</th>
-                        <th>Ad və Email</th>
-                        <th>Mövzu</th>
-                        <th>Tarix</th>
-                        <th>Status</th>
-                        <th class="text-end">Əməliyyatlar</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @if (!Model.Items.Any())
-                    {
-                        <tr>
-                            <td colspan="6" class="text-center py-5 text-muted">Heç bir müraciət tapılmadı.</td>
-                        </tr>
-                    }
-                    else
-                    {
-                        int count = 1;
-                        @foreach (var msg in Model.Items)
-                        {
-                            <tr class="@(!msg.IsRead ? "table-light fw-bold" : "")">
-                                <td>@(count++)</td>
-                                <td>
-                                    <div>@msg.Name</div>
-                                    <small class="text-muted fw-normal">@msg.Email</small>
-                                </td>
-                                <td>@msg.Subject</td>
-                                <td><small class="text-muted fw-normal">@msg.CreatedAt.ToString("dd.MM.yyyy HH:mm")</small></td>
-                                <td>
-                                    @if (msg.IsRead)
-                                    {
-                                        <span class="badge bg-secondary">Oxunub</span>
-                                    }
-                                    else
-                                    {
-                                        <span class="badge bg-danger">Yeni</span>
-                                    }
-                                </td>
-                                <td class="text-end">
-                                    <a asp-action="Details" asp-route-id="@msg.Id" class="btn btn-sm btn-outline-primary rounded-pill me-1">
-                                        <i class="fa fa-eye me-1"></i>Bax
-                                    </a>
-                                    <form asp-action="Delete" asp-route-id="@msg.Id" method="post" class="d-inline" onsubmit="return confirm('Bu mesajı silmək istədiyinizdən əminsiniz?');">
-                                        @Html.AntiForgeryToken()
-                                        <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill">
-                                            <i class="fa fa-trash"></i>
-                                        </button>
-                                    </form>
-                                </td>
-                            </tr>
-                        }
-                    }
-                </tbody>
-            </table>
+@section PageHeader {
+    <header class="admin-page-header">
+        <div>
+            <div class="admin-breadcrumb">
+                <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index">Ümumi baxış</a> / Müraciətlər
+            </div>
+            <h1 class="admin-page-title">Müraciətlər</h1>
         </div>
-    </div>
-    <partial name="_Pager" model="Model" />
+
+        <div class="seg-tabs" role="tablist" aria-label="Filtr">
+            <a asp-action="Index" asp-route-filter="all"
+               class="seg-tab @(Model.Filter == "all" ? "is-active" : "")" role="tab" aria-selected="@(Model.Filter == "all" ? "true" : "false")">
+                Hamısı <span class="seg-tab-count">@Model.AllCount</span>
+            </a>
+            <a asp-action="Index" asp-route-filter="unread"
+               class="seg-tab @(Model.Filter == "unread" ? "is-active" : "")" role="tab" aria-selected="@(Model.Filter == "unread" ? "true" : "false")">
+                Oxunmamış <span class="seg-tab-count">@Model.UnreadCount</span>
+            </a>
+        </div>
+    </header>
+}
+
+@if (Model.AllCount == 0)
+{
+    <section class="admin-card admin-empty">
+        <h2 class="admin-section-title">Hələ müraciət yoxdur</h2>
+        <p class="mb-0">Saytdakı əlaqə formundan göndərilən mesajlar burada görünəcək.</p>
+    </section>
+}
+else if (Model.Filter == "unread" && !Model.Messages.Items.Any())
+{
+    <section class="admin-card admin-empty">
+        <h2 class="admin-section-title">Oxunmamış müraciət qalmayıb</h2>
+        <p class="mb-3">Bütün daxil olan müraciətlərə artıq baxılıb.</p>
+        <a asp-action="Index" asp-route-filter="all" class="btn-admin btn-ink">Hamısına bax</a>
+    </section>
+}
+else
+{
+<div class="inbox-shell">
+    <ul class="inbox-list">
+        @foreach (var msg in Model.Messages.Items)
+        {
+            var isSelected = Model.SelectedMessage?.Id == msg.Id;
+            var fw = !msg.IsRead ? "600" : "400";
+            var previewLine = (msg.Message ?? string.Empty).Split('\n')[0];
+            <li>
+                <a asp-action="Index" asp-route-id="@msg.Id" asp-route-filter="@Model.Filter" asp-route-page="@Model.Messages.Page"
+                   class="inbox-item @(isSelected ? "is-selected" : "")">
+                    <span style="width: 8px; height: 8px; border-radius: 4px; margin-top: 7px; flex: none; background: @(!msg.IsRead ? "var(--teal)" : "transparent");"></span>
+                    <span style="flex: 1; min-width: 0;">
+                        <span class="d-flex justify-content-between gap-2">
+                            <span style="font-size: 14px; font-weight: @fw;">@msg.Name</span>
+                            <span style="font-size: 12px; color: #7A849C; white-space: nowrap;">@ShortWhen(msg.CreatedAt)</span>
+                        </span>
+                        <span style="display: block; font-size: 14px; font-weight: @fw; margin-top: 2px;">@msg.Subject</span>
+                        <span style="display: block; font-size: 13px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">@previewLine</span>
+                    </span>
+                </a>
+            </li>
+        }
+    </ul>
+
+    @if (Model.SelectedMessage is not null)
+    {
+        var cur = Model.SelectedMessage;
+        <article class="inbox-pane">
+            <div class="d-flex flex-wrap gap-3 justify-content-between align-items-start">
+                <div class="d-flex gap-3 align-items-center">
+                    <span style="width: 44px; height: 44px; border-radius: 22px; background: #C3EFF3; color: var(--ink); display: grid; place-items: center; font-weight: 600;">
+                        @Initials(cur.Name)
+                    </span>
+                    <div>
+                        <div style="font-size: 16px; font-weight: 600;">@cur.Name</div>
+                        <div style="font-size: 14px; color: var(--muted);">@cur.Email</div>
+                    </div>
+                </div>
+                <span style="font-size: 13px; color: #7A849C;">@cur.CreatedAt.ToString("dd.MM.yyyy HH:mm")</span>
+            </div>
+
+            <h2 class="admin-section-title" style="font-size: 26px;">@cur.Subject</h2>
+            <p class="mb-0" style="font-size: 15px; line-height: 1.65; color: #2A3350; max-width: 640px; white-space: pre-line;">@cur.Message</p>
+
+            <div class="mt-auto d-flex flex-wrap gap-2 pt-3" style="border-top: 1px solid var(--line-soft);">
+                <a class="btn-admin btn-ink" href="mailto:@cur.Email?subject=@Uri.EscapeDataString("Re: " + cur.Subject)">
+                    <i class="fa fa-reply accent" aria-hidden="true"></i>E-poçtla cavab ver
+                </a>
+                <form asp-action="Delete" asp-route-id="@cur.Id" method="post" class="ms-auto"
+                      data-confirm-title="Müraciət silinsin?"
+                      data-confirm="“@cur.Name” göndərdiyi müraciəti silmək istədiyinizə əminsiniz?"
+                      data-confirm-btn="Müraciəti sil">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn-admin btn-danger-text">Müraciəti sil</button>
+                </form>
+            </div>
+        </article>
+    }
+    else
+    {
+        <div class="inbox-pane" style="display: grid; place-items: center; color: var(--muted); font-size: 15px;">
+            Oxumaq üçün soldan bir müraciət seçin.
+        </div>
+    }
 </div>
+
+<partial name="_Pager" model="Model.Messages" />
+}
+
+@section Aside {
+    <partial name="_AsideCard" model='(AsideCardVM)ViewData[AdminAsideExtensions.ViewDataKey]!' />
+}

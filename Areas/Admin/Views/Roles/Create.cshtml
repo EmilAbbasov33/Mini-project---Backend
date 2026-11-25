@@ -1,39 +1,39 @@
 @model RoleVM
 @{
-    ViewData["Title"] = "Yeni Rol Yarat";
+    ViewData["Title"] = "Yeni rol";
 }
 
-<div class="row justify-content-center">
-    <div class="col-lg-6">
-        <div class="card border-0 shadow-sm rounded-3">
-            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
-                <h5 class="m-0 fw-bold"><i class="fa fa-plus-circle text-primary me-2"></i>Yeni Rol Əlavə Et</h5>
-                <a asp-action="Index" class="btn btn-sm btn-outline-secondary rounded-pill">
-                    <i class="fa fa-arrow-left me-1"></i>Geri Qayıt
-                </a>
-            </div>
-            <div class="card-body p-4">
-                <form asp-action="Create" method="post">
-                    @Html.AntiForgeryToken()
-                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
-
-                    <div class="mb-3">
-                        <label asp-for="Name" class="form-label fw-bold">Rol Adı</label>
-                        <input asp-for="Name" class="form-control" placeholder="Məs: ContentManager və ya Moderator" />
-                        <span asp-validation-for="Name" class="text-danger small"></span>
-                    </div>
-
-                    <div class="mb-4">
-                        <label asp-for="Description" class="form-label fw-bold">Açıqlama</label>
-                        <textarea asp-for="Description" class="form-control" rows="3" placeholder="Bu rolun vəzifələri haqqında qeyd"></textarea>
-                        <span asp-validation-for="Description" class="text-danger small"></span>
-                    </div>
-
-                    <button type="submit" class="btn btn-primary rounded-pill w-100 py-2 fw-bold">
-                        <i class="fa fa-save me-1"></i>Rolu Yarat
-                    </button>
-                </form>
-            </div>
+<header class="admin-page-header">
+    <div>
+        <div class="admin-breadcrumb">
+            <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index">Ümumi baxış</a> /
+            <a asp-action="Index">Rollar və icazələr</a> / Yeni
         </div>
+        <h1 class="admin-page-title">Yeni rol</h1>
     </div>
-</div>
+</header>
+
+<form asp-action="Create" method="post" data-savebar>
+    @Html.AntiForgeryToken()
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+    <div class="admin-card admin-card-pad d-flex flex-column gap-3" style="max-width: 640px;">
+        <label class="admin-field" asp-for="Name">
+            <span>Rol adı</span>
+            <input asp-for="Name" class="admin-input" placeholder="Məs: ContentManager və ya Moderator" />
+            <span asp-validation-for="Name" class="admin-val-msg"></span>
+        </label>
+
+        <label class="admin-field" asp-for="Description">
+            <span>Açıqlama</span>
+            <textarea asp-for="Description" class="admin-textarea" rows="3" placeholder="Bu rolun vəzifələri haqqında qeyd"></textarea>
+            <span asp-validation-for="Description" class="admin-val-msg"></span>
+        </label>
+    </div>
+
+    <partial name="_SaveBar" model='new SaveBarVM(Url.Action("Index")!, "Rolu yarat")' />
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

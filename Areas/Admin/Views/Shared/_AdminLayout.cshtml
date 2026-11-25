@@ -1,235 +1,235 @@
 @using Microsoft.AspNetCore.Authorization
+@using System.Security.Claims
 @inject IAuthorizationService AuthorizationService
 @functions {
-    // Sidebar only lists sections the current user is authorized to open.
     private async Task<bool> Can(string policy) => (await AuthorizationService.AuthorizeAsync(User, policy)).Succeeded;
+    private string NavCurrent(params string[] controllers)
+    {
+        var current = ViewContext.RouteData.Values["controller"]?.ToString();
+        return controllers.Any(c => string.Equals(c, current, StringComparison.OrdinalIgnoreCase)) ? "page" : "false";
+    }
+    private string NavClass(params string[] controllers) =>
+        NavCurrent(controllers) == "page" ? "admin-nav-link is-active" : "admin-nav-link";
+}
+@{
+    var userEmail = User.FindFirstValue(ClaimTypes.Email) ?? User.Identity?.Name ?? "admin@elearning.com";
+    var userName = User.FindFirstValue("FullName") ?? (userEmail == "admin@elearning.com" ? "Sistem Admini" : userEmail.Split('@')[0]);
+    var parts = userName.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+    var initials = parts.Length >= 2
+        ? $"{char.ToUpperInvariant(parts[0][0])}{char.ToUpperInvariant(parts[1][0])}"
+        : (userName.Length >= 2 ? userName[..2].ToUpperInvariant() : "AD");
 }
 <!DOCTYPE html>
 <html lang="az">
 <head>
     <meta charset="utf-8">
-    <title>@(ViewData["Title"] != null ? $"{ViewData["Title"]} - Admin Panel" : "eLEARNING İdarəetmə Paneli")</title>
+    <title>@(ViewData["Title"] != null ? $"{ViewData["Title"]} — eLearning admin" : "eLearning admin")</title>
     <meta content="width=device-width, initial-scale=1.0" name="viewport">
 
-    <!-- Google Web Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
 
-    <!-- Icon Font Stylesheet -->
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.10.0/css/all.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.4.1/font/bootstrap-icons.css" rel="stylesheet">
-
-    <!-- Customized Bootstrap Stylesheet -->
     <link href="~/css/bootstrap.min.css" rel="stylesheet">
-
-    <style>
-        body {
-            font-family: 'Heebo', sans-serif;
-            background-color: #f4f6f9;
-            min-height: 100vh;
-        }
-        .admin-sidebar {
-            width: 260px;
-            background-color: #181d38;
-            min-height: 100vh;
-            color: #fff;
-            transition: all 0.3s;
-        }
-        .admin-sidebar .nav-link {
-            color: #cfd3e0;
-            padding: 12px 20px;
-            font-weight: 500;
-            border-radius: 8px;
-            margin: 3px 12px;
-            display: flex;
-            align-items: center;
-        }
-        .admin-sidebar .nav-link:hover, .admin-sidebar .nav-link.active {
-            background-color: #06BBCC;
-            color: #ffffff;
-        }
-        .admin-sidebar .nav-link i {
-            margin-right: 12px;
-            width: 20px;
-            text-align: center;
-        }
-        .admin-header {
-            background: #ffffff;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
-            padding: 15px 30px;
-        }
-        .stat-card {
-            border: none;
-            border-radius: 12px;
-            transition: transform 0.2s, box-shadow 0.2s;
-        }
-        .stat-card:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 8px 20px rgba(0,0,0,0.08);
-        }
-    </style>
+    <link href="~/css/admin.css" asp-append-version="true" rel="stylesheet">
     @await RenderSectionAsync("Styles", required: false)
 </head>
 <body>
-    <div class="d-flex">
-        <!-- Sidebar Start -->
-        <aside class="admin-sidebar d-flex flex-column flex-shrink-0">
-            <div class="p-4 border-bottom border-secondary text-center">
-                <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index" class="text-white text-decoration-none">
-                    <h4 class="m-0 text-white"><i class="fa fa-book text-primary me-2"></i>eLEARNING</h4>
-                    <small class="text-muted text-uppercase tracking-wider">İdarəetmə Paneli</small>
+    <partial name="_ToastPartial" />
+    <div class="admin-sidebar-backdrop" id="adminSidebarBackdrop"></div>
+
+    <div class="admin-shell">
+        <!-- Mobile top bar -->
+        <div class="admin-mobile-bar">
+            <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index" class="admin-brand p-0">
+                <span class="admin-brand-mark"><i class="fa fa-graduation-cap" aria-hidden="true"></i></span>
+                <span class="admin-brand-text">eLearning admin</span>
+            </a>
+            <button type="button" class="admin-sidebar-icon-btn text-white" id="adminSidebarToggle" aria-controls="adminSidebar" aria-expanded="false" aria-label="Menyunu aç">
+                <i class="fa fa-bars fa-lg" aria-hidden="true"></i>
+            </button>
+        </div>
+
+        <!-- Sidebar -->
+        <aside class="admin-sidebar" id="adminSidebar">
+            <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index" class="admin-brand">
+                <span class="admin-brand-mark"><i class="fa fa-graduation-cap" aria-hidden="true"></i></span>
+                <span class="admin-brand-text">eLearning admin</span>
+            </a>
+
+            <label class="admin-search-box">
+                <i class="fa fa-search" aria-hidden="true"></i>
+                <input id="adminSidebarSearch" aria-label="Paneldə axtar" placeholder="Axtar" autocomplete="off">
+                <kbd>Ctrl K</kbd>
+            </label>
+
+            <nav class="admin-nav" id="adminSidebarNav" aria-label="Əsas menyu">
+                <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index"
+                   class="@NavClass("Dashboard")" aria-current="@NavCurrent("Dashboard")">
+                    <i class="fa fa-home" aria-hidden="true"></i>
+                    <span class="nv-label">Ümumi baxış</span>
                 </a>
-            </div>
-            <ul class="nav nav-pills flex-column mb-auto mt-3">
-                <li class="nav-item">
-                    <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index" class="nav-link">
-                        <i class="fa fa-tachometer-alt"></i>Dashboard
-                    </a>
-                </li>
-                @if (await Can(Permissions.Courses.View))
+
+                @if (await Can(Permissions.Courses.View) || await Can(Permissions.Categories.Manage) || await Can(Permissions.Instructors.Manage))
                 {
-                    <li>
-                        <a asp-area="Admin" asp-controller="Courses" asp-action="Index" class="nav-link">
-                            <i class="fa fa-graduation-cap"></i>Kurslar
+                    <span class="admin-nav-group">Kataloq</span>
+                    @if (await Can(Permissions.Courses.View))
+                    {
+                        <a asp-area="Admin" asp-controller="Courses" asp-action="Index"
+                           class="@NavClass("Courses")" aria-current="@NavCurrent("Courses")">
+                            <i class="fa fa-book-open" aria-hidden="true"></i>
+                            <span class="nv-label">Kurslar</span>
                         </a>
-                    </li>
-                }
-                @if (await Can(Permissions.Categories.Manage))
-                {
-                    <li>
-                        <a asp-area="Admin" asp-controller="Categories" asp-action="Index" class="nav-link">
-                            <i class="fa fa-layer-group"></i>Kateqoriyalar
+                    }
+                    @if (await Can(Permissions.Categories.Manage))
+                    {
+                        <a asp-area="Admin" asp-controller="Categories" asp-action="Index"
+                           class="@NavClass("Categories")" aria-current="@NavCurrent("Categories")">
+                            <i class="fa fa-th-large" aria-hidden="true"></i>
+                            <span class="nv-label">Kateqoriyalar</span>
                         </a>
-                    </li>
-                }
-                @if (await Can(Permissions.Instructors.Manage))
-                {
-                    <li>
-                        <a asp-area="Admin" asp-controller="Instructors" asp-action="Index" class="nav-link">
-                            <i class="fa fa-chalkboard-teacher"></i>Təlimçilər
+                    }
+                    @if (await Can(Permissions.Instructors.Manage))
+                    {
+                        <a asp-area="Admin" asp-controller="Instructors" asp-action="Index"
+                           class="@NavClass("Instructors")" aria-current="@NavCurrent("Instructors")">
+                            <i class="fa fa-user" aria-hidden="true"></i>
+                            <span class="nv-label">Təlimçilər</span>
                         </a>
-                    </li>
+                    }
                 }
-                @if (await Can(Permissions.Testimonials.Manage))
+
+                @if (await Can(Permissions.Content.Manage) || await Can(Permissions.Testimonials.Manage) || await Can(Permissions.Settings.Manage))
                 {
-                    <li>
-                        <a asp-area="Admin" asp-controller="Testimonials" asp-action="Index" class="nav-link">
-                            <i class="fa fa-comments"></i>Tələbə Rəyləri
+                    <span class="admin-nav-group">Sayt məzmunu</span>
+                    @if (await Can(Permissions.Content.Manage))
+                    {
+                        <a asp-area="Admin" asp-controller="Slider" asp-action="Index"
+                           class="@NavClass("Slider")" aria-current="@NavCurrent("Slider")">
+                            <i class="fa fa-images" aria-hidden="true"></i>
+                            <span class="nv-label">Slayder</span>
                         </a>
-                    </li>
+                        <a asp-area="Admin" asp-controller="Features" asp-action="Index"
+                           class="@NavClass("Features")" aria-current="@NavCurrent("Features")">
+                            <i class="fa fa-check" aria-hidden="true"></i>
+                            <span class="nv-label">Üstünlüklər</span>
+                        </a>
+                    }
+                    @if (await Can(Permissions.Testimonials.Manage))
+                    {
+                        <a asp-area="Admin" asp-controller="Testimonials" asp-action="Index"
+                           class="@NavClass("Testimonials")" aria-current="@NavCurrent("Testimonials")">
+                            <i class="fa fa-comment-alt" aria-hidden="true"></i>
+                            <span class="nv-label">Tələbə rəyləri</span>
+                        </a>
+                    }
+                    @if (await Can(Permissions.Settings.Manage))
+                    {
+                        <a asp-area="Admin" asp-controller="Settings" asp-action="Edit"
+                           class="@NavClass("Settings")" aria-current="@NavCurrent("Settings")">
+                            <i class="fa fa-sliders-h" aria-hidden="true"></i>
+                            <span class="nv-label">Sayt ayarları</span>
+                        </a>
+                    }
                 }
-                @if (await Can(Permissions.Messages.Manage))
+
+                @if (await Can(Permissions.Enrollments.View) || await Can(Permissions.Users.Manage) || await Can(Permissions.Roles.Manage) || await Can(Permissions.Messages.Manage))
                 {
-                    <li>
-                        <a asp-area="Admin" asp-controller="Messages" asp-action="Index" class="nav-link">
-                            <i class="fa fa-envelope"></i>Müraciətlər
+                    <span class="admin-nav-group">İnsanlar</span>
+                    @if (await Can(Permissions.Enrollments.View))
+                    {
+                        <a asp-area="Admin" asp-controller="Enrollments" asp-action="Index"
+                           class="@NavClass("Enrollments")" aria-current="@NavCurrent("Enrollments")">
+                            <i class="fa fa-calendar-check" aria-hidden="true"></i>
+                            <span class="nv-label">Kursa yazılmalar</span>
+                        </a>
+                    }
+                    @if (await Can(Permissions.Users.Manage))
+                    {
+                        <a asp-area="Admin" asp-controller="Users" asp-action="Index"
+                           class="@NavClass("Users")" aria-current="@NavCurrent("Users")">
+                            <i class="fa fa-users" aria-hidden="true"></i>
+                            <span class="nv-label">İstifadəçilər</span>
+                        </a>
+                    }
+                    @if (await Can(Permissions.Roles.Manage))
+                    {
+                        <a asp-area="Admin" asp-controller="Roles" asp-action="Index"
+                           class="@NavClass("Roles")" aria-current="@NavCurrent("Roles")">
+                            <i class="fa fa-shield-alt" aria-hidden="true"></i>
+                            <span class="nv-label">Rollar və icazələr</span>
+                        </a>
+                    }
+                    @if (await Can(Permissions.Messages.Manage))
+                    {
+                        <a asp-area="Admin" asp-controller="Messages" asp-action="Index"
+                           class="@NavClass("Messages")" aria-current="@NavCurrent("Messages")">
+                            <i class="fa fa-envelope" aria-hidden="true"></i>
+                            <span class="nv-label">Müraciətlər</span>
                             <vc:unread-messages />
                         </a>
-                    </li>
+                    }
                 }
-                @if (await Can(Permissions.Enrollments.View))
-                {
-                    <li>
-                        <a asp-area="Admin" asp-controller="Enrollments" asp-action="Index" class="nav-link">
-                            <i class="fa fa-user-check"></i>Qeydiyyatlar
-                        </a>
-                    </li>
-                }
-                <li class="my-2 border-top border-secondary opacity-50"></li>
-                @if (await Can(Permissions.Roles.Manage))
-                {
-                    <li>
-                        <a asp-area="Admin" asp-controller="Roles" asp-action="Index" class="nav-link">
-                            <i class="fa fa-user-shield"></i>Rollar & İcazələr
-                        </a>
-                    </li>
-                }
-                @if (await Can(Permissions.Users.Manage))
-                {
-                    <li>
-                        <a asp-area="Admin" asp-controller="Users" asp-action="Index" class="nav-link">
-                            <i class="fa fa-users-cog"></i>İstifadəçilər
-                        </a>
-                    </li>
-                }
-                @if (await Can(Permissions.Content.Manage))
-                {
-                    <li>
-                        <a asp-area="Admin" asp-controller="Slider" asp-action="Index" class="nav-link">
-                            <i class="fa fa-images"></i>Slayder
-                        </a>
-                    </li>
-                    <li>
-                        <a asp-area="Admin" asp-controller="Features" asp-action="Index" class="nav-link">
-                            <i class="fa fa-th-large"></i>Üstünlüklər
-                        </a>
-                    </li>
-                }
-                @if (await Can(Permissions.Settings.Manage))
-                {
-                    <li>
-                        <a asp-area="Admin" asp-controller="Settings" asp-action="Edit" class="nav-link">
-                            <i class="fa fa-cogs"></i>Sayt ayarları
-                        </a>
-                    </li>
-                }
-                <li class="my-2 border-top border-secondary opacity-50"></li>
-                <li>
-                    <a asp-area="" asp-controller="Home" asp-action="Index" class="nav-link text-warning" target="_blank">
-                        <i class="fa fa-external-link-alt"></i>Sayta Keçid
+            </nav>
+
+            <div class="admin-sidebar-footer">
+                <div class="admin-user-row">
+                    <span class="admin-user-avatar">@initials</span>
+                    <span class="admin-user-meta">
+                        <span class="admin-user-name">@userName</span>
+                        <span class="admin-user-email">@userEmail</span>
+                    </span>
+                    <a asp-area="" asp-controller="Home" asp-action="Index" target="_blank" rel="noopener"
+                       class="admin-sidebar-icon-btn" title="Sayta keçid" aria-label="Sayta keçid">
+                        <i class="fa fa-external-link-alt" aria-hidden="true"></i>
                     </a>
-                </li>
-            </ul>
-            <div class="p-3 border-top border-secondary text-center">
-                <form asp-area="" asp-controller="Account" asp-action="Logout" method="post">
-                    @Html.AntiForgeryToken()
-                    <button type="submit" class="btn btn-outline-danger btn-sm w-100 rounded-pill">
-                        <i class="fa fa-sign-out-alt me-1"></i>Çıxış
-                    </button>
-                </form>
+                    <form asp-area="" asp-controller="Account" asp-action="Logout" method="post" class="m-0">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="admin-sidebar-icon-btn" title="Çıxış" aria-label="Çıxış">
+                            <i class="fa fa-sign-out-alt" aria-hidden="true"></i>
+                        </button>
+                    </form>
+                </div>
             </div>
         </aside>
-        <!-- Sidebar End -->
 
-        <!-- Content Area -->
-        <div class="flex-grow-1 d-flex flex-column min-vh-100">
-            <!-- Top Header -->
-            <header class="admin-header d-flex justify-content-between align-items-center">
-                <h5 class="m-0 text-dark">@ViewData["Title"]</h5>
-                <div class="d-flex align-items-center">
-                    <span class="badge bg-primary text-white me-3 px-3 py-2 rounded-pill">
-                        <i class="fa fa-shield-alt me-1"></i>Admin
-                    </span>
-                    <span class="text-dark fw-bold me-3">@(User.Identity?.Name ?? "İnzibatçı")</span>
-                </div>
-            </header>
-
-            <!-- Main Content Container -->
-            <div class="p-4 flex-grow-1">
-                @if (TempData[ElearningMvc.Helpers.Extensions.FlashMessageExtensions.SuccessKey] != null)
+        <!-- Main content -->
+        <div class="admin-main-wrap">
+            @{
+                var hasAside = IsSectionDefined("Aside");
+                var hasPageHeader = IsSectionDefined("PageHeader");
+            }
+            <main class="admin-main @(hasAside ? "has-aside" : null)">
+                @if (hasPageHeader)
                 {
-                    <div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
-                        <i class="fa fa-check-circle me-2"></i>@TempData[ElearningMvc.Helpers.Extensions.FlashMessageExtensions.SuccessKey]
-                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    @await RenderSectionAsync("PageHeader")
+                }
+                @if (hasAside)
+                {
+                    <div class="admin-split">
+                        <div class="admin-split-content">
+                            @RenderBody()
+                        </div>
+                        <aside class="admin-aside">
+                            @await RenderSectionAsync("Aside")
+                        </aside>
                     </div>
                 }
-                @if (TempData[ElearningMvc.Helpers.Extensions.FlashMessageExtensions.ErrorKey] != null)
+                else
                 {
-                    <div class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert">
-                        <i class="fa fa-exclamation-circle me-2"></i>@TempData[ElearningMvc.Helpers.Extensions.FlashMessageExtensions.ErrorKey]
-                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                    </div>
+                    @RenderBody()
                 }
-
-                @RenderBody()
-            </div>
+            </main>
         </div>
     </div>
 
-    <!-- JavaScript Libraries -->
+    <partial name="_ConfirmModal" />
+
     <script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/admin.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

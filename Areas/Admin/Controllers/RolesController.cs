@@ -1,3 +1,4 @@
+using ElearningMvc.Areas.Admin.ViewModels;
 using ElearningMvc.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -9,10 +10,47 @@ namespace ElearningMvc.Areas.Admin.Controllers;
 public class RolesController(IRoleService roleService) : Controller
 {
     [HttpGet]
-    public async Task<IActionResult> Index()
+    public async Task<IActionResult> Index(string? id = null)
     {
-        var roles = await roleService.GetAllRolesAsync();
-        return View(roles);
+        var roles = (await roleService.GetAllRolesAsync()).ToList();
+        var selected = !string.IsNullOrEmpty(id)
+            ? roles.FirstOrDefault(r => r.Id == id) ?? roles.FirstOrDefault()
+            : roles.FirstOrDefault();
+
+        var perms = selected is not null
+            ? await roleService.GetRolePermissionsAsync(selected.Id)
+            : null;
+
+        var totalPermissions = Helpers.Security.Permissions.GetAllPermissions().Count;
+        var selectedPermCount = perms?.GroupedPermissions.Values
+            .SelectMany(x => x)
+            .Count(x => x.IsSelected) ?? 0;
+
+        var vm = new AdminRolesPageVM
+        {
+            Roles = roles,
+            SelectedRole = selected,
+            SelectedPermissions = perms,
+            TotalPermissionsCount = totalPermissions
+        };
+
+        var roleSummary = selected is null
+            ? "Rol seçin."
+            : selected.Name == nameof(Roles.SuperAdmin)
+                ? "SuperAdmin bütün qapıları açır."
+                : $"{selected.Name} {selectedPermCount} / {totalPermissions} icazəyə malikdir.";
+
+        this.SetAside(new AsideCardVM(
+            Image: "roles.webp",
+            Title: "Açar dəstəsi",
+            Summary: roleSummary,
+            Stats:
+            [
+                new("Rol", roles.Count.ToString()),
+                new("İstifadəçi", (selected?.UsersCount ?? 0).ToString())
+            ]));
+
+        return View(vm);
     }
 
     [HttpGet]

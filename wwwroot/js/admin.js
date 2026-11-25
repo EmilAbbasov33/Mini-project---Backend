@@ -1,0 +1,330 @@
+/* ==========================================================================
+   eLEARNING Admin Panel — Shared UI Interactions
+   ========================================================================== */
+(function () {
+    'use strict';
+
+    document.addEventListener('DOMContentLoaded', function () {
+        initSidebarMobile();
+        initSidebarSearch();
+        initToasts();
+        initConfirmModal();
+        initSaveBars();
+        initImageDropzones();
+        initCharCounters();
+        initCourseLivePreview();
+        initFeatureIconPickers();
+        initSettingsAsideLive();
+    });
+
+    /* ---------- 1. Mobile Off-Canvas Sidebar ---------- */
+    function initSidebarMobile() {
+        var sidebar = document.getElementById('adminSidebar');
+        var backdrop = document.getElementById('adminSidebarBackdrop');
+        var toggleBtn = document.getElementById('adminSidebarToggle');
+        if (!sidebar || !toggleBtn) return;
+
+        function setOpen(open) {
+            sidebar.classList.toggle('is-open', open);
+            if (backdrop) backdrop.classList.toggle('is-open', open);
+            toggleBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        }
+
+        toggleBtn.addEventListener('click', function () {
+            setOpen(!sidebar.classList.contains('is-open'));
+        });
+
+        if (backdrop) {
+            backdrop.addEventListener('click', function () { setOpen(false); });
+        }
+
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && sidebar.classList.contains('is-open')) {
+                setOpen(false);
+            }
+        });
+    }
+
+    /* ---------- 2. Sidebar Quick Search (Ctrl+K) ---------- */
+    function initSidebarSearch() {
+        var input = document.getElementById('adminSidebarSearch');
+        var nav = document.getElementById('adminSidebarNav');
+        if (!input || !nav) return;
+
+        var links = Array.prototype.slice.call(nav.querySelectorAll('.admin-nav-link'));
+        var groups = Array.prototype.slice.call(nav.querySelectorAll('.admin-nav-group'));
+
+        function filterLinks() {
+            var q = input.value.trim().toLowerCase();
+            links.forEach(function (link) {
+                var text = (link.textContent || '').toLowerCase();
+                link.style.display = !q || text.indexOf(q) !== -1 ? '' : 'none';
+            });
+            groups.forEach(function (group) {
+                group.style.display = q ? 'none' : '';
+            });
+        }
+
+        input.addEventListener('input', filterLinks);
+        input.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') {
+                var firstVisible = links.find(function (l) { return l.style.display !== 'none'; });
+                if (firstVisible) {
+                    window.location.href = firstVisible.getAttribute('href');
+                }
+            } else if (e.key === 'Escape') {
+                input.value = '';
+                filterLinks();
+                input.blur();
+            }
+        });
+
+        document.addEventListener('keydown', function (e) {
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+                e.preventDefault();
+                input.focus();
+                input.select();
+            }
+        });
+    }
+
+    /* ---------- 3. Toasts (Auto-dismiss ~3s) ---------- */
+    function initToasts() {
+        var toasts = document.querySelectorAll('.admin-toast[data-autohide]');
+        toasts.forEach(function (toast) {
+            var delay = parseInt(toast.getAttribute('data-autohide') || '3400', 10);
+            setTimeout(function () {
+                toast.classList.add('is-hiding');
+                setTimeout(function () { toast.remove(); }, 250);
+            }, delay);
+        });
+    }
+
+    /* ---------- 4. Global Confirm Modal (<form data-confirm="...">) ---------- */
+    function initConfirmModal() {
+        var modalEl = document.getElementById('adminConfirmModal');
+        if (!modalEl || typeof bootstrap === 'undefined') return;
+
+        var modal = new bootstrap.Modal(modalEl);
+        var titleEl = document.getElementById('adminConfirmTitle');
+        var bodyEl = document.getElementById('adminConfirmBody');
+        var acceptBtn = document.getElementById('adminConfirmAccept');
+        var pendingForm = null;
+
+        document.addEventListener('submit', function (e) {
+            var form = e.target;
+            if (!form || !form.matches || !form.matches('form[data-confirm]')) return;
+            if (form.dataset.confirmed === 'true') {
+                form.dataset.confirmed = '';
+                return;
+            }
+
+            e.preventDefault();
+            pendingForm = form;
+
+            titleEl.textContent = form.getAttribute('data-confirm-title') || 'Silməni təsdiqləyin';
+            bodyEl.textContent = form.getAttribute('data-confirm') || 'Bu əməliyyatı geri qaytarmaq olmur.';
+            acceptBtn.textContent = form.getAttribute('data-confirm-btn') || 'Sil';
+            modal.show();
+        });
+
+        acceptBtn.addEventListener('click', function () {
+            if (!pendingForm) return;
+            var formToSubmit = pendingForm;
+            pendingForm = null;
+            modal.hide();
+            formToSubmit.dataset.confirmed = 'true';
+            if (typeof formToSubmit.requestSubmit === 'function') {
+                formToSubmit.requestSubmit();
+            } else {
+                formToSubmit.submit();
+            }
+        });
+    }
+
+    /* ---------- 5. Sticky Save Bar Dirty Tracking ---------- */
+    function initSaveBars() {
+        var forms = document.querySelectorAll('form[data-savebar]');
+        forms.forEach(function (form) {
+            var bar = document.querySelector('.admin-savebar');
+            if (!bar) return;
+
+            var statusEl = bar.querySelector('[data-savebar-status]');
+            var statusText = bar.querySelector('[data-savebar-text]');
+            var submitBtn = bar.querySelector('[data-savebar-submit]');
+            var isDirty = false;
+
+            function markDirty() {
+                if (isDirty) return;
+                isDirty = true;
+                if (statusEl) statusEl.classList.add('is-dirty');
+                if (statusText) statusText.textContent = 'Yadda saxlanmamış dəyişikliklər var';
+            }
+
+            form.addEventListener('input', markDirty);
+            form.addEventListener('change', markDirty);
+
+            form.addEventListener('submit', function () {
+                if (submitBtn) {
+                    submitBtn.classList.add('is-submitting');
+                }
+            });
+        });
+    }
+
+    /* ---------- 6. Image Dropzone File Preview ---------- */
+    function initImageDropzones() {
+        var zones = document.querySelectorAll('[data-dropzone]');
+        zones.forEach(function (zone) {
+            var input = zone.querySelector('input[type="file"]');
+            var previewTargetSelector = zone.getAttribute('data-preview-target');
+            var nameEl = zone.querySelector('[data-dropzone-name]');
+            if (!input) return;
+
+            input.addEventListener('change', function () {
+                var file = input.files && input.files[0];
+                if (!file) return;
+
+                if (nameEl) {
+                    nameEl.textContent = file.name;
+                }
+
+                if (!previewTargetSelector || !window.FileReader) return;
+                var reader = new FileReader();
+                reader.onload = function (ev) {
+                    document.querySelectorAll(previewTargetSelector).forEach(function (target) {
+                        if (target.tagName === 'IMG') {
+                            target.src = ev.target.result;
+                            target.classList.remove('d-none');
+                        } else {
+                            target.style.backgroundImage = 'url("' + ev.target.result + '")';
+                            target.classList.add('has-image');
+                        }
+                    });
+                };
+                reader.readAsDataURL(file);
+            });
+        });
+    }
+
+    /* ---------- 7. Character Counters ---------- */
+    function initCharCounters() {
+        var inputs = document.querySelectorAll('[data-char-counter]');
+        inputs.forEach(function (el) {
+            var targetId = el.getAttribute('data-char-counter');
+            var max = el.getAttribute('maxlength') || el.getAttribute('data-val-length-max') || '200';
+            var counterEl = document.getElementById(targetId);
+            if (!counterEl) return;
+
+            function update() {
+                counterEl.textContent = (el.value || '').length + ' / ' + max;
+            }
+            el.addEventListener('input', update);
+            update();
+        });
+    }
+
+    /* ---------- 8. Course Form Live Preview ---------- */
+    function initCourseLivePreview() {
+        var card = document.getElementById('coursePreviewCard');
+        if (!card) return;
+
+        var titleIn = document.getElementById('CourseTitleInput');
+        var priceIn = document.getElementById('CoursePriceInput');
+        var hoursIn = document.getElementById('CourseHoursInput');
+        var ratingIn = document.getElementById('CourseRatingInput');
+        var instrIn = document.getElementById('CourseInstructorSelect');
+        var pubIn = document.getElementById('CoursePublishedSwitch');
+        var popIn = document.getElementById('CoursePopularSwitch');
+
+        var titleOut = document.getElementById('coursePreviewTitle');
+        var priceOut = document.getElementById('coursePreviewPrice');
+        var hoursOut = document.getElementById('coursePreviewHours');
+        var ratingOut = document.getElementById('coursePreviewRating');
+        var instrOut = document.getElementById('coursePreviewInstructor');
+        var popOut = document.getElementById('coursePreviewPopular');
+        var hiddenNote = document.getElementById('coursePreviewHiddenNote');
+        var decimalSep = (priceOut && priceOut.getAttribute('data-decimal-sep')) || ',';
+
+        function sync() {
+            if (titleIn && titleOut) titleOut.textContent = titleIn.value.trim() || 'Kursun adı';
+            if (priceIn && priceOut) {
+                var p = parseFloat((priceIn.value || '').replace(',', '.'));
+                priceOut.textContent = (isNaN(p) ? '0.00' : p.toFixed(2)).replace('.', decimalSep);
+            }
+            if (hoursIn && hoursOut) hoursOut.textContent = hoursIn.value || '0';
+            if (ratingIn && ratingOut) {
+                var r = parseFloat((ratingIn.value || '').replace(',', '.'));
+                ratingOut.textContent = '(' + (isNaN(r) ? '5.0' : r.toFixed(1)).replace('.', decimalSep) + ')';
+            }
+            if (instrIn && instrOut) {
+                var opt = instrIn.options[instrIn.selectedIndex];
+                instrOut.textContent = opt && opt.value ? opt.text : 'Təlimçi';
+            }
+            if (popIn && popOut) popOut.classList.toggle('d-none', !popIn.checked);
+            if (pubIn) {
+                card.classList.toggle('is-hidden', !pubIn.checked);
+                if (hiddenNote) hiddenNote.classList.toggle('d-none', pubIn.checked);
+            }
+        }
+
+        [titleIn, priceIn, hoursIn, ratingIn, instrIn, pubIn, popIn].forEach(function (el) {
+            if (!el) return;
+            el.addEventListener('input', sync);
+            el.addEventListener('change', sync);
+        });
+        sync();
+    }
+
+    /* ---------- 9. Feature Icon Pickers (Create/Edit) ---------- */
+    function initFeatureIconPickers() {
+        document.querySelectorAll('[data-icon-picker]').forEach(function (wrap) {
+            var input = wrap.querySelector('input[type="hidden"]');
+            var buttons = Array.prototype.slice.call(wrap.querySelectorAll('[data-preset-icon]'));
+            if (!input || !buttons.length) return;
+
+            buttons.forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    var cls = btn.getAttribute('data-preset-icon') || '';
+                    input.value = cls;
+                    input.dispatchEvent(new Event('input', { bubbles: true }));
+                    buttons.forEach(function (b) {
+                        b.classList.toggle('is-selected', b === btn);
+                    });
+                });
+            });
+        });
+    }
+
+    /* ---------- 10. Settings Aside Live Counter ---------- */
+    function initSettingsAsideLive() {
+        var summaryEl = document.getElementById('settingsAsideSummary');
+        var filledEl = document.getElementById('settingsAsideFilled');
+        var emptyEl = document.getElementById('settingsAsideEmpty');
+        if (!summaryEl || !filledEl || !emptyEl) return;
+
+        var names = ['Phone', 'Email', 'Address', 'TwitterUrl', 'FacebookUrl', 'YoutubeUrl', 'LinkedinUrl'];
+        var inputs = names.map(function (n) {
+            return document.querySelector('input[name="' + n + '"]');
+        }).filter(Boolean);
+        if (!inputs.length) return;
+
+        function sync() {
+            var filled = 0;
+            inputs.forEach(function (el) {
+                if ((el.value || '').trim().length > 0) filled++;
+            });
+            var empty = inputs.length - filled;
+            filledEl.textContent = String(filled);
+            emptyEl.textContent = String(empty);
+            summaryEl.textContent = empty > 0
+                ? empty + ' əlaqə sahəsi boşdur.'
+                : 'Bütün əlaqə məlumatları doludur.';
+        }
+
+        inputs.forEach(function (el) {
+            el.addEventListener('input', sync);
+            el.addEventListener('change', sync);
+        });
+    }
+})();

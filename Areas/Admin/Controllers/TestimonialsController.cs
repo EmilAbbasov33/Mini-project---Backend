@@ -1,3 +1,4 @@
+using ElearningMvc.Areas.Admin.ViewModels;
 using ElearningMvc.Models.Mapping;
 using ElearningMvc.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
@@ -12,7 +13,16 @@ public class TestimonialsController(ITestimonialService testimonialService) : Co
     [HttpGet]
     public async Task<IActionResult> Index(CancellationToken ct)
     {
-        return View(await testimonialService.GetAllTestimonialsAsync(activeOnly: false, ct));
+        var items = (await testimonialService.GetAllTestimonialsAsync(activeOnly: false, ct)).ToList();
+        var activeCount = items.Count(t => t.IsActive);
+
+        this.SetAside(new AsideCardVM(
+            Image: "testimonials.webp",
+            Title: "Rəylər lövhəsi",
+            Summary: $"Ana səhifədə {activeCount} rəy növbə ilə göstərilir.",
+            Stats: [new("Rəy", items.Count.ToString())]));
+
+        return View(items);
     }
 
     [HttpGet]

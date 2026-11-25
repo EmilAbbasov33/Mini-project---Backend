@@ -1,76 +1,89 @@
 @model IEnumerable<Testimonial>
 @{
-    ViewData["Title"] = "Tələbə Rəyləri";
+    ViewData["Title"] = "Tələbə rəyləri";
+    var items = Model.ToList();
+    var activeCount = items.Count(t => t.IsActive);
+    string[] avColors = ["#C3EFF3", "#FBE3B4", "#DCE3F5"];
+
+    string Initials(string? name)
+    {
+        var safe = string.IsNullOrWhiteSpace(name) ? "TR" : name.Trim();
+        var parts = safe.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        return parts.Length >= 2
+            ? $"{char.ToUpperInvariant(parts[0][0])}{char.ToUpperInvariant(parts[1][0])}"
+            : (safe.Length >= 2 ? safe[..2].ToUpperInvariant() : safe.ToUpperInvariant());
+    }
 }
 
-<div class="card border-0 shadow-sm rounded-3">
-    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
-        <h5 class="m-0 fw-bold"><i class="fa fa-comments text-primary me-2"></i>Tələbə Rəyləri</h5>
-        <a asp-action="Create" class="btn btn-primary rounded-pill btn-sm">
-            <i class="fa fa-plus me-1"></i>Yeni Rəy
-        </a>
-    </div>
-    <div class="card-body p-0">
-        <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
-                <thead class="table-light">
-                    <tr>
-                        <th>#</th>
-                        <th>Şəkil</th>
-                        <th>Məzun/Tələbə</th>
-                        <th>Vəzifə</th>
-                        <th>Rəy</th>
-                        <th>Status</th>
-                        <th class="text-end">Əməliyyatlar</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @if (!Model.Any())
-                    {
-                        <tr>
-                            <td colspan="7" class="text-center py-5 text-muted">Heç bir rəy tapılmadı.</td>
-                        </tr>
-                    }
-                    else
-                    {
-                        int count = 1;
-                        @foreach (var test in Model)
-                        {
-                            <tr>
-                                <td>@(count++)</td>
-                                <td>
-                                    <img src="~/@test.ImageUrl.ImageOrDefault("img/testimonial-1.jpg")"
-                                         alt="@test.ClientName" class="rounded-circle shadow-sm" style="width: 45px; height: 45px; object-fit: cover;">
-                                </td>
-                                <td class="fw-bold">@test.ClientName</td>
-                                <td>@test.Profession</td>
-                                <td><small class="text-muted text-truncate d-inline-block" style="max-width: 250px;">@test.Comment</small></td>
-                                <td>
-                                    @if (test.IsActive)
-                                    {
-                                        <span class="badge bg-success">Aktiv</span>
-                                    }
-                                    else
-                                    {
-                                        <span class="badge bg-danger">Deaktiv</span>
-                                    }
-                                </td>
-                                <td class="text-end">
-                                    <a asp-action="Edit" asp-route-id="@test.Id" class="btn btn-sm btn-outline-warning rounded-pill me-1">
-                                        <i class="fa fa-edit me-1"></i>Redaktə
-                                    </a>
-                                    <form asp-action="Delete" asp-route-id="@test.Id" method="post" class="d-inline" onsubmit="return confirm('Bu rəyi silmək istədiyinizdən əminsiniz?');">
-                                        @Html.AntiForgeryToken()
-                                        <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill">
-                                            <i class="fa fa-trash"></i>
-                                        </button>
-                                    </form>
-                                </td>
-                            </tr>
-                        }
-                    }
-                </tbody>
-            </table>
-        </div>
-    </div>
+@section PageHeader {
+    <partial name="_PageHeader" model='new PageHeaderVM(
+        Title: "Tələbə rəyləri",
+        Breadcrumb: "Tələbə rəyləri",
+        Lead: $"Ana səhifədə {activeCount} aktiv rəy növbə ilə göstərilir.",
+        PrimaryUrl: Url.Action("Create"),
+        PrimaryText: "Yeni rəy")' />
+}
+
+<div class="quotes-grid">
+    @{ int idx = 0; }
+    @foreach (var t in items)
+    {
+        var av = avColors[idx % avColors.Length];
+        idx++;
+        <figure class="quote-card" style="opacity: @(t.IsActive ? "1" : ".6");">
+            <div class="d-flex justify-content-between align-items-center">
+                <svg width="34" height="26" viewBox="0 0 34 26" aria-hidden="true">
+                    <path d="M0 26V15C0 6 5 1 13 0l1 4c-5 1-7 4-7 9h6v13zM20 26V15c0-9 5-14 13-15l1 4c-5 1-7 4-7 9h6v13z" fill="#C3EFF3" />
+                </svg>
+                @if (!t.IsActive)
+                {
+                    <span class="chip chip-muted">Deaktiv</span>
+                }
+            </div>
+
+            <blockquote class="m-0" style="font-size: 17px; line-height: 1.55; font-style: italic; color: #2A3350;">
+                @t.Comment
+            </blockquote>
+
+            <figcaption class="mt-auto d-flex align-items-center gap-3">
+                @if (!string.IsNullOrEmpty(t.ImageUrl))
+                {
+                    <img src="~/@t.ImageUrl" alt="@t.ClientName" style="width: 42px; height: 42px; border-radius: 21px; object-fit: cover; flex: none;" />
+                }
+                else
+                {
+                    <span style="width: 42px; height: 42px; border-radius: 21px; background: @av; color: var(--ink); display: grid; place-items: center; font-weight: 600; font-size: 14px; flex: none;">
+                        @Initials(t.ClientName)
+                    </span>
+                }
+                <span class="flex-grow-1" style="min-width: 0; line-height: 1.35;">
+                    <span class="d-block fw-semibold">@t.ClientName</span>
+                    <span class="d-block admin-hint" style="font-size: 13px;">@t.Profession</span>
+                </span>
+                <span class="quote-actions d-flex gap-1">
+                    <a asp-action="Edit" asp-route-id="@t.Id" class="btn-admin btn-admin-sm btn-line">Redaktə et</a>
+                    <form asp-action="Delete" asp-route-id="@t.Id" method="post" class="d-inline"
+                          data-confirm-title="Rəy silinsin?"
+                          data-confirm="“@t.ClientName” rəyini silmək istədiyinizə əminsiniz?"
+                          data-confirm-btn="Rəyi sil">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn-admin btn-admin-icon btn-danger-soft"
+                                style="width: 34px; height: 34px;" title="Rəyi sil" aria-label="@t.ClientName rəyini sil">
+                            <i class="fa fa-trash-alt" aria-hidden="true"></i>
+                        </button>
+                    </form>
+                </span>
+            </figcaption>
+        </figure>
+    }
+
+    <a asp-action="Create" class="quote-add-card">
+        <i class="fa fa-plus fa-lg" aria-hidden="true"></i>
+        <span style="font-size: 15px; font-weight: 500;">Yeni rəy əlavə et</span>
+        <span class="admin-hint">Rəyin mətni, tələbənin adı, peşəsi və şəkli</span>
+    </a>
 </div>
+
+@section Aside {
+    <partial name="_AsideCard" model='(AsideCardVM)ViewData[AdminAsideExtensions.ViewDataKey]!' />
+}

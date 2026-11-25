@@ -1,98 +1,40 @@
+@using Microsoft.AspNetCore.Authorization
+@inject IAuthorizationService AuthorizationService
 @model CourseVM
 @{
-    ViewData["Title"] = "Kursu Redaktə Et";
+    ViewData["Title"] = "Kursu redaktə et";
+    var canDelete = (await AuthorizationService.AuthorizeAsync(User, Permissions.Courses.Delete)).Succeeded;
+    var enrollmentCount = ViewBag.EnrollmentCount is int ec ? ec : 0;
 }
 
-<div class="row justify-content-center">
-    <div class="col-lg-8">
-        <div class="card border-0 shadow-sm rounded-3">
-            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
-                <h5 class="m-0 fw-bold"><i class="fa fa-edit text-primary me-2"></i>Kurs Məlumatlarını Redaktə Et</h5>
-                <a asp-action="Index" class="btn btn-sm btn-outline-secondary rounded-pill">
-                    <i class="fa fa-arrow-left me-1"></i>Geri Qayıt
-                </a>
-            </div>
-            <div class="card-body p-4">
-                <form asp-action="Edit" method="post" enctype="multipart/form-data">
-                    @Html.AntiForgeryToken()
-                    <input type="hidden" asp-for="Id" />
-                    <input type="hidden" asp-for="ExistingImageUrl" />
-
-                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
-
-                    <div class="mb-3">
-                        <label asp-for="Title" class="form-label fw-bold">Kursun Başlığı</label>
-                        <input asp-for="Title" class="form-control" />
-                        <span asp-validation-for="Title" class="text-danger small"></span>
-                    </div>
-
-                    <div class="row g-3 mb-3">
-                        <div class="col-md-6">
-                            <label asp-for="CategoryId" class="form-label fw-bold">Kateqoriya</label>
-                            <select asp-for="CategoryId" asp-items="Model.AvailableCategories" class="form-select">
-                                <option value="">-- Kateqoriya Seçin --</option>
-                            </select>
-                            <span asp-validation-for="CategoryId" class="text-danger small"></span>
-                        </div>
-                        <div class="col-md-6">
-                            <label asp-for="InstructorId" class="form-label fw-bold">Təlimçi</label>
-                            <select asp-for="InstructorId" asp-items="Model.AvailableInstructors" class="form-select">
-                                <option value="">-- Təlimçi Seçin --</option>
-                            </select>
-                            <span asp-validation-for="InstructorId" class="text-danger small"></span>
-                        </div>
-                    </div>
-
-                    <div class="row g-3 mb-3">
-                        <div class="col-md-4">
-                            <label asp-for="Price" class="form-label fw-bold">Qiymət (AZN)</label>
-                            <input asp-for="Price" class="form-control" type="number" step="0.01" />
-                            <span asp-validation-for="Price" class="text-danger small"></span>
-                        </div>
-                        <div class="col-md-4">
-                            <label asp-for="DurationHours" class="form-label fw-bold">Müddət (Saat)</label>
-                            <input asp-for="DurationHours" class="form-control" type="number" />
-                            <span asp-validation-for="DurationHours" class="text-danger small"></span>
-                        </div>
-                        <div class="col-md-4">
-                            <label asp-for="Rating" class="form-label fw-bold">Reytinq (1.0 - 5.0)</label>
-                            <input asp-for="Rating" class="form-control" type="number" step="0.1" />
-                            <span asp-validation-for="Rating" class="text-danger small"></span>
-                        </div>
-                    </div>
-
-                    <div class="mb-3">
-                        <label asp-for="Description" class="form-label fw-bold">Kurs Haqqında Ətraflı Məlumat</label>
-                        <textarea asp-for="Description" class="form-control" rows="5"></textarea>
-                        <span asp-validation-for="Description" class="text-danger small"></span>
-                    </div>
-
-                    @if (!string.IsNullOrEmpty(Model.ExistingImageUrl))
-                    {
-                        <div class="mb-3">
-                            <label class="form-label fw-bold d-block">Mövcud Şəkil:</label>
-                            <img src="~/@Model.ExistingImageUrl" alt="Current" class="rounded shadow-sm" style="width: 120px; height: 80px; object-fit: cover;">
-                        </div>
-                    }
-
-                    <div class="mb-3">
-                        <label asp-for="ImageFile" class="form-label fw-bold">Şəkli Dəyişdir (Seçilməsə mövcud şəkil qalacaq)</label>
-                        <input asp-for="ImageFile" type="file" class="form-control" accept="image/*" />
-                        <span asp-validation-for="ImageFile" class="text-danger small"></span>
-                    </div>
-
-                    <partial name="_CourseDisplayFields" />
-
-                    <div class="mb-4 form-check">
-                        <input asp-for="IsPopular" class="form-check-input" />
-                        <label asp-for="IsPopular" class="form-check-label fw-bold">Əsas səhifədə populyar kimi göstərilsin</label>
-                    </div>
-
-                    <button type="submit" class="btn btn-primary rounded-pill w-100 py-2 fw-bold">
-                        <i class="fa fa-save me-1"></i>Dəyişiklikləri Yadda Saxla
-                    </button>
-                </form>
-            </div>
+<header class="admin-page-header">
+    <div>
+        <div class="admin-breadcrumb">
+            <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index">Ümumi baxış</a> /
+            <a asp-action="Index">Kurslar</a> / Redaktə
         </div>
+        <h1 class="admin-page-title">Kursu redaktə et</h1>
     </div>
-</div>
+    @if (canDelete)
+    {
+        <form asp-action="Delete" asp-route-id="@Model.Id" method="post"
+              data-confirm-title="“@Model.Title” silinsin?"
+              data-confirm="Kursla birlikdə ona bağlı @enrollmentCount kursa yazılma da silinəcək. Bunu geri qaytarmaq olmur. Sadəcə saytdan gizlətmək istəyirsinizsə, “Saytda göstərilsin” açarını söndürün."
+              data-confirm-btn="Kursu sil">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="btn-admin btn-danger-line">Kursu sil</button>
+        </form>
+    }
+</header>
+
+<form asp-action="Edit" method="post" enctype="multipart/form-data" data-savebar>
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="Id" />
+    <input type="hidden" asp-for="ExistingImageUrl" />
+    <partial name="_CourseFormBody" model="Model" />
+    <partial name="_SaveBar" model='new SaveBarVM(Url.Action("Index")!, "Dəyişiklikləri saxla")' />
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

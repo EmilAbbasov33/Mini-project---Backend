@@ -1,55 +1,133 @@
-@model PagedResult<Enrollment>
+@model AdminEnrollmentListVM
 @{
-    ViewData["Title"] = "Kurs Qeydiyyatları";
+    ViewData["Title"] = "Kursa yazılmalar";
+    string[] avColors = ["#C3EFF3", "#FBE3B4", "#DCE3F5"];
+
+    string Initials(string? name)
+    {
+        var safe = string.IsNullOrWhiteSpace(name) ? "İS" : name.Trim();
+        var parts = safe.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        return parts.Length >= 2
+            ? $"{char.ToUpperInvariant(parts[0][0])}{char.ToUpperInvariant(parts[1][0])}"
+            : (safe.Length >= 2 ? safe[..2].ToUpperInvariant() : safe.ToUpperInvariant());
+    }
+
+    (string Label, string Css) StatusInfo(EnrollmentStatus st) => st switch
+    {
+        EnrollmentStatus.Active => ("Aktiv", "chip-success"),
+        EnrollmentStatus.Completed => ("Tamamlanıb", "chip-teal"),
+        EnrollmentStatus.Cancelled => ("Ləğv edilib", "chip-muted"),
+        _ => (st.ToString(), "chip-muted")
+    };
 }
 
-<div class="card border-0 shadow-sm rounded-3">
-    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
-        <h5 class="m-0 fw-bold"><i class="fa fa-user-check text-primary me-2"></i>Tələbə Kurs Qeydiyyatları</h5>
-        <span class="badge bg-primary">Cəmi: @Model.TotalCount</span>
+@section PageHeader {
+    <header class="admin-page-header">
+        <div>
+            <div class="admin-breadcrumb">
+                <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index">Ümumi baxış</a> / Kursa yazılmalar
+            </div>
+            <h1 class="admin-page-title">Kursa yazılmalar</h1>
+            <p class="admin-lead">Cəmi @Model.AllCount yazılma qeydə alınıb (@Model.ActiveCount aktiv).</p>
+        </div>
+    </header>
+}
+
+<div class="admin-toolbar">
+    <div class="seg-tabs" role="tablist" aria-label="Status">
+        <a asp-action="Index" asp-route-courseId="@Model.CourseId"
+           class="seg-tab @(!Model.Status.HasValue ? "is-active" : "")" role="tab" aria-selected="@(!Model.Status.HasValue ? "true" : "false")">
+            Hamısı <span class="seg-tab-count">@Model.AllCount</span>
+        </a>
+        <a asp-action="Index" asp-route-status="@EnrollmentStatus.Active" asp-route-courseId="@Model.CourseId"
+           class="seg-tab @(Model.Status == EnrollmentStatus.Active ? "is-active" : "")" role="tab" aria-selected="@(Model.Status == EnrollmentStatus.Active ? "true" : "false")">
+            Aktiv <span class="seg-tab-count">@Model.ActiveCount</span>
+        </a>
+        <a asp-action="Index" asp-route-status="@EnrollmentStatus.Completed" asp-route-courseId="@Model.CourseId"
+           class="seg-tab @(Model.Status == EnrollmentStatus.Completed ? "is-active" : "")" role="tab" aria-selected="@(Model.Status == EnrollmentStatus.Completed ? "true" : "false")">
+            Tamamlanıb <span class="seg-tab-count">@Model.CompletedCount</span>
+        </a>
+        <a asp-action="Index" asp-route-status="@EnrollmentStatus.Cancelled" asp-route-courseId="@Model.CourseId"
+           class="seg-tab @(Model.Status == EnrollmentStatus.Cancelled ? "is-active" : "")" role="tab" aria-selected="@(Model.Status == EnrollmentStatus.Cancelled ? "true" : "false")">
+            Ləğv edilib <span class="seg-tab-count">@Model.CancelledCount</span>
+        </a>
     </div>
-    <div class="card-body p-0">
-        <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
-                <thead class="table-light">
+
+    <form asp-action="Index" method="get" class="d-flex align-items-center gap-2">
+        @if (Model.Status.HasValue)
+        {
+            <input type="hidden" name="status" value="@Model.Status.Value" />
+        }
+        <select name="courseId" class="admin-select" style="width: auto; min-width: 220px; height: 40px;" aria-label="Kurs" onchange="this.form.submit()">
+            <option value="">Bütün kurslar</option>
+            @foreach (var c in Model.Courses)
+            {
+                <option value="@c.Id" selected="@(Model.CourseId == c.Id ? "selected" : null)">@c.Title</option>
+            }
+        </select>
+    </form>
+</div>
+
+<section class="admin-table-card">
+    @if (!Model.Enrollments.Items.Any())
+    {
+        <div class="admin-empty">
+            <h2 class="admin-section-title" style="font-size: 20px;">Bu filtrə uyğun yazılma yoxdur</h2>
+            <a asp-action="Index" class="btn-admin btn-line">Bütün yazılmaları göstər</a>
+        </div>
+    }
+    else
+    {
+        int rowIdx = 0;
+        <div class="admin-table-wrap">
+            <table class="admin-table" style="min-width: 780px;">
+                <thead>
                     <tr>
-                        <th>#</th>
                         <th>Tələbə</th>
-                        <th>Email</th>
                         <th>Kurs</th>
-                        <th>Qiymət</th>
-                        <th>Qeydiyyat Tarixi</th>
+                        <th style="text-align: right;">Qiymət</th>
+                        <th>Tarix</th>
                         <th>Status</th>
                     </tr>
                 </thead>
                 <tbody>
-                    @if (!Model.Items.Any())
+                    @foreach (var en in Model.Enrollments.Items)
                     {
+                        var studentName = en.AppUser?.FullName ?? "İstifadəçi";
+                        var studentEmail = en.AppUser?.Email ?? "";
+                        var avBg = avColors[rowIdx % avColors.Length];
+                        var (label, css) = StatusInfo(en.Status);
+                        rowIdx++;
                         <tr>
-                            <td colspan="7" class="text-center py-5 text-muted">Hələ heç bir tələbə qeydiyyatdan keçməyib.</td>
+                            <td>
+                                <div class="d-flex gap-3 align-items-center">
+                                    <span style="width: 34px; height: 34px; border-radius: 17px; background: @avBg; color: var(--ink); display: grid; place-items: center; font-size: 12px; font-weight: 600; flex: none;">
+                                        @Initials(studentName)
+                                    </span>
+                                    <span style="line-height: 1.35;">
+                                        <span style="display: block; font-weight: 500;">@studentName</span>
+                                        <a href="mailto:@studentEmail" style="display: block; font-size: 13px; color: var(--muted);">@studentEmail</a>
+                                    </span>
+                                </div>
+                            </td>
+                            <td style="color: #2A3350;">@(en.Course?.Title ?? "Kurs")</td>
+                            <td style="text-align: right;" class="font-condensed">
+                                <span style="font-weight: 600; font-size: 16px;">@AdminFormatting.FormatPrice(en.Course?.Price ?? 0m)</span>
+                            </td>
+                            <td style="color: var(--muted); white-space: nowrap;">@en.EnrolledAt.ToString("dd.MM.yyyy HH:mm")</td>
+                            <td>
+                                <span class="chip @css"><span class="chip-dot"></span>@label</span>
+                            </td>
                         </tr>
-                    }
-                    else
-                    {
-                        int count = 1;
-                        @foreach (var en in Model.Items)
-                        {
-                            <tr>
-                                <td>@(count++)</td>
-                                <td class="fw-bold">@(en.AppUser?.FullName ?? "İstifadəçi")</td>
-                                <td><a href="mailto:@en.AppUser?.Email">@en.AppUser?.Email</a></td>
-                                <td>@(en.Course?.Title ?? "Kurs")</td>
-                                <td class="text-primary fw-bold">₼@(en.Course?.Price.ToString("0.00") ?? "0.00")</td>
-                                <td><small class="text-muted">@en.EnrolledAt.ToString("dd.MM.yyyy HH:mm")</small></td>
-                                <td>
-                                    <span class="badge bg-success">@en.Status</span>
-                                </td>
-                            </tr>
-                        }
                     }
                 </tbody>
             </table>
         </div>
-    </div>
-    <partial name="_Pager" model="Model" />
-</div>
+    }
+</section>
+
+<partial name="_Pager" model="Model.Enrollments" />
+
+@section Aside {
+    <partial name="_AsideCard" model='(AsideCardVM)ViewData[AdminAsideExtensions.ViewDataKey]!' />
+}

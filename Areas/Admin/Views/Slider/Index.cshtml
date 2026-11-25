@@ -1,87 +1,92 @@
 @model IEnumerable<SliderItem>
 @{
-    ViewData["Title"] = "Slayderlər";
+    ViewData["Title"] = "Slayder";
+    var slides = Model.ToList();
 }
 
-<div class="card border-0 shadow-sm rounded-3">
-    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
-        <h5 class="m-0 fw-bold"><i class="fa fa-images text-primary me-2"></i>Ana Səhifə Slayderləri</h5>
-        <a asp-action="Create" class="btn btn-primary rounded-pill btn-sm">
-            <i class="fa fa-plus me-1"></i>Yeni Slayd
-        </a>
-    </div>
-    <div class="card-body p-0">
-        <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
-                <thead class="table-light">
-                    <tr>
-                        <th>Sıra</th>
-                        <th>Şəkil</th>
-                        <th>Başlıqlar</th>
-                        <th>Düymələr</th>
-                        <th>Status</th>
-                        <th class="text-end">Əməliyyatlar</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @if (!Model.Any())
-                    {
-                        <tr>
-                            <td colspan="6" class="text-center py-5 text-muted">Heç bir slayd tapılmadı.</td>
-                        </tr>
-                    }
-                    else
-                    {
-                        @foreach (var s in Model)
-                        {
-                            <tr>
-                                <td class="fw-bold">@s.DisplayOrder</td>
-                                <td>
-                                    <img src="~/@s.ImageUrl" alt="@s.Title" class="rounded shadow-sm" style="width: 80px; height: 45px; object-fit: cover;">
-                                </td>
-                                <td>
-                                    <div class="small text-muted text-uppercase">@s.Subtitle</div>
-                                    <div class="fw-bold">@s.Title</div>
-                                </td>
-                                <td>
-                                    <div><span class="badge bg-primary">1</span> @s.PrimaryButtonText (@s.PrimaryButtonUrl)</div>
-                                    @if (!string.IsNullOrEmpty(s.SecondaryButtonText))
-                                    {
-                                        <div class="mt-1">
-                                            <span class="badge bg-secondary">2</span> @s.SecondaryButtonText (@s.SecondaryButtonUrl)
-                                            @if (s.SecondaryButtonGuestsOnly)
-                                            {
-                                                <small class="text-muted">(Yalnız qonaqlar)</small>
-                                            }
-                                        </div>
-                                    }
-                                </td>
-                                <td>
-                                    @if (s.IsActive)
-                                    {
-                                        <span class="badge bg-success">Aktiv</span>
-                                    }
-                                    else
-                                    {
-                                        <span class="badge bg-secondary">Deaktiv</span>
-                                    }
-                                </td>
-                                <td class="text-end">
-                                    <a asp-action="Edit" asp-route-id="@s.Id" class="btn btn-sm btn-outline-primary rounded-pill me-1">
-                                        <i class="fa fa-edit"></i>
-                                    </a>
-                                    <form asp-action="Delete" asp-route-id="@s.Id" method="post" class="d-inline" onsubmit="return confirm('Bu slaydı silmək istədiyinizə əminsiniz?');">
-                                        @Html.AntiForgeryToken()
-                                        <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill">
-                                            <i class="fa fa-trash"></i>
-                                        </button>
-                                    </form>
-                                </td>
-                            </tr>
-                        }
-                    }
-                </tbody>
-            </table>
-        </div>
-    </div>
-</div>
+@section PageHeader {
+    <partial name="_PageHeader" model='new PageHeaderVM(
+        Title: "Ana səhifə slayderi",
+        Breadcrumb: "Slayder",
+        Lead: "Slaydlar ana səhifədə sıra nömrəsinə görə göstərilir. Dəyişmək və ya söndürmək üçün redaktə edin.",
+        PrimaryUrl: Url.Action("Create"),
+        PrimaryText: "Yeni slayd")' />
+}
+
+@if (!slides.Any())
+{
+    <section class="admin-card admin-empty">
+        <h2 class="admin-section-title">Heç bir slayd tapılmadı</h2>
+        <p class="mb-2">Ana səhifə karuseli üçün ilk slaydı əlavə edin.</p>
+        <a asp-action="Create" class="btn-admin btn-ink">Yeni slayd</a>
+    </section>
+}
+else
+{
+    <ol class="list-unstyled m-0 p-0 d-flex flex-column gap-3">
+        @foreach (var s in slides)
+        {
+            var imgUrl = Url.Content("~/" + s.ImageUrl);
+            <li class="slider-item-row">
+                <div class="d-flex flex-column align-items-center justify-content-start pt-2" style="width: 44px; flex: none;">
+                    <span class="font-condensed" style="font-weight: 700; font-size: 28px; color: @(s.IsActive ? "var(--ink)" : "#A3ACBF");">
+                        @(s.IsActive ? s.DisplayOrder.ToString() : "–")
+                    </span>
+                </div>
+
+                <article class="slider-card">
+                    <div class="slider-preview-pane" style="background-image: url('@imgUrl'); opacity: @(s.IsActive ? "1" : ".45");">
+                        <div class="slider-preview-overlay"></div>
+                        <div style="position: relative; max-width: 440px;">
+                            <div style="color: var(--teal); font-size: 14px; font-weight: 500; margin-bottom: 6px;">@s.Subtitle</div>
+                            <div class="font-condensed" style="font-weight: 700; color: #fff; font-size: 28px; line-height: 1.15;">@s.Title</div>
+                            <div style="color: rgba(255, 255, 255, .86); font-size: 14px; margin-top: 8px; line-height: 1.5;">@s.Text</div>
+                            <div class="d-flex flex-wrap gap-2 mt-3">
+                                <span style="display: inline-block; background: var(--teal); color: #fff; font-size: 13px; padding: 7px 16px; border-radius: 4px;">@s.PrimaryButtonText</span>
+                                @if (!string.IsNullOrEmpty(s.SecondaryButtonText))
+                                {
+                                    <span style="display: inline-block; background: #fff; color: var(--ink); font-size: 13px; padding: 7px 16px; border-radius: 4px;">@s.SecondaryButtonText</span>
+                                }
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex flex-column gap-2" style="flex: 1 1 240px; padding: 20px 22px;">
+                        <div class="d-flex justify-content-between align-items-center gap-2">
+                            <span style="font-size: 14px; font-weight: 500;">Saytda görünmə</span>
+                            <span class="chip @(s.IsActive ? "chip-success" : "chip-muted")">
+                                <span class="chip-dot"></span>@(s.IsActive ? "Aktiv" : "Deaktiv")
+                            </span>
+                        </div>
+
+                        <div class="admin-hint" style="line-height: 1.5;">
+                            Düymə keçidi: <span style="color: var(--ink); font-weight: 500;">@s.PrimaryButtonUrl</span>
+                            @if (!string.IsNullOrEmpty(s.SecondaryButtonText))
+                            {
+                                <br />
+                                <span>2-ci keçid: @s.SecondaryButtonUrl @(s.SecondaryButtonGuestsOnly ? "(Yalnız qonaqlar)" : "")</span>
+                            }
+                        </div>
+
+                        <div class="mt-auto d-flex gap-2 pt-2">
+                            <a asp-action="Edit" asp-route-id="@s.Id" class="btn-admin btn-line flex-grow-1">Redaktə et</a>
+                            <form asp-action="Delete" asp-route-id="@s.Id" method="post" class="d-inline"
+                                  data-confirm-title="Slayd silinsin?"
+                                  data-confirm="“@s.Title” slaydını silmək istədiyinizə əminsiniz?"
+                                  data-confirm-btn="Slaydı sil">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn-admin btn-admin-icon btn-danger-soft" title="Slaydı sil" aria-label="Slaydı sil" style="width: 40px; height: 40px;">
+                                    <i class="fa fa-trash-alt" aria-hidden="true"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </article>
+            </li>
+        }
+    </ol>
+}
+
+@section Aside {
+    <partial name="_AsideCard" model='(AsideCardVM)ViewData[AdminAsideExtensions.ViewDataKey]!' />
+}

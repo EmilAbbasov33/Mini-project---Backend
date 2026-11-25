@@ -1,3 +1,4 @@
+using ElearningMvc.Areas.Admin.ViewModels;
 using ElearningMvc.Models.Mapping;
 using ElearningMvc.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
@@ -14,6 +15,7 @@ public class SettingsController(ISiteSettingsService settingsService) : Controll
     {
         var setting = await settingsService.GetAsync(ct);
         var model = setting.ToViewModel();
+        SetSettingsAside(model);
         return View(model);
     }
 
@@ -24,5 +26,37 @@ public class SettingsController(ISiteSettingsService settingsService) : Controll
             model,
             () => settingsService.UpdateAsync(model, ct),
             "Sayt ayarları uğurla yeniləndi.",
+            reload: () =>
+            {
+                SetSettingsAside(model);
+                return Task.CompletedTask;
+            },
             redirectAction: nameof(Edit));
+
+    private void SetSettingsAside(SiteSettingVM model)
+    {
+        string?[] fields =
+        [
+            model.Phone,
+            model.Email,
+            model.Address,
+            model.TwitterUrl,
+            model.FacebookUrl,
+            model.YoutubeUrl,
+            model.LinkedinUrl
+        ];
+        var filled = fields.Count(f => !string.IsNullOrWhiteSpace(f));
+        var empty = fields.Length - filled;
+
+        this.SetAside(new AsideCardVM(
+            Image: "settings.webp",
+            Title: "Footer önizləməsi",
+            Summary: empty > 0 ? $"{empty} əlaqə sahəsi boşdur." : "Bütün əlaqə məlumatları doludur.",
+            Stats:
+            [
+                new("Doldurulub", filled.ToString()),
+                new("Boş", empty.ToString())
+            ],
+            IsLiveSettings: true));
+    }
 }

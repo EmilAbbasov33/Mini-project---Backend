@@ -1,0 +1,59 @@
+@model FeatureCardVM
+@{
+    var currentIcon = string.IsNullOrEmpty(Model.IconClass) ? "fa-graduation-cap" : Model.IconClass;
+}
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+<div class="admin-card admin-card-pad d-flex flex-column gap-3" style="max-width: 720px;">
+    <div class="admin-field" data-icon-picker>
+        <span>İkon</span>
+        <input type="hidden" asp-for="IconClass" id="iconInput" value="@currentIcon" />
+        <div class="d-flex flex-wrap gap-2" role="radiogroup" aria-label="Hazır ikonlar">
+            @foreach (var (iconCls, label) in AdminPresets.FeatureIcons)
+            {
+                <button type="button"
+                        class="feature-icon-btn @(currentIcon == iconCls ? "is-selected" : "")"
+                        data-preset-icon="@iconCls"
+                        title="@label"
+                        aria-label="@label">
+                    <i class="fa @iconCls" aria-hidden="true"></i>
+                </button>
+            }
+        </div>
+        <span asp-validation-for="IconClass" class="admin-val-msg"></span>
+    </div>
+
+    <label class="admin-field" asp-for="Title">
+        <span>Başlıq</span>
+        <input asp-for="Title" class="admin-input" placeholder="Məs: Təcrübəli Müəllimlər" />
+        <span asp-validation-for="Title" class="admin-val-msg"></span>
+    </label>
+
+    <label class="admin-field" asp-for="Text">
+        <span>Qısa mətn</span>
+        <textarea asp-for="Text" class="admin-textarea" rows="3" placeholder="Kartın təsvir mətni"></textarea>
+        <span asp-validation-for="Text" class="admin-val-msg"></span>
+    </label>
+
+    <div class="row g-3 align-items-center">
+        <div class="col-sm-4">
+            <label class="admin-field" asp-for="DisplayOrder">
+                <span>Sıra nömrəsi</span>
+                <input asp-for="DisplayOrder" type="number" class="admin-input" />
+                <span asp-validation-for="DisplayOrder" class="admin-val-msg"></span>
+            </label>
+        </div>
+        <div class="col-sm-8 pt-sm-3">
+            <div class="admin-switch-row" style="border-top: 0; padding: 0;">
+                <div>
+                    <div class="fw-medium">Ana səhifədə aktivdir</div>
+                    <div class="admin-hint">Söndürsəniz kart saytda görünməz.</div>
+                </div>
+                <label class="admin-switch">
+                    <input asp-for="IsActive" type="checkbox" role="switch" />
+                </label>
+            </div>
+        </div>
+    </div>
+</div>

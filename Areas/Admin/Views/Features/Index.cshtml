@@ -1,74 +1,236 @@
 @model IEnumerable<FeatureCard>
 @{
     ViewData["Title"] = "Üstünlüklər";
+    var cards = Model.ToList();
+    var first = cards.FirstOrDefault();
+    var presetIcons = AdminPresets.FeatureIcons;
 }
 
-<div class="card border-0 shadow-sm rounded-3">
-    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
-        <h5 class="m-0 fw-bold"><i class="fa fa-th-large text-primary me-2"></i>Ana Səhifə Üstünlük Kartları</h5>
-        <a asp-action="Create" class="btn btn-primary rounded-pill btn-sm">
-            <i class="fa fa-plus me-1"></i>Yeni Kart
-        </a>
-    </div>
-    <div class="card-body p-0">
-        <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
-                <thead class="table-light">
-                    <tr>
-                        <th>Sıra</th>
-                        <th>İkon</th>
-                        <th>Başlıq</th>
-                        <th>Mətn</th>
-                        <th>Status</th>
-                        <th class="text-end">Əməliyyatlar</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @if (!Model.Any())
+@section PageHeader {
+    <partial name="_PageHeader" model='new PageHeaderVM(
+        Title: "Üstünlüklər",
+        Breadcrumb: "Üstünlüklər",
+        Lead: "Ana səhifədə slayderin altındakı kartlar. Bloka klikləyib mətnini və ya ikonunu dəyişin, nəticəni dərhal görəcəksiniz.",
+        PrimaryUrl: Url.Action("Create"),
+        PrimaryText: "Yeni kart")' />
+}
+
+@if (!cards.Any())
+{
+    <section class="admin-card admin-empty">
+        <h2 class="admin-section-title">Heç bir üstünlük kartı tapılmadı</h2>
+        <p class="mb-2">Ana səhifə üçün ilk üstünlük kartını əlavə edin.</p>
+        <a asp-action="Create" class="btn-admin btn-ink">Yeni kart</a>
+    </section>
+}
+else
+{
+    <section class="admin-card admin-card-pad" aria-label="Saytdakı görünüş">
+        <div class="features-grid">
+            @for (int i = 0; i < cards.Count; i++)
+            {
+                var c = cards[i];
+                var isFirst = i == 0;
+                <button type="button"
+                        class="feature-tile @(isFirst ? "is-selected" : "")"
+                        style="opacity: @(c.IsActive ? "1" : "0.55");"
+                        data-feature-tile
+                        data-index="@i"
+                        data-id="@c.Id"
+                        data-icon="@c.IconClass"
+                        data-title="@c.Title"
+                        data-text="@c.Text"
+                        data-order="@c.DisplayOrder"
+                        data-active="@(c.IsActive ? "true" : "false")"
+                        aria-pressed="@(isFirst ? "true" : "false")">
+                    <span class="d-inline-grid mb-3" style="width: 56px; height: 56px; place-items: center;">
+                        <i class="fa fa-3x @c.IconClass feature-tile-icon" style="@(isFirst ? "" : "color: var(--teal);")" aria-hidden="true"></i>
+                    </span>
+                    <span class="d-block fw-bold feature-tile-title" style="font-size: 18px; margin-bottom: 8px; @(isFirst ? "" : "color: var(--ink);")">@c.Title</span>
+                    <span class="d-block" style="font-size: 14px; line-height: 1.55;">@c.Text</span>
+                    @if (!c.IsActive)
                     {
-                        <tr>
-                            <td colspan="6" class="text-center py-5 text-muted">Heç bir üstünlük kartı tapılmadı.</td>
-                        </tr>
+                        <span class="chip chip-muted mt-2">Deaktiv</span>
                     }
-                    else
-                    {
-                        @foreach (var c in Model)
-                        {
-                            <tr>
-                                <td class="fw-bold">@c.DisplayOrder</td>
-                                <td>
-                                    <div class="rounded-circle bg-light d-flex align-items-center justify-content-center text-primary" style="width: 45px; height: 45px;">
-                                        <i class="fa @c.IconClass fa-lg"></i>
-                                    </div>
-                                </td>
-                                <td class="fw-bold">@c.Title</td>
-                                <td>@c.Text</td>
-                                <td>
-                                    @if (c.IsActive)
-                                    {
-                                        <span class="badge bg-success">Aktiv</span>
-                                    }
-                                    else
-                                    {
-                                        <span class="badge bg-secondary">Deaktiv</span>
-                                    }
-                                </td>
-                                <td class="text-end">
-                                    <a asp-action="Edit" asp-route-id="@c.Id" class="btn btn-sm btn-outline-primary rounded-pill me-1">
-                                        <i class="fa fa-edit"></i>
-                                    </a>
-                                    <form asp-action="Delete" asp-route-id="@c.Id" method="post" class="d-inline" onsubmit="return confirm('Bu üstünlük kartını silmək istədiyinizə əminsiniz?');">
-                                        @Html.AntiForgeryToken()
-                                        <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill">
-                                            <i class="fa fa-trash"></i>
-                                        </button>
-                                    </form>
-                                </td>
-                            </tr>
-                        }
-                    }
-                </tbody>
-            </table>
+                </button>
+            }
         </div>
-    </div>
-</div>
+    </section>
+
+    <section class="admin-card admin-card-pad">
+        <form asp-action="Edit" method="post" class="d-flex flex-wrap gap-4" id="featureInlineForm">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="Id" id="featId" value="@first!.Id" />
+
+            <div class="d-flex flex-column gap-3" style="flex: 1 1 280px;">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h2 class="admin-section-title" id="featHeading">1-ci blok</h2>
+                    <a asp-action="Edit" asp-route-id="@first.Id" id="featFullLink" style="font-size: 13px;">Tam səhifədə aç</a>
+                </div>
+
+                <div class="admin-field">
+                    <span>İkon</span>
+                    <input type="hidden" name="IconClass" id="featIconInput" value="@first.IconClass" />
+                    <div class="d-flex flex-wrap gap-2" role="radiogroup" aria-label="Hazır ikonlar">
+                        @foreach (var (iconCls, label) in presetIcons)
+                        {
+                            <button type="button"
+                                    class="feature-icon-btn @(first.IconClass == iconCls ? "is-selected" : "")"
+                                    data-preset-icon="@iconCls"
+                                    title="@label"
+                                    aria-label="@label">
+                                <i class="fa @iconCls" aria-hidden="true"></i>
+                            </button>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex flex-column gap-3" style="flex: 2 1 380px;">
+                <label class="admin-field">
+                    <span>Başlıq</span>
+                    <input name="Title" id="featTitleInput" value="@first.Title" class="admin-input" required maxlength="100" />
+                </label>
+
+                <label class="admin-field">
+                    <span>Qısa mətn</span>
+                    <textarea name="Text" id="featTextInput" class="admin-textarea" rows="3" required maxlength="300">@first.Text</textarea>
+                    <span id="featTextCount" class="admin-hint ms-auto">@first.Text.Length / 300</span>
+                </label>
+
+                <div class="row g-3 align-items-center">
+                    <div class="col-sm-4">
+                        <label class="admin-field">
+                            <span>Sıra nömrəsi</span>
+                            <input name="DisplayOrder" id="featOrderInput" type="number" value="@first.DisplayOrder" class="admin-input" />
+                        </label>
+                    </div>
+                    <div class="col-sm-4">
+                        <div class="d-flex align-items-center gap-2 pt-3">
+                            <label class="admin-switch">
+                                <input type="checkbox" name="IsActive" value="true" id="featActiveInput" role="switch" checked="@(first.IsActive ? "checked" : null)" />
+                            </label>
+                            <input type="hidden" name="IsActive" value="false" />
+                            <span class="fw-medium">Saytda aktivdir</span>
+                        </div>
+                    </div>
+                    <div class="col-sm-4 d-flex justify-content-sm-end gap-2 pt-3">
+                        <button type="submit" class="btn-admin btn-ink">Bloku saxla</button>
+                    </div>
+                </div>
+            </div>
+        </form>
+
+        <div class="d-flex justify-content-end mt-3 pt-3" style="border-top: 1px solid var(--line-soft);">
+            <form asp-action="Delete" asp-route-id="@first!.Id" method="post" id="featDeleteForm"
+                  data-confirm-title="Üstünlük kartı silinsin?"
+                  data-confirm="Seçilmiş üstünlük kartını silmək istədiyinizə əminsiniz?"
+                  data-confirm-btn="Kartı sil">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn-admin btn-admin-sm btn-danger-text">Bu bloku sil</button>
+            </form>
+        </div>
+    </section>
+}
+
+@section Scripts {
+    <script>
+        (function () {
+            var tiles = Array.prototype.slice.call(document.querySelectorAll('[data-feature-tile]'));
+            if (!tiles.length) return;
+
+            var idIn = document.getElementById('featId');
+            var heading = document.getElementById('featHeading');
+            var fullLink = document.getElementById('featFullLink');
+            var iconIn = document.getElementById('featIconInput');
+            var titleIn = document.getElementById('featTitleInput');
+            var textIn = document.getElementById('featTextInput');
+            var textCount = document.getElementById('featTextCount');
+            var orderIn = document.getElementById('featOrderInput');
+            var activeIn = document.getElementById('featActiveInput');
+            var deleteForm = document.getElementById('featDeleteForm');
+            var presetBtns = Array.prototype.slice.call(document.querySelectorAll('[data-preset-icon]'));
+
+            var selectedTile = tiles[0];
+
+            function syncPresets(cls) {
+                presetBtns.forEach(function (b) {
+                    b.classList.toggle('is-selected', b.getAttribute('data-preset-icon') === cls);
+                });
+            }
+
+            function selectTile(tile) {
+                selectedTile = tile;
+                tiles.forEach(function (t) {
+                    var on = t === tile;
+                    t.classList.toggle('is-selected', on);
+                    t.setAttribute('aria-pressed', on ? 'true' : 'false');
+                    var ic = t.querySelector('.feature-tile-icon');
+                    var tt = t.querySelector('.feature-tile-title');
+                    if (ic) ic.style.color = on ? '' : 'var(--teal)';
+                    if (tt) tt.style.color = on ? '' : 'var(--ink)';
+                });
+
+                var id = tile.getAttribute('data-id');
+                var idx = parseInt(tile.getAttribute('data-index') || '0', 10);
+                var icon = tile.getAttribute('data-icon') || 'fa-star';
+                var title = tile.getAttribute('data-title') || '';
+                var text = tile.getAttribute('data-text') || '';
+                var order = tile.getAttribute('data-order') || '1';
+                var active = tile.getAttribute('data-active') === 'true';
+
+                idIn.value = id;
+                heading.textContent = (idx + 1) + '-ci blok';
+                if (fullLink) fullLink.href = '/Admin/Features/Edit/' + id;
+                if (deleteForm) deleteForm.action = '/Admin/Features/Delete/' + id;
+
+                iconIn.value = icon;
+                titleIn.value = title;
+                textIn.value = text;
+                textCount.textContent = text.length + ' / 300';
+                orderIn.value = order;
+                activeIn.checked = active;
+                syncPresets(icon);
+            }
+
+            function pushLiveToTile() {
+                if (!selectedTile) return;
+                var icon = iconIn.value.trim() || 'fa-star';
+                var title = titleIn.value;
+                var text = textIn.value;
+
+                selectedTile.setAttribute('data-icon', icon);
+                selectedTile.setAttribute('data-title', title);
+                selectedTile.setAttribute('data-text', text);
+
+                var tIcon = selectedTile.querySelector('.feature-tile-icon');
+                var tTitle = selectedTile.querySelector('.feature-tile-title');
+                var tText = selectedTile.querySelector('span:nth-of-type(3)');
+                if (tIcon) tIcon.className = 'fa fa-3x ' + icon + ' feature-tile-icon';
+                if (tTitle) tTitle.textContent = title || 'Başlıq';
+                if (tText) tText.textContent = text;
+                textCount.textContent = text.length + ' / 300';
+                syncPresets(icon);
+            }
+
+            tiles.forEach(function (t) {
+                t.addEventListener('click', function () { selectTile(t); });
+            });
+
+            presetBtns.forEach(function (b) {
+                b.addEventListener('click', function () {
+                    iconIn.value = b.getAttribute('data-preset-icon') || '';
+                    pushLiveToTile();
+                });
+            });
+
+            [titleIn, textIn].forEach(function (el) {
+                el.addEventListener('input', pushLiveToTile);
+            });
+        })();
+    </script>
+}
+
+@section Aside {
+    <partial name="_AsideCard" model='(AsideCardVM)ViewData[AdminAsideExtensions.ViewDataKey]!' />
+}

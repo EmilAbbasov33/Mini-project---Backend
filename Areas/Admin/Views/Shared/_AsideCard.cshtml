@@ -1,0 +1,46 @@
+@model AsideCardVM
+
+<div class="aside-card">
+    <img src="~/img/admin/vitrin/@Model.Image"
+         alt="@Model.Title"
+         width="560"
+         height="560"
+         loading="lazy"
+         class="aside-card-img" />
+
+    <div class="aside-card-body">
+        <h2 class="aside-card-title font-condensed">@Model.Title</h2>
+        <p class="aside-card-summary" id="@(Model.IsLiveSettings ? "settingsAsideSummary" : null)">@Model.Summary</p>
+
+        @if (Model.Stats.Count > 0)
+        {
+            <dl class="aside-stats @(Model.Stats.Count > 3 ? "is-wrap" : null)">
+                @for (int i = 0; i < Model.Stats.Count; i++)
+                {
+                    var stat = Model.Stats[i];
+                    var valId = Model.IsLiveSettings
+                        ? (i == 0 ? "settingsAsideFilled" : i == 1 ? "settingsAsideEmpty" : null)
+                        : null;
+                    <div class="aside-stat">
+                        <dt class="aside-stat-label">@stat.Label</dt>
+                        <dd class="aside-stat-value font-condensed" id="@valId">@stat.Value</dd>
+                    </div>
+                }
+            </dl>
+        }
+
+        @if (!string.IsNullOrEmpty(Model.ActionText) && !string.IsNullOrEmpty(Model.ActionUrl))
+        {
+            <a href="@Model.ActionUrl"
+               class="btn-admin btn-soft w-100 justify-content-center mt-3"
+               target="@(Model.ActionNewTab ? "_blank" : null)"
+               rel="@(Model.ActionNewTab ? "noopener" : null)">
+                @Model.ActionText
+                @if (Model.ActionNewTab)
+                {
+                    <i class="fa fa-external-link-alt" style="font-size: 12px;" aria-hidden="true"></i>
+                }
+            </a>
+        }
+    </div>
+</div>

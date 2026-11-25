@@ -1,0 +1,16 @@
+@model SaveBarVM
+<div class="admin-savebar">
+    <div class="admin-savebar-inner">
+        <span class="admin-savebar-status" data-savebar-status>
+            <span class="admin-savebar-dot" aria-hidden="true"></span>
+            <span data-savebar-text>Bütün dəyişikliklər yadda saxlanıb</span>
+        </span>
+        <div class="admin-header-actions">
+            <a class="btn-admin btn-line" href="@Model.CancelUrl">@Model.CancelText</a>
+            <button type="submit" class="btn-admin btn-ink" data-savebar-submit>
+                <span class="admin-spinner" aria-hidden="true"></span>
+                <span>@Model.SubmitText</span>
+            </button>
+        </div>
+    </div>
+</div>

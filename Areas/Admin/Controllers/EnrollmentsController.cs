@@ -1,17 +1,75 @@
-using ElearningMvc.Services.Interfaces;
+using ElearningMvc.Areas.Admin.ViewModels;
+using ElearningMvc.Data;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace ElearningMvc.Areas.Admin.Controllers;
 
 [Area("Admin")]
 [Authorize(Policy = Permissions.Enrollments.View)]
-public class EnrollmentsController(IEnrollmentService enrollmentService) : Controller
+public class EnrollmentsController(AppDbContext context) : Controller
 {
     [HttpGet]
-    public async Task<IActionResult> Index(int page = 1, CancellationToken ct = default)
+    public async Task<IActionResult> Index(
+        EnrollmentStatus? status = null,
+        int? courseId = null,
+        int page = 1,
+        CancellationToken ct = default)
     {
-        var enrollments = await enrollmentService.GetEnrollmentsPageAsync(page, ct);
-        return View(enrollments);
+        var allCount = await context.Enrollments.CountAsync(ct);
+        var activeCount = await context.Enrollments.CountAsync(e => e.Status == EnrollmentStatus.Active, ct);
+        var completedCount = await context.Enrollments.CountAsync(e => e.Status == EnrollmentStatus.Completed, ct);
+        var cancelledCount = await context.Enrollments.CountAsync(e => e.Status == EnrollmentStatus.Cancelled, ct);
+
+        var query = context.Enrollments
+            .Include(e => e.Course)
+            .Include(e => e.AppUser)
+            .AsNoTracking();
+
+        if (status.HasValue)
+            query = query.Where(e => e.Status == status.Value);
+
+        if (courseId is > 0)
+            query = query.Where(e => e.CourseId == courseId.Value);
+
+        var enrollments = await query
+            .OrderByDescending(e => e.EnrolledAt)
+            .ThenByDescending(e => e.Id)
+            .ToPagedResultAsync(page, pageSize: 20, ct);
+
+        var courses = await context.Courses
+            .AsNoTracking()
+            .OrderBy(c => c.Title)
+            .Select(c => new EnrollmentCourseFilterOption(c.Id, c.Title))
+            .ToListAsync(ct);
+
+        var cutoff = DateTime.UtcNow.Date.AddDays(-29);
+        var recentCount = await context.Enrollments.AsNoTracking().CountAsync(e => e.EnrolledAt >= cutoff, ct);
+
+        var vm = new AdminEnrollmentListVM
+        {
+            Enrollments = enrollments,
+            Courses = courses,
+            Status = status,
+            CourseId = courseId,
+            AllCount = allCount,
+            ActiveCount = activeCount,
+            CompletedCount = completedCount,
+            CancelledCount = cancelledCount
+        };
+
+        this.SetAside(new AsideCardVM(
+            Image: "enrollments.webp",
+            Title: "Bilet kəsmələri",
+            Summary: $"Son 30 gündə {recentCount} yeni yazılma.",
+            Stats:
+            [
+                new("Aktiv", activeCount.ToString()),
+                new("Tamamlanıb", completedCount.ToString()),
+                new("Ləğv edilib", cancelledCount.ToString())
+            ]));
+
+        return View(vm);
     }
 }
