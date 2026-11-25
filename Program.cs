@@ -1,7 +1,7 @@
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddControllersWithViews();
+builder.Services.AddControllersWithViews(options => options.UseAzerbaijaniBindingMessages());
 builder.Services
     .AddDatabase(builder.Configuration)
     .AddIdentityAndCookies()

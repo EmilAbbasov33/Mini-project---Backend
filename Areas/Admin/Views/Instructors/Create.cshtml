@@ -46,14 +46,17 @@
                         <div class="col-md-4">
                             <label asp-for="FacebookUrl" class="form-label fw-bold">Facebook Linki</label>
                             <input asp-for="FacebookUrl" class="form-control" placeholder="https://facebook.com/..." />
+                            <span asp-validation-for="FacebookUrl" class="text-danger small"></span>
                         </div>
                         <div class="col-md-4">
                             <label asp-for="TwitterUrl" class="form-label fw-bold">Twitter/X Linki</label>
                             <input asp-for="TwitterUrl" class="form-control" placeholder="https://twitter.com/..." />
+                            <span asp-validation-for="TwitterUrl" class="text-danger small"></span>
                         </div>
                         <div class="col-md-4">
                             <label asp-for="InstagramUrl" class="form-label fw-bold">Instagram Linki</label>
                             <input asp-for="InstagramUrl" class="form-control" placeholder="https://instagram.com/..." />
+                            <span asp-validation-for="InstagramUrl" class="text-danger small"></span>
                         </div>
                     </div>
 
