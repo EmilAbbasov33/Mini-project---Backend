@@ -47,7 +47,13 @@ public class RolesController(IRoleService roleService) : Controller
             [
                 new("Rol", roles.Count.ToString()),
                 new("İstifadəçi", (selected?.UsersCount ?? 0).ToString())
-            ]));
+            ],
+            SceneName: "Roles",
+            SceneData: new VitrinSceneDataVM
+            {
+                GrantedPermissions = selectedPermCount,
+                TotalPermissions = totalPermissions
+            }));
 
         return View(vm);
     }

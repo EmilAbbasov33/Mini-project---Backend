@@ -1,0 +1,90 @@
+@model AsideCardVM
+@{
+    var data = Model.SceneData ?? new VitrinSceneDataVM();
+    var ratio = data.TotalPermissions > 0
+        ? (double)data.GrantedPermissions / data.TotalPermissions
+        : 0d;
+    var grantedKeys = data.GrantedPermissions <= 0
+        ? 0
+        : Math.Clamp((int)Math.Round(ratio * 5.0), 1, 5);
+
+    var key3Active = grantedKeys >= 1;
+    var key2Active = grantedKeys >= 2;
+    var key5Active = grantedKeys >= 3;
+    var key4Active = grantedKeys >= 4;
+    var key1Active = grantedKeys >= 5;
+}
+
+<div class="vitrin-scene vitrin-roles" aria-hidden="true" data-scene-w="440" data-scene-h="440">
+    <svg class="roles-svg" viewBox="0 0 420 420">
+        <ellipse class="ground-shadow" cx="210" cy="368" rx="106" ry="10.5" fill="#C9D4D9" />
+
+        <g class="keyring-assembly">
+            <g class="ring-back">
+                <circle cx="210" cy="146" r="62" fill="none" stroke="#C3CFD5" stroke-width="11" />
+            </g>
+
+            <g class="key-group key-1" transform="translate(168, 192) rotate(45)">
+                <g class="key-sway">
+                    <g class="key-interactive">
+                        <path fill-rule="evenodd" fill="@(key1Active ? "#087E8B" : "#E4EBED")"
+                              d="M -20 -14 H 20 Q 32 -14 32 -2 V 28 Q 32 42 18 42 H 12 V 92 H 21 Q 24 92 24 95 V 104 Q 24 107 21 107 H 12 V 115 H 22 Q 25 115 25 118 V 126 Q 25 129 22 129 H 12 V 136 Q 12 149 0 149 Q -12 149 -12 136 V 42 H -18 Q -32 42 -32 28 V -2 Q -32 -14 -20 -14 Z M 0 -8 A 9 9 0 1 0 0 10 A 9 9 0 1 0 0 -8 Z" />
+                        <rect x="-6" y="54" width="6" height="82" rx="3" fill="@(key1Active ? "#045661" : "#C8D4D8")" />
+                        <rect class="amber-pulse" x="4" y="96" width="5" height="14" rx="2.5" fill="@(key1Active ? "#F2B33D" : "#D4DFE3")" />
+                    </g>
+                </g>
+            </g>
+
+            <g class="key-group key-2" transform="translate(187, 203) rotate(22)">
+                <g class="key-sway">
+                    <g class="key-interactive">
+                        <path fill-rule="evenodd" fill="@(key2Active ? "#087E8B" : "#E4EBED")"
+                              d="M -20 -14 H 20 Q 32 -14 32 -2 V 28 Q 32 42 18 42 H 12 V 102 H 21 Q 24 102 24 105 V 113 Q 24 116 21 116 H 12 V 123 H 20 Q 23 123 23 126 V 133 Q 23 136 20 136 H 12 V 138 Q 12 151 0 151 Q -12 151 -12 138 V 42 H -18 Q -32 42 -32 28 V -2 Q -32 -14 -20 -14 Z M 0 -8 A 9 9 0 1 0 0 10 A 9 9 0 1 0 0 -8 Z" />
+                        <rect x="-6" y="54" width="6" height="84" rx="3" fill="@(key2Active ? "#045661" : "#C8D4D8")" />
+                        <rect class="amber-pulse" x="4" y="100" width="5" height="14" rx="2.5" fill="@(key2Active ? "#F2B33D" : "#D4DFE3")" />
+                    </g>
+                </g>
+            </g>
+
+            <g class="key-group key-3" transform="translate(210, 208) rotate(0)">
+                <g class="key-sway">
+                    <g class="key-interactive">
+                        <path fill-rule="evenodd" fill="@(key3Active ? "#06BBCC" : "#E4EBED")"
+                              d="M -20 -14 H 20 Q 32 -14 32 -2 V 28 Q 32 42 18 42 H 12 V 108 H 19 Q 22 108 22 111 V 117 Q 22 120 19 120 H 12 V 126 H 23 Q 26 126 26 129 V 139 Q 26 142 23 142 H 12 V 142 Q 12 154 0 154 Q -12 154 -12 142 V 42 H -18 Q -32 42 -32 28 V -2 Q -32 -14 -20 -14 Z M 0 -8 A 9 9 0 1 0 0 10 A 9 9 0 1 0 0 -8 Z" />
+                        <rect x="-6" y="54" width="6" height="87" rx="3" fill="@(key3Active ? "#087E8B" : "#C8D4D8")" />
+                        <rect class="amber-pulse" x="4" y="96" width="5" height="14" rx="2.5" fill="@(key3Active ? "#F2B33D" : "#D4DFE3")" />
+                    </g>
+                </g>
+            </g>
+
+            <g class="key-group key-4" transform="translate(233, 203) rotate(-22)">
+                <g class="key-sway">
+                    <g class="key-interactive">
+                        <path fill-rule="evenodd" fill="@(key4Active ? "#06BBCC" : "#E4EBED")"
+                              d="M -20 -14 H 20 Q 32 -14 32 -2 V 28 Q 32 42 18 42 H 12 V 100 H 21 Q 24 100 24 103 V 111 Q 24 114 21 114 H 12 V 122 H 22 Q 25 122 25 125 V 134 Q 25 137 22 137 H 12 V 138 Q 12 151 0 151 Q -12 151 -12 138 V 42 H -18 Q -32 42 -32 28 V -2 Q -32 -14 -20 -14 Z M 0 -8 A 9 9 0 1 0 0 10 A 9 9 0 1 0 0 -8 Z" />
+                        <rect x="-6" y="54" width="6" height="84" rx="3" fill="@(key4Active ? "#087E8B" : "#C8D4D8")" />
+                        <rect class="amber-pulse" x="4" y="96" width="5" height="14" rx="2.5" fill="@(key4Active ? "#F2B33D" : "#D4DFE3")" />
+                    </g>
+                </g>
+            </g>
+
+            <g class="key-group key-5" transform="translate(254, 190) rotate(-45)">
+                <g class="key-sway">
+                    <g class="key-interactive">
+                        <path fill-rule="evenodd" fill="@(key5Active ? "#087E8B" : "#E4EBED")"
+                              d="M -20 -14 H 20 Q 32 -14 32 -2 V 28 Q 32 42 18 42 H 12 V 88 H 22 Q 25 88 25 91 V 99 Q 25 102 22 102 H 12 V 109 H 23 Q 26 109 26 112 V 120 Q 26 123 23 123 H 12 V 130 H 20 Q 23 130 23 133 V 138 Q 23 141 20 141 H 12 V 141 Q 12 152 0 152 Q -12 152 -12 141 V 42 H -18 Q -32 42 -32 28 V -2 Q -32 -14 -20 -14 Z M 0 -9 A 10 10 0 1 0 0 11 A 10 10 0 1 0 0 -9 Z" />
+                        <rect x="-6" y="54" width="6" height="84" rx="3" fill="@(key5Active ? "#045661" : "#C8D4D8")" />
+                        <rect class="amber-pulse" x="4" y="88" width="5" height="14" rx="2.5" fill="@(key5Active ? "#F2B33D" : "#D4DFE3")" />
+                    </g>
+                </g>
+            </g>
+
+            <g class="ring-front">
+                <path d="M 268.2 124.8 A 62 62 0 0 1 253.8 189.8"
+                      fill="none" stroke="#C3CFD5" stroke-width="11" stroke-linecap="round" />
+                <rect class="clasp-body" x="262" y="133" width="20" height="26" rx="7" fill="#C3CFD5" />
+                <circle class="amber-pulse" cx="272" cy="146" r="4.8" fill="#F2B33D" />
+            </g>
+        </g>
+    </svg>
+</div>

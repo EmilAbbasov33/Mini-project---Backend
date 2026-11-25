@@ -1764,3 +1764,90 @@
     0%, 72% { transform: translateX(-220%) skewX(-18deg); }
     88%, 100% { transform: translateX(260%) skewX(-18deg); }
 }
+
+/* === Roles === */
+
+.vitrin-scene.vitrin-roles {
+    width: 440px;
+    height: 440px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.vitrin-scene.vitrin-roles .roles-svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+
+.vitrin-scene.vitrin-roles .ground-shadow {
+    transform-box: fill-box;
+    transform-origin: center center;
+    animation: v-roles-shadowSync 5.2s ease-in-out infinite;
+    will-change: transform, opacity;
+}
+
+.vitrin-scene.vitrin-roles .keyring-assembly {
+    transform-origin: 210px 148px;
+    animation: v-roles-assemblyFloat 5.2s ease-in-out infinite;
+    will-change: transform;
+}
+
+.vitrin-scene.vitrin-roles .key-sway {
+    transform-origin: 0px 0px;
+    animation: v-roles-keyPendulum 4.6s ease-in-out infinite;
+    will-change: transform;
+}
+
+.vitrin-scene.vitrin-roles .key-1 .key-sway { animation-delay: 0s; }
+.vitrin-scene.vitrin-roles .key-2 .key-sway { animation-delay: 0.32s; }
+.vitrin-scene.vitrin-roles .key-3 .key-sway { animation-delay: 0.64s; }
+.vitrin-scene.vitrin-roles .key-4 .key-sway { animation-delay: 0.96s; }
+.vitrin-scene.vitrin-roles .key-5 .key-sway { animation-delay: 1.28s; }
+
+.vitrin-scene.vitrin-roles .key-interactive {
+    transform-origin: 0px 0px;
+    transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1);
+    will-change: transform;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .vitrin-scene.vitrin-roles .key-interactive:hover {
+        transform: translateY(13px);
+    }
+}
+
+.vitrin-scene.vitrin-roles .amber-pulse {
+    transform-box: fill-box;
+    transform-origin: center center;
+    animation: v-roles-amberGlow 4.2s ease-in-out infinite;
+    will-change: transform, opacity;
+}
+
+.vitrin-scene.vitrin-roles .key-1 .amber-pulse { animation-delay: 0.2s; }
+.vitrin-scene.vitrin-roles .key-2 .amber-pulse { animation-delay: 0.6s; }
+.vitrin-scene.vitrin-roles .key-3 .amber-pulse { animation-delay: 1.0s; }
+.vitrin-scene.vitrin-roles .key-4 .amber-pulse { animation-delay: 1.4s; }
+.vitrin-scene.vitrin-roles .key-5 .amber-pulse { animation-delay: 1.8s; }
+
+@keyframes v-roles-assemblyFloat {
+    0%, 100% { transform: translateY(0px) rotate(-1.2deg); }
+    50% { transform: translateY(-9px) rotate(1.2deg); }
+}
+
+@keyframes v-roles-shadowSync {
+    0%, 100% { transform: scaleX(1) scaleY(1); opacity: 1; }
+    50% { transform: scaleX(0.92) scaleY(0.88); opacity: 0.78; }
+}
+
+@keyframes v-roles-keyPendulum {
+    0%, 100% { transform: rotate(-1.8deg); }
+    50% { transform: rotate(1.8deg); }
+}
+
+@keyframes v-roles-amberGlow {
+    0%, 66%, 100% { transform: scale(1); opacity: 1; }
+    78% { transform: scale(1.16); opacity: 0.72; }
+    90% { transform: scale(1); opacity: 1; }
+}
