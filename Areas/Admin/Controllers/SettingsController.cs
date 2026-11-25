@@ -56,6 +56,17 @@ public class SettingsController(ISiteSettingsService settingsService) : Controll
                 new("Doldurulub", filled.ToString()),
                 new("Boş", empty.ToString())
             ],
-            IsLiveSettings: true));
+            IsLiveSettings: true,
+            SceneName: "Settings",
+            SceneData: new VitrinSceneDataVM
+            {
+                HasPhone = !string.IsNullOrWhiteSpace(model.Phone),
+                HasEmail = !string.IsNullOrWhiteSpace(model.Email),
+                HasAddress = !string.IsNullOrWhiteSpace(model.Address),
+                HasTwitter = !string.IsNullOrWhiteSpace(model.TwitterUrl),
+                HasFacebook = !string.IsNullOrWhiteSpace(model.FacebookUrl),
+                HasYoutube = !string.IsNullOrWhiteSpace(model.YoutubeUrl),
+                HasLinkedin = !string.IsNullOrWhiteSpace(model.LinkedinUrl)
+            }));
     }
 }

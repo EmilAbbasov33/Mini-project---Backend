@@ -1,0 +1,56 @@
+@model AsideCardVM
+@{
+    var data = Model.SceneData ?? new VitrinSceneDataVM();
+}
+
+<div class="vitrin-scene vitrin-settings" aria-hidden="true" data-scene-w="360" data-scene-h="400">
+    <div class="page-card">
+        <div class="wireframe-band band-top"></div>
+        <div class="wireframe-band band-bottom"></div>
+    </div>
+
+    <div class="footer-bar">
+        <div class="pills-group">
+            <div class="pill-wrap">
+                <div class="pill-bar @(data.HasPhone ? null : "is-empty")" data-setting-pill="Phone"></div>
+            </div>
+            <div class="pill-wrap">
+                <div class="pill-bar @(data.HasEmail ? null : "is-empty")" data-setting-pill="Email"></div>
+            </div>
+            <div class="pill-wrap">
+                <div class="pill-bar @(data.HasAddress ? null : "is-empty")" data-setting-pill="Address"></div>
+            </div>
+        </div>
+
+        <div class="circles-group">
+            @{
+                (string Field, string Variant, bool Filled)[] socials =
+                [
+                    ("TwitterUrl", "circle-1", data.HasTwitter),
+                    ("FacebookUrl", "circle-2", data.HasFacebook),
+                    ("YoutubeUrl", "circle-3", data.HasYoutube),
+                    ("LinkedinUrl", "circle-4", data.HasLinkedin)
+                ];
+            }
+            @for (var i = 0; i < socials.Length; i++)
+            {
+                var item = socials[i];
+                <div class="circle-slot wave-@(i + 1)">
+                    <div class="circle-btn @item.Variant @(item.Filled ? "is-filled" : null)" data-setting-circle="@item.Field">
+                        <svg class="circle-dashed-svg" viewBox="0 0 21 21">
+                            <circle cx="10.5"
+                                    cy="10.5"
+                                    r="9.2"
+                                    fill="none"
+                                    stroke="#8C97A8"
+                                    stroke-width="1.8"
+                                    stroke-dasharray="3.5 3.5"
+                                    stroke-linecap="round" />
+                        </svg>
+                        <span class="solid-fill"></span>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>

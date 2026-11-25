@@ -306,10 +306,18 @@
         if (!summaryEl || !filledEl || !emptyEl) return;
 
         var names = ['Phone', 'Email', 'Address', 'TwitterUrl', 'FacebookUrl', 'YoutubeUrl', 'LinkedinUrl'];
-        var inputs = names.map(function (n) {
-            return document.querySelector('input[name="' + n + '"]');
-        }).filter(Boolean);
+        var inputMap = {};
+        var inputs = [];
+        names.forEach(function (n) {
+            var el = document.querySelector('input[name="' + n + '"]');
+            if (el) {
+                inputMap[n] = el;
+                inputs.push(el);
+            }
+        });
         if (!inputs.length) return;
+
+        var settingsScene = document.querySelector('.vitrin-scene.vitrin-settings');
 
         function sync() {
             var filled = 0;
@@ -322,6 +330,23 @@
             summaryEl.textContent = empty > 0
                 ? empty + ' əlaqə sahəsi boşdur.'
                 : 'Bütün əlaqə məlumatları doludur.';
+
+            if (settingsScene) {
+                ['Phone', 'Email', 'Address'].forEach(function (field) {
+                    var pill = settingsScene.querySelector('[data-setting-pill="' + field + '"]');
+                    var inp = inputMap[field];
+                    if (pill && inp) {
+                        pill.classList.toggle('is-empty', (inp.value || '').trim().length === 0);
+                    }
+                });
+                ['TwitterUrl', 'FacebookUrl', 'YoutubeUrl', 'LinkedinUrl'].forEach(function (field) {
+                    var circle = settingsScene.querySelector('[data-setting-circle="' + field + '"]');
+                    var inp = inputMap[field];
+                    if (circle && inp) {
+                        circle.classList.toggle('is-filled', (inp.value || '').trim().length > 0);
+                    }
+                });
+            }
         }
 
         inputs.forEach(function (el) {

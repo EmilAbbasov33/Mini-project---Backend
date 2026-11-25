@@ -2555,3 +2555,265 @@
     0%, 72% { transform: translateX(-20px) rotate(22deg); }
     88%, 100% { transform: translateX(26px) rotate(22deg); }
 }
+
+/* === Settings === */
+
+.vitrin-scene.vitrin-settings {
+    --card-border: #D5DBE1;
+    --card-fill: #E4E9ED;
+    --wireframe-band: #EEF1F4;
+    --footer-navy: #1E2240;
+    --pill-white: #FFFFFF;
+    --pill-amber: #E8B84B;
+    --circle-1: #64B4C9;
+    --circle-2: #5CAEC4;
+    --circle-3: #3E7B8C;
+    --circle-4-active: #06BBCC;
+    width: 360px;
+    height: 400px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.vitrin-scene.vitrin-settings .page-card {
+    position: relative;
+    width: 212px;
+    height: 356px;
+    background-color: var(--card-fill);
+    border: 11px solid var(--card-border);
+    border-radius: 28px;
+    box-shadow: 0 12px 28px rgba(24, 29, 56, 0.11);
+    overflow: hidden;
+    z-index: 1;
+    animation: v-settings-cardFloat 5.2s ease-in-out infinite;
+    will-change: transform;
+}
+
+.vitrin-scene.vitrin-settings .wireframe-band {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 22px;
+    background-color: var(--wireframe-band);
+    overflow: hidden;
+}
+
+.vitrin-scene.vitrin-settings .wireframe-band.band-top { top: 31%; }
+.vitrin-scene.vitrin-settings .wireframe-band.band-bottom { top: 54%; }
+
+.vitrin-scene.vitrin-settings .wireframe-band::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 55%;
+    height: 100%;
+    background: linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 255, 255, 0.65) 50%,
+        rgba(255, 255, 255, 0) 100%
+    );
+    transform: translateX(-160%);
+    animation: v-settings-bandShimmer 4.8s ease-in-out infinite;
+    will-change: transform;
+}
+
+.vitrin-scene.vitrin-settings .wireframe-band.band-bottom::after {
+    animation-delay: 0.7s;
+}
+
+.vitrin-scene.vitrin-settings .footer-bar {
+    position: absolute;
+    left: 50%;
+    bottom: 54px;
+    width: 326px;
+    height: 92px;
+    margin-left: -163px;
+    background-color: var(--footer-navy);
+    border-radius: 16px;
+    box-shadow: 0 14px 28px rgba(24, 29, 56, 0.24);
+    z-index: 3;
+    animation: v-settings-footerFloat 5.2s ease-in-out infinite -1.3s;
+    will-change: transform;
+}
+
+.vitrin-scene.vitrin-settings .pills-group {
+    position: absolute;
+    left: 24px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.vitrin-scene.vitrin-settings .pill-wrap {
+    display: flex;
+    align-items: center;
+    animation: v-settings-pillBreathe 4.2s ease-in-out infinite;
+    will-change: transform, opacity;
+}
+
+.vitrin-scene.vitrin-settings .pill-wrap:nth-child(1) { animation-delay: 0s; }
+.vitrin-scene.vitrin-settings .pill-wrap:nth-child(2) { animation-delay: 0.45s; }
+.vitrin-scene.vitrin-settings .pill-wrap:nth-child(3) { animation-delay: 0.9s; }
+
+.vitrin-scene.vitrin-settings .pill-bar {
+    position: relative;
+    height: 11px;
+    width: 70px;
+    border-radius: 999px;
+    background-color: var(--pill-white);
+    overflow: hidden;
+    transition: width 0.25s cubic-bezier(0.34, 1.56, 0.64, 1),
+                background-color 0.2s ease,
+                transform 0.12s ease;
+    will-change: transform;
+}
+
+.vitrin-scene.vitrin-settings .pill-bar.is-empty {
+    width: 96px;
+    background-color: var(--pill-amber);
+}
+
+.vitrin-scene.vitrin-settings .pill-bar.is-empty::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 48%;
+    height: 100%;
+    background: linear-gradient(
+        105deg,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 255, 255, 0.45) 50%,
+        rgba(255, 255, 255, 0) 100%
+    );
+    transform: translateX(-180%);
+    animation: v-settings-amberSheen 3.6s ease-in-out infinite;
+    will-change: transform;
+}
+
+.vitrin-scene.vitrin-settings .circles-group {
+    position: absolute;
+    right: 24px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+}
+
+.vitrin-scene.vitrin-settings .circle-slot {
+    width: 21px;
+    height: 21px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    will-change: transform;
+}
+
+.vitrin-scene.vitrin-settings .circle-slot.wave-1 { animation: v-settings-circleWave 3.8s ease-in-out infinite 0s; }
+.vitrin-scene.vitrin-settings .circle-slot.wave-2 { animation: v-settings-circleWave 3.8s ease-in-out infinite 0.3s; }
+.vitrin-scene.vitrin-settings .circle-slot.wave-3 { animation: v-settings-circleWave 3.8s ease-in-out infinite 0.6s; }
+.vitrin-scene.vitrin-settings .circle-slot.wave-4 { animation: v-settings-circleWave 3.8s ease-in-out infinite 0.9s; }
+
+.vitrin-scene.vitrin-settings .circle-btn {
+    position: relative;
+    width: 21px;
+    height: 21px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1);
+    will-change: transform;
+}
+
+.vitrin-scene.vitrin-settings .circle-dashed-svg {
+    width: 21px;
+    height: 21px;
+    display: block;
+    overflow: visible;
+    animation: v-settings-spinDash 8.5s linear infinite;
+    transition: opacity 0.22s ease, transform 0.22s ease;
+    will-change: transform;
+}
+
+.vitrin-scene.vitrin-settings .circle-btn .solid-fill {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    transform: scale(0);
+    opacity: 0;
+    transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1),
+                opacity 0.2s ease;
+}
+
+.vitrin-scene.vitrin-settings .circle-1 .solid-fill { background-color: var(--circle-1); }
+.vitrin-scene.vitrin-settings .circle-2 .solid-fill { background-color: var(--circle-2); }
+.vitrin-scene.vitrin-settings .circle-3 .solid-fill { background-color: var(--circle-3); }
+.vitrin-scene.vitrin-settings .circle-4 .solid-fill { background-color: var(--circle-4-active); }
+
+.vitrin-scene.vitrin-settings .circle-btn.is-filled .circle-dashed-svg {
+    opacity: 0;
+    transform: scale(0.5);
+    animation: none;
+}
+
+.vitrin-scene.vitrin-settings .circle-btn.is-filled .solid-fill {
+    transform: scale(1);
+    opacity: 1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .vitrin-scene.vitrin-settings .pill-bar:hover {
+        width: 82px;
+    }
+
+    .vitrin-scene.vitrin-settings .pill-bar.is-empty:hover {
+        width: 104px;
+    }
+
+    .vitrin-scene.vitrin-settings .circle-btn:hover {
+        transform: translateY(-3px) scale(1.16);
+    }
+}
+
+@keyframes v-settings-cardFloat {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-3px); }
+}
+
+@keyframes v-settings-footerFloat {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-3.5px); }
+}
+
+@keyframes v-settings-bandShimmer {
+    0%, 62% { transform: translateX(-160%); }
+    88%, 100% { transform: translateX(220%); }
+}
+
+@keyframes v-settings-pillBreathe {
+    0%, 100% { opacity: 1; transform: translateX(0px); }
+    50% { opacity: 0.9; transform: translateX(1.5px); }
+}
+
+@keyframes v-settings-amberSheen {
+    0%, 64% { transform: translateX(-180%); }
+    88%, 100% { transform: translateX(240%); }
+}
+
+@keyframes v-settings-circleWave {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-3.5px); }
+}
+
+@keyframes v-settings-spinDash {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
