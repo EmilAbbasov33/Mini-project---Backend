@@ -67,7 +67,14 @@ public class EnrollmentsController(AppDbContext context) : Controller
                 new("Aktiv", activeCount.ToString()),
                 new("Tamamlanıb", completedCount.ToString()),
                 new("Ləğv edilib", cancelledCount.ToString())
-            ]));
+            ],
+            SceneName: "Enrollments",
+            SceneData: new VitrinSceneDataVM
+            {
+                ActiveEnrollments = activeCount,
+                CompletedEnrollments = completedCount,
+                CancelledEnrollments = cancelledCount
+            }));
 
         return View(vm);
     }
