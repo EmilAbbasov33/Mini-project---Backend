@@ -26,14 +26,40 @@ public class DashboardController(IDashboardService dashboardService, AppDbContex
         var lastMonthEnrollments = await context.Enrollments.CountAsync(
             e => e.EnrolledAt >= prevMonthStart && e.EnrolledAt < monthStart, ct);
 
-        var topMonthDay = await context.Enrollments
+        var monthDailyCounts = await context.Enrollments
             .AsNoTracking()
             .Where(e => e.EnrolledAt >= monthStart)
             .GroupBy(e => e.EnrolledAt.Date)
             .Select(g => new { Day = g.Key, Count = g.Count() })
+            .ToListAsync(ct);
+
+        var topMonthDay = monthDailyCounts
             .OrderByDescending(x => x.Count)
             .ThenByDescending(x => x.Day)
-            .FirstOrDefaultAsync(ct);
+            .FirstOrDefault();
+
+        var daysInMonth = DateTime.DaysInMonth(now.Year, now.Month);
+        var monthMaxCount = monthDailyCounts.Select(x => x.Count).DefaultIfEmpty(0).Max();
+        var monthDayLookup = monthDailyCounts.ToDictionary(x => x.Day.Day, x => x.Count);
+        var startOffset = Math.Min(((int)monthStart.DayOfWeek + 6) % 7, 35 - daysInMonth);
+        var calendarLevels = new List<int>(35);
+        for (var slot = 0; slot < 35; slot++)
+        {
+            var dayNum = slot - startOffset + 1;
+            if (dayNum < 1 || dayNum > daysInMonth)
+            {
+                calendarLevels.Add(-1);
+            }
+            else
+            {
+                var cnt = monthDayLookup.GetValueOrDefault(dayNum, 0);
+                var lvl = (cnt <= 0 || monthMaxCount <= 0)
+                    ? 0
+                    : Math.Clamp((int)Math.Ceiling(cnt * 4.0 / monthMaxCount), 1, 4);
+                calendarLevels.Add(lvl);
+            }
+        }
+        var todayCell = startOffset + now.Day - 1;
 
         var topCourseThisMonth = await context.Enrollments
             .Where(e => e.EnrolledAt >= monthStart && e.Course != null)
@@ -164,7 +190,13 @@ public class DashboardController(IDashboardService dashboardService, AppDbContex
                 new("Bu ay", thisMonthEnrollments.ToString()),
                 new("Ötən ay", lastMonthEnrollments.ToString()),
                 new("Aktiv kurs", publishedCourses.ToString())
-            ]));
+            ],
+            SceneName: "Dashboard",
+            SceneData: new VitrinSceneDataVM
+            {
+                CalendarLevels = calendarLevels,
+                CalendarTodayCell = todayCell
+            }));
 
         return View(vm);
     }

@@ -9,17 +9,16 @@
     aspect-ratio: 1 / 1;
     overflow: hidden;
     background: var(--vitrin-canvas);
-    display: grid;
-    place-items: center;
     user-select: none;
     -webkit-tap-highlight-color: transparent;
 }
 
 .vitrin-scene {
-    position: relative;
-    flex: none;
+    position: absolute;
+    left: 50%;
+    top: 50%;
     transform-origin: center center;
-    transform: scale(var(--vitrin-scale, 1));
+    transform: translate(-50%, -50%) scale(var(--vitrin-scale, 1));
 }
 
 .vitrin-scene *,
@@ -52,4 +51,317 @@
         animation: none !important;
         transition: none !important;
     }
+}
+
+/* === Dashboard === */
+
+.vitrin-scene.vitrin-dashboard {
+    --bg-canvas: #e9eef1;
+    --navy-dark: #171e38;
+    --navy-cap-base: #1c2440;
+    --navy-cap-shadow: #13192e;
+    --white: #ffffff;
+    --gray-cell: #d4dce2;
+    --light-teal: #c5f0f2;
+    --bright-teal: #08b3c1;
+    --dark-teal: #0a7d8a;
+    --gold: #eab338;
+    --ground-shadow: #cfd8df;
+    width: 390px;
+    height: 410px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.vitrin-scene.vitrin-dashboard .calendar-assembly {
+    position: absolute;
+    top: 12px;
+    left: 16px;
+    width: 270px;
+    height: 355px;
+}
+
+.vitrin-scene.vitrin-dashboard .calendar-pin {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 24px;
+    height: 24px;
+    margin-left: -12px;
+    background-color: var(--navy-dark);
+    border-radius: 50%;
+    z-index: 10;
+}
+
+.vitrin-scene.vitrin-dashboard .calendar-pendulum {
+    position: absolute;
+    top: 12px;
+    left: 0;
+    width: 270px;
+    transform-origin: 135px 0px;
+    animation: v-dashboard-pendulumSway 5.6s ease-in-out infinite;
+    will-change: transform;
+}
+
+.vitrin-scene.vitrin-dashboard .calendar-strings {
+    display: block;
+    width: 270px;
+    height: 68px;
+    overflow: visible;
+}
+
+.vitrin-scene.vitrin-dashboard .calendar-card {
+    position: relative;
+    width: 270px;
+    height: 275px;
+    background-color: var(--white);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 10px 25px -12px rgba(23, 30, 56, 0.08);
+}
+
+.vitrin-scene.vitrin-dashboard .calendar-header {
+    width: 100%;
+    height: 52px;
+    background-color: var(--navy-dark);
+}
+
+.vitrin-scene.vitrin-dashboard .calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 28px);
+    grid-template-rows: repeat(5, 28px);
+    gap: 7px;
+    padding: 20px 16px 18px 16px;
+    justify-content: center;
+}
+
+.vitrin-scene.vitrin-dashboard .day-cell {
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+    position: relative;
+}
+
+.vitrin-scene.vitrin-dashboard .day-cell.empty {
+    background: transparent;
+    pointer-events: none;
+}
+
+.vitrin-scene.vitrin-dashboard .day-cell.gray {
+    background-color: var(--gray-cell);
+}
+
+.vitrin-scene.vitrin-dashboard .day-cell.light-teal {
+    background-color: var(--light-teal);
+    animation: v-dashboard-tealPulse 4.2s ease-in-out infinite;
+}
+
+.vitrin-scene.vitrin-dashboard .day-cell.bright-teal {
+    background-color: var(--bright-teal);
+    animation: v-dashboard-tealPulse 4.2s ease-in-out infinite;
+}
+
+.vitrin-scene.vitrin-dashboard .day-cell.dark-teal {
+    background-color: var(--dark-teal);
+    animation: v-dashboard-tealPulse 4.2s ease-in-out infinite;
+}
+
+.vitrin-scene.vitrin-dashboard .day-cell.delay-1 { animation-delay: 0.2s; }
+.vitrin-scene.vitrin-dashboard .day-cell.delay-2 { animation-delay: 0.6s; }
+.vitrin-scene.vitrin-dashboard .day-cell.delay-3 { animation-delay: 1.0s; }
+.vitrin-scene.vitrin-dashboard .day-cell.delay-4 { animation-delay: 1.4s; }
+.vitrin-scene.vitrin-dashboard .day-cell.delay-5 { animation-delay: 1.8s; }
+.vitrin-scene.vitrin-dashboard .day-cell.delay-6 { animation-delay: 2.2s; }
+.vitrin-scene.vitrin-dashboard .day-cell.delay-7 { animation-delay: 2.6s; }
+
+.vitrin-scene.vitrin-dashboard .day-cell.selected {
+    box-shadow: inset 0 0 0 3.5px var(--navy-dark);
+    transform: scale(1.04);
+    z-index: 2;
+}
+
+.vitrin-scene.vitrin-dashboard .books-group {
+    position: absolute;
+    right: 18px;
+    bottom: 14px;
+    width: 136px;
+    height: 222px;
+    z-index: 15;
+}
+
+.vitrin-scene.vitrin-dashboard .ground-shadow {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    width: 132px;
+    height: 18px;
+    margin-left: -66px;
+    background-color: var(--ground-shadow);
+    border-radius: 50%;
+    transition: transform 0.3s ease, opacity 0.3s ease;
+}
+
+.vitrin-scene.vitrin-dashboard .books-stack {
+    position: absolute;
+    bottom: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: flex-end;
+    gap: 0;
+    z-index: 2;
+}
+
+.vitrin-scene.vitrin-dashboard .book {
+    position: relative;
+    width: 36px;
+    height: 160px;
+    border-radius: 10px;
+    transition: transform 0.3s cubic-bezier(.23, 1, .32, 1);
+    will-change: transform;
+}
+
+.vitrin-scene.vitrin-dashboard .book-left { background-color: var(--dark-teal); }
+.vitrin-scene.vitrin-dashboard .book-middle { background-color: var(--light-teal); }
+.vitrin-scene.vitrin-dashboard .book-right { background-color: var(--bright-teal); }
+
+.vitrin-scene.vitrin-dashboard .book-band {
+    position: absolute;
+    left: 4px;
+    right: 4px;
+    height: 7px;
+    border-radius: 1.5px;
+}
+
+.vitrin-scene.vitrin-dashboard .book-band.top { top: 18px; }
+.vitrin-scene.vitrin-dashboard .book-band.bottom { bottom: 18px; }
+.vitrin-scene.vitrin-dashboard .book-left .book-band { background-color: var(--navy-dark); }
+.vitrin-scene.vitrin-dashboard .book-middle .book-band { background-color: var(--white); }
+.vitrin-scene.vitrin-dashboard .book-right .book-band { background-color: var(--gold); }
+
+.vitrin-scene.vitrin-dashboard .grad-cap {
+    position: absolute;
+    bottom: 168px;
+    left: 50%;
+    width: 136px;
+    height: 45px;
+    margin-left: -68px;
+    z-index: 4;
+    transform-origin: center bottom;
+    animation: v-dashboard-capFloat 4.8s ease-in-out infinite;
+    transition: transform 0.3s cubic-bezier(.23, 1, .32, 1);
+    will-change: transform;
+}
+
+.vitrin-scene.vitrin-dashboard .cap-base {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    width: 76px;
+    height: 36px;
+    margin-left: -38px;
+    background-color: var(--navy-cap-base);
+    border-radius: 0 0 3px 3px;
+    overflow: hidden;
+}
+
+.vitrin-scene.vitrin-dashboard .cap-base::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 7px;
+    background-color: var(--navy-cap-shadow);
+}
+
+.vitrin-scene.vitrin-dashboard .cap-brim {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 136px;
+    height: 9px;
+    background-color: var(--navy-dark);
+    border-radius: 5px;
+    z-index: 2;
+}
+
+.vitrin-scene.vitrin-dashboard .cap-tassel {
+    position: absolute;
+    top: 8px;
+    right: 17px;
+    width: 12px;
+    height: 38px;
+    transform-origin: top center;
+    animation: v-dashboard-tasselSwing 3.4s ease-in-out infinite;
+    z-index: 3;
+    will-change: transform;
+}
+
+.vitrin-scene.vitrin-dashboard .tassel-string {
+    width: 2.5px;
+    height: 16px;
+    background-color: var(--gold);
+    margin: 0 auto;
+}
+
+.vitrin-scene.vitrin-dashboard .tassel-knot {
+    width: 6px;
+    height: 5px;
+    background-color: var(--gold);
+    border-radius: 50%;
+    margin: -1px auto 0 auto;
+}
+
+.vitrin-scene.vitrin-dashboard .tassel-tail {
+    width: 10px;
+    height: 17px;
+    margin: -1px auto 0 auto;
+    background-color: var(--gold);
+    clip-path: polygon(22% 0%, 78% 0%, 100% 100%, 0% 100%);
+    border-radius: 0 0 2px 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .vitrin-scene.vitrin-dashboard .day-cell:not(.empty):hover {
+        transform: scale(1.14);
+        z-index: 3;
+    }
+
+    .vitrin-scene.vitrin-dashboard .books-group:has(.book:hover) .ground-shadow {
+        transform: scaleX(0.95) scaleY(0.92);
+        opacity: 0.85;
+    }
+
+    .vitrin-scene.vitrin-dashboard .book:hover {
+        transform: translateY(-9px);
+    }
+
+    .vitrin-scene.vitrin-dashboard .grad-cap:hover {
+        animation-play-state: paused;
+        transform: translateY(-10px) rotate(-4deg);
+    }
+}
+
+@keyframes v-dashboard-pendulumSway {
+    0%, 100% { transform: rotate(-1.6deg); }
+    50% { transform: rotate(1.6deg); }
+}
+
+@keyframes v-dashboard-tealPulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(0.93); opacity: 0.88; }
+}
+
+@keyframes v-dashboard-capFloat {
+    0%, 62%, 100% { transform: translateY(0) rotate(0deg); }
+    76% { transform: translateY(-5px) rotate(-1.5deg); }
+    88% { transform: translateY(-1px) rotate(0.8deg); }
+}
+
+@keyframes v-dashboard-tasselSwing {
+    0%, 100% { transform: rotate(-5.5deg); }
+    50% { transform: rotate(6.5deg); }
 }

@@ -1,0 +1,76 @@
+@model AsideCardVM
+@{
+    var data = Model.SceneData ?? new VitrinSceneDataVM();
+    var levels = data.CalendarLevels ?? [];
+    var todayCell = data.CalendarTodayCell;
+    int tealIdx = 0;
+}
+
+<div class="vitrin-scene vitrin-dashboard" aria-hidden="true" data-scene-w="390" data-scene-h="410">
+    <div class="calendar-assembly">
+        <div class="calendar-pin"></div>
+
+        <div class="calendar-pendulum">
+            <svg class="calendar-strings" viewBox="0 0 270 68">
+                <line x1="135" y1="0" x2="62" y2="68" stroke="#171e38" stroke-width="2.5" stroke-linecap="round" />
+                <line x1="135" y1="0" x2="208" y2="68" stroke="#171e38" stroke-width="2.5" stroke-linecap="round" />
+            </svg>
+
+            <div class="calendar-card">
+                <div class="calendar-header"></div>
+                <div class="calendar-grid">
+                    @for (int i = 0; i < 35; i++)
+                    {
+                        var lvl = i < levels.Count ? levels[i] : -1;
+                        if (lvl < 0)
+                        {
+                            <div class="day-cell empty"></div>
+                        }
+                        else
+                        {
+                            var colorCls = lvl switch
+                            {
+                                1 => "light-teal",
+                                2 or 3 => "bright-teal",
+                                4 => "dark-teal",
+                                _ => "gray"
+                            };
+                            var delayCls = lvl > 0 ? $" delay-{(tealIdx++ % 7) + 1}" : string.Empty;
+                            var selCls = i == todayCell ? " selected" : string.Empty;
+                            <div class="day-cell @colorCls@delayCls@selCls"></div>
+                        }
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="books-group">
+        <div class="grad-cap">
+            <div class="cap-brim"></div>
+            <div class="cap-base"></div>
+            <div class="cap-tassel">
+                <div class="tassel-string"></div>
+                <div class="tassel-knot"></div>
+                <div class="tassel-tail"></div>
+            </div>
+        </div>
+
+        <div class="books-stack">
+            <div class="book book-left">
+                <div class="book-band top"></div>
+                <div class="book-band bottom"></div>
+            </div>
+            <div class="book book-middle">
+                <div class="book-band top"></div>
+                <div class="book-band bottom"></div>
+            </div>
+            <div class="book book-right">
+                <div class="book-band top"></div>
+                <div class="book-band bottom"></div>
+            </div>
+        </div>
+
+        <div class="ground-shadow"></div>
+    </div>
+</div>

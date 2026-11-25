@@ -436,7 +436,7 @@
             var w = stage.clientWidth;
             var h = stage.clientHeight;
             if (w <= 0 || h <= 0 || sw <= 0 || sh <= 0) return;
-            var scale = Math.min(w / sw, h / sh);
+            var scale = Math.min(w / sw, h / sh) * 0.9;
             scene.style.setProperty('--vitrin-scale', scale.toFixed(4));
         }
 
