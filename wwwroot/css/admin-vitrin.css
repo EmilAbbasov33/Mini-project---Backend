@@ -806,3 +806,289 @@
     0%, 66% { transform: translateX(-70px); }
     84%, 100% { transform: translateX(90px); }
 }
+
+/* === Instructors === */
+
+.vitrin-scene.vitrin-instructors {
+    --bg-canvas: #EEF2F3;
+    --ground-shadow: #D5DFE2;
+    --desk-top: #0E8A96;
+    --desk-shadow: #066873;
+    --desk-body: #087E8B;
+    --desk-opening: #E3EAEC;
+    --navy-lamp: #181D38;
+    --bulb-on: #F2B33D;
+    --bulb-off: #CDD6DA;
+    --teal-dot: #06BBCC;
+    width: 620px;
+    height: 310px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding-bottom: 42px;
+}
+
+.vitrin-scene.vitrin-instructors .ground-shadow {
+    position: absolute;
+    bottom: 22px;
+    left: 50%;
+    width: 604px;
+    height: 38px;
+    margin-left: -302px;
+    background-color: var(--ground-shadow);
+    border-radius: 50%;
+    z-index: 1;
+    animation: v-instructors-shadowBreathe 5.2s ease-in-out infinite;
+    will-change: transform, opacity;
+}
+
+.vitrin-scene.vitrin-instructors .desks-row {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 10px;
+    z-index: 2;
+}
+
+.vitrin-scene.vitrin-instructors .workstation {
+    position: relative;
+    width: 132px;
+    height: 214px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+}
+
+.vitrin-scene.vitrin-instructors .dots-hover-wrap {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 54px;
+    height: 54px;
+    margin-left: -25px;
+    transition: transform 0.3s cubic-bezier(.23, 1, .32, 1);
+    will-change: transform;
+}
+
+.vitrin-scene.vitrin-instructors .dots-diamond {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    animation: v-instructors-diamondFloatOn 3.8s ease-in-out infinite;
+    will-change: transform, opacity;
+}
+
+.vitrin-scene.vitrin-instructors .workstation.is-off .dots-diamond {
+    animation: v-instructors-diamondFloatOff 5.4s ease-in-out infinite;
+}
+
+.vitrin-scene.vitrin-instructors .workstation[data-index="0"] .dots-diamond { animation-delay: 0.0s; }
+.vitrin-scene.vitrin-instructors .workstation[data-index="1"] .dots-diamond { animation-delay: 0.45s; }
+.vitrin-scene.vitrin-instructors .workstation[data-index="2"] .dots-diamond { animation-delay: 0.9s; }
+.vitrin-scene.vitrin-instructors .workstation[data-index="3"] .dots-diamond { animation-delay: 1.35s; }
+
+.vitrin-scene.vitrin-instructors .dot {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background-color: var(--teal-dot);
+    transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.vitrin-scene.vitrin-instructors .dot.top    { top: 2px;  left: 22px; animation: v-instructors-dotPulse 3.2s ease-in-out infinite; }
+.vitrin-scene.vitrin-instructors .dot.bottom { bottom: 2px; left: 22px; animation: v-instructors-dotPulse 3.2s ease-in-out infinite 0.8s; }
+.vitrin-scene.vitrin-instructors .dot.left   { top: 22px; left: 2px;  animation: v-instructors-dotPulse 3.2s ease-in-out infinite 0.4s; }
+.vitrin-scene.vitrin-instructors .dot.right  { top: 22px; right: 2px; animation: v-instructors-dotPulse 3.2s ease-in-out infinite 1.2s; }
+
+.vitrin-scene.vitrin-instructors .workstation.is-off .dot {
+    opacity: 0.72;
+    animation: none;
+}
+
+.vitrin-scene.vitrin-instructors .lamp {
+    position: absolute;
+    bottom: 84px;
+    left: 16px;
+    width: 96px;
+    height: 66px;
+    z-index: 3;
+}
+
+.vitrin-scene.vitrin-instructors .lamp-base {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 36px;
+    height: 9px;
+    background-color: var(--navy-lamp);
+    border-radius: 4px 4px 0 0;
+}
+
+.vitrin-scene.vitrin-instructors .lamp-stem-v {
+    position: absolute;
+    bottom: 8px;
+    left: 16px;
+    width: 4px;
+    height: 50px;
+    background-color: var(--navy-lamp);
+    border-radius: 2px 2px 0 0;
+}
+
+.vitrin-scene.vitrin-instructors .lamp-stem-h {
+    position: absolute;
+    top: 8px;
+    left: 16px;
+    width: 24px;
+    height: 4px;
+    background-color: var(--navy-lamp);
+    border-radius: 2px 0 0 2px;
+}
+
+.vitrin-scene.vitrin-instructors .lamp-head-pivot {
+    position: absolute;
+    top: 0;
+    left: 34px;
+    width: 56px;
+    height: 29px;
+    transform-origin: 4px 10px;
+    animation: v-instructors-lampNod 5.6s ease-in-out infinite;
+    will-change: transform;
+}
+
+.vitrin-scene.vitrin-instructors .workstation[data-index="0"] .lamp-head-pivot { animation-delay: 0.0s; }
+.vitrin-scene.vitrin-instructors .workstation[data-index="1"] .lamp-head-pivot { animation-delay: 0.55s; }
+.vitrin-scene.vitrin-instructors .workstation[data-index="2"] .lamp-head-pivot { animation-delay: 1.1s; }
+.vitrin-scene.vitrin-instructors .workstation[data-index="3"] .lamp-head-pivot { animation-delay: 1.65s; }
+
+.vitrin-scene.vitrin-instructors .lamp-head {
+    position: relative;
+    width: 56px;
+    height: 17px;
+    background-color: var(--navy-lamp);
+    border-radius: 5px 5px 0 0;
+    z-index: 3;
+}
+
+.vitrin-scene.vitrin-instructors .lamp-bulb {
+    position: relative;
+    width: 22px;
+    height: 11px;
+    margin: 0 auto;
+    background-color: var(--bulb-on);
+    border-radius: 0 0 11px 11px;
+    z-index: 2;
+    transition: background-color 0.25s ease;
+}
+
+.vitrin-scene.vitrin-instructors .workstation.is-off .lamp-bulb {
+    background-color: var(--bulb-off);
+}
+
+.vitrin-scene.vitrin-instructors .lamp-glow {
+    position: absolute;
+    top: 17px;
+    left: 50%;
+    width: 64px;
+    height: 46px;
+    margin-left: -32px;
+    background: radial-gradient(
+        ellipse at 50% 0%,
+        rgba(242, 179, 61, 0.26) 0%,
+        rgba(242, 179, 61, 0.08) 52%,
+        rgba(242, 179, 61, 0) 78%
+    );
+    clip-path: polygon(28% 0%, 72% 0%, 100% 100%, 0% 100%);
+    pointer-events: none;
+    z-index: 1;
+    opacity: 1;
+    animation: v-instructors-glowBreathe 3.6s ease-in-out infinite;
+}
+
+.vitrin-scene.vitrin-instructors .workstation.is-off .lamp-glow {
+    opacity: 0;
+    animation: none;
+}
+
+.vitrin-scene.vitrin-instructors .desk {
+    position: relative;
+    width: 132px;
+    height: 84px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    z-index: 2;
+}
+
+.vitrin-scene.vitrin-instructors .desk-top {
+    width: 132px;
+    height: 12px;
+    background-color: var(--desk-top);
+    border-radius: 6px;
+    position: relative;
+    z-index: 3;
+}
+
+.vitrin-scene.vitrin-instructors .desk-body {
+    position: relative;
+    width: 114px;
+    height: 72px;
+    display: flex;
+    overflow: hidden;
+    border-radius: 0 0 8px 8px;
+    z-index: 2;
+}
+
+.vitrin-scene.vitrin-instructors .desk-body::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 7px;
+    background-color: var(--desk-shadow);
+    z-index: 3;
+}
+
+.vitrin-scene.vitrin-instructors .desk-left { width: 42%; height: 100%; background-color: var(--desk-body); }
+.vitrin-scene.vitrin-instructors .desk-opening { width: 48%; height: 100%; background-color: var(--desk-opening); }
+.vitrin-scene.vitrin-instructors .desk-right-leg { width: 10%; height: 100%; background-color: var(--desk-body); }
+
+@media (hover: hover) and (pointer: fine) {
+    .vitrin-scene.vitrin-instructors .workstation:hover .dots-hover-wrap {
+        transform: translateY(-7px) scale(1.04);
+    }
+}
+
+@keyframes v-instructors-diamondFloatOn {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-6px); }
+}
+
+@keyframes v-instructors-diamondFloatOff {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-2.5px); }
+}
+
+@keyframes v-instructors-dotPulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(0.86); opacity: 0.82; }
+}
+
+@keyframes v-instructors-glowBreathe {
+    0%, 100% { opacity: 0.92; transform: scaleY(1); }
+    50% { opacity: 0.58; transform: scaleY(0.94); }
+}
+
+@keyframes v-instructors-lampNod {
+    0%, 72%, 100% { transform: rotate(0deg); }
+    82% { transform: rotate(2.4deg); }
+    90% { transform: rotate(-1.2deg); }
+}
+
+@keyframes v-instructors-shadowBreathe {
+    0%, 100% { transform: scaleX(1) scaleY(1); opacity: 1; }
+    50% { transform: scaleX(0.985) scaleY(0.94); opacity: 0.92; }
+}

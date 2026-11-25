@@ -1,0 +1,44 @@
+@model AsideCardVM
+@{
+    var data = Model.SceneData ?? new VitrinSceneDataVM();
+    var litLamps = Math.Clamp(data.HomeInstructors, 0, 4);
+}
+
+<div class="vitrin-scene vitrin-instructors" aria-hidden="true" data-scene-w="620" data-scene-h="310">
+    <div class="ground-shadow"></div>
+
+    <div class="desks-row">
+        @for (int i = 0; i < 4; i++)
+        {
+            var offCls = i >= litLamps ? " is-off" : string.Empty;
+            <div class="workstation@offCls" data-index="@i">
+                <div class="dots-hover-wrap">
+                    <div class="dots-diamond">
+                        <span class="dot top"></span>
+                        <span class="dot right"></span>
+                        <span class="dot bottom"></span>
+                        <span class="dot left"></span>
+                    </div>
+                </div>
+                <div class="lamp">
+                    <div class="lamp-head-pivot">
+                        <div class="lamp-glow"></div>
+                        <div class="lamp-head"></div>
+                        <div class="lamp-bulb"></div>
+                    </div>
+                    <div class="lamp-stem-h"></div>
+                    <div class="lamp-stem-v"></div>
+                    <div class="lamp-base"></div>
+                </div>
+                <div class="desk">
+                    <div class="desk-top"></div>
+                    <div class="desk-body">
+                        <div class="desk-left"></div>
+                        <div class="desk-opening"></div>
+                        <div class="desk-right-leg"></div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>

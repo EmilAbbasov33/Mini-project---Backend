@@ -25,7 +25,13 @@ public class InstructorsController(IInstructorService instructorService) : Contr
                 new("Təlimçi", list.Count.ToString()),
                 new("Ana səhifədə", homeCount.ToString()),
                 new("Kurssuz", noCourseCount.ToString())
-            ]));
+            ],
+            SceneName: "Instructors",
+            SceneData: new VitrinSceneDataVM
+            {
+                TotalInstructors = list.Count,
+                HomeInstructors = homeCount
+            }));
 
         return View(list);
     }
