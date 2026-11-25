@@ -8,8 +8,6 @@ namespace ElearningMvc.Controllers;
 public class HomeController(
     ICategoryService categoryService,
     ICourseService courseService,
-    IInstructorService instructorService,
-    ITestimonialService testimonialService,
     IContactService contactService,
     ISiteSettingsService siteSettingsService,
     ISliderService sliderService,
@@ -24,8 +22,6 @@ public class HomeController(
             FeatureCards = await featureCardService.GetActiveAsync(ct),
             Categories = await categoryService.GetAllCategoriesAsync(activeOnly: true, ct),
             PopularCourses = await courseService.GetPopularCoursesAsync(count: 6, ct),
-            Instructors = await instructorService.GetHomePageInstructorsAsync(ct),
-            Testimonials = await testimonialService.GetAllTestimonialsAsync(activeOnly: true, ct),
             Settings = await siteSettingsService.GetAsync(ct)
         };
 
@@ -33,11 +29,7 @@ public class HomeController(
     }
 
     [HttpGet]
-    public async Task<IActionResult> About(CancellationToken ct)
-    {
-        var instructors = await instructorService.GetAllInstructorsAsync(ct);
-        return View(instructors);
-    }
+    public IActionResult About() => View();
 
     [HttpGet]
     public IActionResult Contact()
