@@ -31,7 +31,13 @@ public class CategoriesController(
                 new("Boş", emptyCount.ToString())
             ],
             ActionText: canCreateCourse ? "Kurs əlavə et" : null,
-            ActionUrl: canCreateCourse ? Url.Action("Create", "Courses", new { area = "Admin" }) : null));
+            ActionUrl: canCreateCourse ? Url.Action("Create", "Courses", new { area = "Admin" }) : null,
+            SceneName: "Categories",
+            SceneData: new VitrinSceneDataVM
+            {
+                TotalCategories = list.Count,
+                EmptyCategories = emptyCount
+            }));
 
         return View(list);
     }

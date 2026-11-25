@@ -548,3 +548,261 @@
     0%, 72% { transform: translateX(-220%) skewX(-18deg); }
     88%, 100% { transform: translateX(260%) skewX(-18deg); }
 }
+
+/* === Categories === */
+
+.vitrin-scene.vitrin-categories {
+    --bg-canvas: #eef2f3;
+    --ground-shadow: #cbd5dc;
+    --cabinet-navy: #181d38;
+    --pocket-back: #adb8c2;
+    --drawer-front: #d8e0e5;
+    --paper-white: #ffffff;
+    --paper-line: #d2dbe0;
+    --doc-line: #d5dde3;
+    --teal-cavity: #095662;
+    --teal-left-wall: #087e8b;
+    --teal-right-wall: #0a8594;
+    --handle-amber: #f2b33d;
+    width: 420px;
+    height: 400px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.vitrin-scene.vitrin-categories .ground-shadow {
+    position: absolute;
+    bottom: 34px;
+    left: 50%;
+    width: 372px;
+    height: 46px;
+    margin-left: -182px;
+    background-color: var(--ground-shadow);
+    border-radius: 50%;
+    z-index: 1;
+    transform-origin: center center;
+    will-change: transform;
+}
+
+.vitrin-scene.vitrin-categories .cabinet {
+    position: relative;
+    width: 320px;
+    height: 300px;
+    background-color: var(--cabinet-navy);
+    border-radius: 24px;
+    padding: 24px 22px 24px 22px;
+    display: grid;
+    grid-template-columns: repeat(2, 128px);
+    grid-template-rows: repeat(2, 114px);
+    column-gap: 20px;
+    row-gap: 24px;
+    z-index: 2;
+    margin-top: -18px;
+}
+
+.vitrin-scene.vitrin-categories .drawer-slot {
+    position: relative;
+    width: 128px;
+    height: 114px;
+}
+
+.vitrin-scene.vitrin-categories .drawer-back {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 98px;
+    background-color: var(--pocket-back);
+    border-radius: 12px;
+    z-index: 1;
+}
+
+.vitrin-scene.vitrin-categories .papers-stage {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 10px;
+    height: 112px;
+    z-index: 2;
+    pointer-events: none;
+    transition: transform 0.3s cubic-bezier(.23, 1, .32, 1);
+    will-change: transform;
+}
+
+.vitrin-scene.vitrin-categories .drawer-front {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 78px;
+    background-color: var(--drawer-front);
+    border-radius: 11px;
+    z-index: 3;
+    transition: background-color 0.2s ease;
+}
+
+.vitrin-scene.vitrin-categories .stack-container {
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    bottom: 58px;
+    height: 52px;
+    animation: v-categories-stackBreathe 4.4s ease-in-out infinite;
+    will-change: transform;
+}
+
+.vitrin-scene.vitrin-categories .stack-card {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 22px;
+    background-color: var(--paper-white);
+    border-top: 1.5px solid var(--paper-line);
+    border-radius: 6px 6px 0 0;
+}
+
+.vitrin-scene.vitrin-categories .stack-card:nth-child(1) { top: 0px; border-top: none; }
+.vitrin-scene.vitrin-categories .stack-card:nth-child(2) { top: 4px; }
+.vitrin-scene.vitrin-categories .stack-card:nth-child(3) { top: 8px; }
+.vitrin-scene.vitrin-categories .stack-card:nth-child(4) { top: 12px; }
+.vitrin-scene.vitrin-categories .stack-card:nth-child(5) { top: 16px; }
+.vitrin-scene.vitrin-categories .stack-card:nth-child(6) { top: 20px; }
+.vitrin-scene.vitrin-categories .stack-card:nth-child(7) { top: 24px; height: 34px; }
+
+.vitrin-scene.vitrin-categories .docs-container {
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    bottom: 56px;
+    height: 56px;
+}
+
+.vitrin-scene.vitrin-categories .doc-back {
+    position: absolute;
+    left: 10px;
+    top: 4px;
+    width: 84px;
+    height: 52px;
+    background-color: var(--paper-white);
+    border-radius: 3px;
+    transform: rotate(-10deg);
+    transform-origin: center bottom;
+    animation: v-categories-docSwayBack 4.8s ease-in-out infinite;
+    will-change: transform;
+}
+
+.vitrin-scene.vitrin-categories .doc-front {
+    position: absolute;
+    right: 8px;
+    top: 12px;
+    width: 84px;
+    height: 48px;
+    background-color: var(--paper-white);
+    border: 1.5px solid var(--doc-line);
+    border-radius: 3px;
+    padding: 8px 9px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    transform: rotate(3.5deg);
+    transform-origin: center bottom;
+    animation: v-categories-docSwayFront 4.8s ease-in-out infinite;
+    will-change: transform;
+}
+
+.vitrin-scene.vitrin-categories .doc-line {
+    height: 2.5px;
+    background-color: var(--doc-line);
+    border-radius: 1.5px;
+}
+
+.vitrin-scene.vitrin-categories .doc-line:nth-child(1) { width: 100%; }
+.vitrin-scene.vitrin-categories .doc-line:nth-child(2) { width: 92%; }
+.vitrin-scene.vitrin-categories .doc-line:nth-child(3) { width: 76%; }
+
+.vitrin-scene.vitrin-categories .note-container {
+    position: absolute;
+    left: 20px;
+    bottom: 52px;
+    width: 52px;
+    height: 42px;
+}
+
+.vitrin-scene.vitrin-categories .small-note {
+    position: relative;
+    width: 48px;
+    height: 36px;
+    background-color: var(--paper-white);
+    border-radius: 4px;
+    transform: rotate(-15deg);
+    transform-origin: center bottom;
+    animation: v-categories-noteBob 4.2s ease-in-out infinite;
+    will-change: transform;
+}
+
+.vitrin-scene.vitrin-categories .small-note::after {
+    content: '';
+    position: absolute;
+    top: 5px;
+    bottom: 5px;
+    right: 8px;
+    width: 2.5px;
+    background-color: var(--doc-line);
+    border-radius: 1.5px;
+}
+
+.vitrin-scene.vitrin-categories .open-drawer-slot {
+    position: relative;
+    width: 128px;
+    height: 114px;
+    z-index: 6;
+}
+
+.vitrin-scene.vitrin-categories .open-drawer-svg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 175px;
+    height: 180px;
+    overflow: visible;
+}
+
+.vitrin-scene.vitrin-categories .handle-sheen {
+    animation: v-categories-handleSheen 5.2s ease-in-out infinite;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .vitrin-scene.vitrin-categories .drawer-slot:hover .papers-stage {
+        transform: translateY(-10px);
+    }
+
+    .vitrin-scene.vitrin-categories .drawer-slot:hover .drawer-front {
+        background-color: #dee5ea;
+    }
+}
+
+@keyframes v-categories-stackBreathe {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-4px); }
+}
+
+@keyframes v-categories-docSwayBack {
+    0%, 100% { transform: rotate(-10deg) translateY(0); }
+    50% { transform: rotate(-12.5deg) translateY(-3px); }
+}
+
+@keyframes v-categories-docSwayFront {
+    0%, 100% { transform: rotate(3.5deg) translateY(0); }
+    50% { transform: rotate(5.5deg) translateY(-2.5px); }
+}
+
+@keyframes v-categories-noteBob {
+    0%, 100% { transform: rotate(-15deg) translateY(0); }
+    50% { transform: rotate(-18deg) translateY(-4px); }
+}
+
+@keyframes v-categories-handleSheen {
+    0%, 66% { transform: translateX(-70px); }
+    84%, 100% { transform: translateX(90px); }
+}

@@ -1,0 +1,97 @@
+@model AsideCardVM
+@{
+    var data = Model.SceneData ?? new VitrinSceneDataVM();
+    var emptyCount = Math.Clamp(data.EmptyCategories, 0, 4);
+}
+
+<div class="vitrin-scene vitrin-categories" aria-hidden="true" data-scene-w="420" data-scene-h="400">
+    <div class="ground-shadow"></div>
+
+    <div class="cabinet">
+        <div class="drawer-slot">
+            <div class="drawer-back"></div>
+            @if (emptyCount <= 3)
+            {
+                <div class="papers-stage">
+                    <div class="stack-container">
+                        @for (int c = 0; c < 7; c++)
+                        {
+                            <div class="stack-card"></div>
+                        }
+                    </div>
+                </div>
+            }
+            <div class="drawer-front"></div>
+        </div>
+
+        <div class="drawer-slot">
+            <div class="drawer-back"></div>
+            @if (emptyCount <= 2)
+            {
+                <div class="papers-stage">
+                    <div class="docs-container">
+                        <div class="doc-back"></div>
+                        <div class="doc-front">
+                            <div class="doc-line"></div>
+                            <div class="doc-line"></div>
+                            <div class="doc-line"></div>
+                        </div>
+                    </div>
+                </div>
+            }
+            <div class="drawer-front"></div>
+        </div>
+
+        <div class="drawer-slot">
+            <div class="drawer-back"></div>
+            @if (emptyCount <= 1)
+            {
+                <div class="papers-stage">
+                    <div class="note-container">
+                        <div class="small-note"></div>
+                    </div>
+                </div>
+            }
+            <div class="drawer-front"></div>
+        </div>
+
+        @if (emptyCount == 0)
+        {
+            <div class="drawer-slot">
+                <div class="drawer-back"></div>
+                <div class="papers-stage">
+                    <div class="docs-container">
+                        <div class="doc-back"></div>
+                        <div class="doc-front">
+                            <div class="doc-line"></div>
+                            <div class="doc-line"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="drawer-front"></div>
+            </div>
+        }
+        else
+        {
+            <div class="open-drawer-slot">
+                <svg class="open-drawer-svg" viewBox="0 0 175 180">
+                    <defs>
+                        <clipPath id="v-cat-handleClip">
+                            <rect x="33" y="13" width="62" height="16" rx="4" />
+                        </clipPath>
+                    </defs>
+                    <rect x="0" y="16" width="128" height="98" rx="11" fill="#095662" />
+                    <polygon class="drawer-left-wall" points="0,24 0,106 20,148 20,66" fill="#087E8B" />
+                    <polygon class="drawer-right-wall" points="128,24 128,106 148,148 148,66" fill="#0A8594" />
+                    <g class="drawer-front-group" transform="translate(20, 74)">
+                        <rect x="0" y="0" width="128" height="92" rx="11" fill="#D8E0E5" />
+                        <rect x="33" y="13" width="62" height="16" rx="4" fill="#F2B33D" />
+                        <g clip-path="url(#v-cat-handleClip)">
+                            <polygon class="handle-sheen" points="20,10 38,10 28,32 10,32" fill="rgba(255, 255, 255, 0.38)" />
+                        </g>
+                    </g>
+                </svg>
+            </div>
+        }
+    </div>
+</div>

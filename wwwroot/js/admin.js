@@ -535,4 +535,51 @@
             });
         }
     }
+
+    /* Categories open drawer spring/breathing rAF registered under Motion Policy */
+    (function registerCategoriesVitrin() {
+        var rafId = 0;
+        var idleTime = 0;
+        var lastTs = 0;
+
+        window.adminVitrin.register(
+            function start(scene) {
+                if (!scene || !scene.classList.contains('vitrin-categories')) return;
+                var frontGroup = scene.querySelector('.drawer-front-group');
+                var leftWall = scene.querySelector('.drawer-left-wall');
+                var rightWall = scene.querySelector('.drawer-right-wall');
+                var groundShadow = scene.querySelector('.ground-shadow');
+                if (!frontGroup || !leftWall || !rightWall) return;
+
+                lastTs = performance.now();
+                function frame(now) {
+                    var dt = Math.min((now - lastTs) / 1000, 0.05);
+                    lastTs = now;
+                    idleTime += dt;
+
+                    var breath = Math.sin(idleTime * 1.45) * 0.055;
+                    var effectiveT = Math.max(0, 1 + breath);
+                    var dx = 20 * effectiveT;
+                    var dy = 22 + 52 * effectiveT;
+
+                    frontGroup.setAttribute('transform', 'translate(' + dx.toFixed(2) + ', ' + dy.toFixed(2) + ')');
+                    leftWall.setAttribute('points', '0,24 0,106 ' + dx.toFixed(2) + ',' + (dy + 84).toFixed(2) + ' ' + dx.toFixed(2) + ',' + (dy + 8).toFixed(2));
+                    rightWall.setAttribute('points', '128,24 128,106 ' + (128 + dx).toFixed(2) + ',' + (dy + 84).toFixed(2) + ' ' + (128 + dx).toFixed(2) + ',' + (dy + 8).toFixed(2));
+                    if (groundShadow) {
+                        var sx = 0.96 + 0.04 * effectiveT;
+                        var sy = 0.94 + 0.06 * effectiveT;
+                        groundShadow.style.transform = 'scale(' + sx.toFixed(3) + ', ' + sy.toFixed(3) + ')';
+                    }
+                    rafId = window.requestAnimationFrame(frame);
+                }
+                rafId = window.requestAnimationFrame(frame);
+            },
+            function stop() {
+                if (rafId) {
+                    window.cancelAnimationFrame(rafId);
+                    rafId = 0;
+                }
+            }
+        );
+    })();
 })();
