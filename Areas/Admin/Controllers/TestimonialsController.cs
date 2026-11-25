@@ -20,17 +20,8 @@ public class TestimonialsController(ITestimonialService testimonialService) : Co
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create(TestimonialVM model, CancellationToken ct)
-    {
-        if (!ModelState.IsValid)
-        {
-            return View(model);
-        }
-
-        await testimonialService.CreateTestimonialAsync(model, ct);
-        this.FlashSuccess("Rəy uğurla əlavə edildi.");
-        return RedirectToAction(nameof(Index));
-    }
+    public Task<IActionResult> Create(TestimonialVM model, CancellationToken ct) =>
+        this.SaveAsync(model, () => testimonialService.CreateTestimonialAsync(model, ct), "Rəy uğurla əlavə edildi.");
 
     [HttpGet]
     public async Task<IActionResult> Edit(int id, CancellationToken ct)
@@ -41,37 +32,11 @@ public class TestimonialsController(ITestimonialService testimonialService) : Co
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(TestimonialVM model, CancellationToken ct)
-    {
-        if (!ModelState.IsValid)
-        {
-            return View(model);
-        }
-
-        var result = await testimonialService.UpdateTestimonialAsync(model, ct);
-        if (result.IsNotFound)
-        {
-            return NotFound();
-        }
-
-        this.FlashSuccess("Rəy uğurla yeniləndi.");
-        return RedirectToAction(nameof(Index));
-    }
+    public Task<IActionResult> Edit(TestimonialVM model, CancellationToken ct) =>
+        this.SaveAsync(model, () => testimonialService.UpdateTestimonialAsync(model, ct), "Rəy uğurla yeniləndi.");
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Delete(int id, CancellationToken ct)
-    {
-        var result = await testimonialService.DeleteTestimonialAsync(id, ct);
-        if (result.Succeeded)
-        {
-            this.FlashSuccess("Rəy uğurla silindi.");
-        }
-        else
-        {
-            this.FlashError(result.Error!);
-        }
-
-        return RedirectToAction(nameof(Index));
-    }
+    public Task<IActionResult> Delete(int id, CancellationToken ct) =>
+        this.DeleteAsync(() => testimonialService.DeleteTestimonialAsync(id, ct), "Rəy uğurla silindi.");
 }

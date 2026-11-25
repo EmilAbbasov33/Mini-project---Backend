@@ -23,23 +23,8 @@ public class RolesController(IRoleService roleService) : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create(RoleVM model)
-    {
-        if (!ModelState.IsValid)
-        {
-            return View(model);
-        }
-
-        var (success, error) = await roleService.CreateRoleAsync(model);
-        if (!success)
-        {
-            ModelState.AddModelError(string.Empty, error ?? "Rol yaradılarkən xəta baş verdi.");
-            return View(model);
-        }
-
-        this.FlashSuccess("Rol uğurla yaradıldı.");
-        return RedirectToAction(nameof(Index));
-    }
+    public Task<IActionResult> Create(RoleVM model) =>
+        this.SaveAsync(model, () => roleService.CreateRoleAsync(model), "Rol uğurla yaradıldı.");
 
     [HttpGet]
     public async Task<IActionResult> Edit(string id)
@@ -59,40 +44,13 @@ public class RolesController(IRoleService roleService) : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(RoleVM model)
-    {
-        if (!ModelState.IsValid)
-        {
-            return View(model);
-        }
-
-        var (success, error) = await roleService.UpdateRoleAsync(model);
-        if (!success)
-        {
-            ModelState.AddModelError(string.Empty, error ?? "Rol yenilənərkən xəta baş verdi.");
-            return View(model);
-        }
-
-        this.FlashSuccess("Rol uğurla yeniləndi.");
-        return RedirectToAction(nameof(Index));
-    }
+    public Task<IActionResult> Edit(RoleVM model) =>
+        this.SaveAsync(model, () => roleService.UpdateRoleAsync(model), "Rol uğurla yeniləndi.");
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Delete(string id)
-    {
-        var (success, error) = await roleService.DeleteRoleAsync(id);
-        if (success)
-        {
-            this.FlashSuccess("Rol uğurla silindi.");
-        }
-        else
-        {
-            this.FlashError(error ?? "Rol silinə bilməz.");
-        }
-
-        return RedirectToAction(nameof(Index));
-    }
+    public Task<IActionResult> Delete(string id) =>
+        this.DeleteAsync(() => roleService.DeleteRoleAsync(id), "Rol uğurla silindi.");
 
     [HttpGet]
     public async Task<IActionResult> Permissions(string id)

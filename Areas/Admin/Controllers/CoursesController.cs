@@ -33,25 +33,12 @@ public class CoursesController(
     [HttpPost]
     [ValidateAntiForgeryToken]
     [Authorize(Policy = Permissions.Courses.Create)]
-    public async Task<IActionResult> Create(CourseVM model, CancellationToken ct)
-    {
-        if (!ModelState.IsValid)
-        {
-            await FillDropdownsAsync(model, ct);
-            return View(model);
-        }
-
-        var result = await courseService.CreateCourseAsync(model, ct);
-        if (!result.Succeeded)
-        {
-            ModelState.AddModelError(string.Empty, result.Error!);
-            await FillDropdownsAsync(model, ct);
-            return View(model);
-        }
-
-        this.FlashSuccess("Kurs uğurla əlavə edildi.");
-        return RedirectToAction(nameof(Index));
-    }
+    public Task<IActionResult> Create(CourseVM model, CancellationToken ct) =>
+        this.SaveAsync(
+            model,
+            () => courseService.CreateCourseAsync(model, ct),
+            "Kurs uğurla əlavə edildi.",
+            reload: () => FillDropdownsAsync(model, ct));
 
     [HttpGet]
     [Authorize(Policy = Permissions.Courses.Edit)]
@@ -69,48 +56,18 @@ public class CoursesController(
     [HttpPost]
     [ValidateAntiForgeryToken]
     [Authorize(Policy = Permissions.Courses.Edit)]
-    public async Task<IActionResult> Edit(CourseVM model, CancellationToken ct)
-    {
-        if (!ModelState.IsValid)
-        {
-            await FillDropdownsAsync(model, ct);
-            return View(model);
-        }
-
-        var result = await courseService.UpdateCourseAsync(model, ct);
-        if (result.IsNotFound)
-        {
-            return NotFound();
-        }
-
-        if (!result.Succeeded)
-        {
-            ModelState.AddModelError(string.Empty, result.Error!);
-            await FillDropdownsAsync(model, ct);
-            return View(model);
-        }
-
-        this.FlashSuccess("Kurs məlumatları uğurla yeniləndi.");
-        return RedirectToAction(nameof(Index));
-    }
+    public Task<IActionResult> Edit(CourseVM model, CancellationToken ct) =>
+        this.SaveAsync(
+            model,
+            () => courseService.UpdateCourseAsync(model, ct),
+            "Kurs məlumatları uğurla yeniləndi.",
+            reload: () => FillDropdownsAsync(model, ct));
 
     [HttpPost]
     [ValidateAntiForgeryToken]
     [Authorize(Policy = Permissions.Courses.Delete)]
-    public async Task<IActionResult> Delete(int id, CancellationToken ct)
-    {
-        var result = await courseService.DeleteCourseAsync(id, ct);
-        if (result.Succeeded)
-        {
-            this.FlashSuccess("Kurs uğurla silindi.");
-        }
-        else
-        {
-            this.FlashError(result.Error!);
-        }
-
-        return RedirectToAction(nameof(Index));
-    }
+    public Task<IActionResult> Delete(int id, CancellationToken ct) =>
+        this.DeleteAsync(() => courseService.DeleteCourseAsync(id, ct), "Kurs uğurla silindi.");
 
     private async Task FillDropdownsAsync(CourseVM model, CancellationToken ct)
     {

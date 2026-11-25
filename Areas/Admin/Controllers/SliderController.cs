@@ -24,27 +24,14 @@ public class SliderController(ISliderService sliderService) : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create(SliderItemVM model, CancellationToken ct)
+    public Task<IActionResult> Create(SliderItemVM model, CancellationToken ct)
     {
         if (model.ImageFile == null)
         {
             ModelState.AddModelError(nameof(model.ImageFile), "Slayd şəkli mütləq seçilməlidir.");
         }
 
-        if (!ModelState.IsValid)
-        {
-            return View(model);
-        }
-
-        var result = await sliderService.CreateAsync(model, ct);
-        if (!result.Succeeded)
-        {
-            ModelState.AddModelError(string.Empty, result.Error!);
-            return View(model);
-        }
-
-        this.FlashSuccess("Slayd uğurla əlavə edildi.");
-        return RedirectToAction(nameof(Index));
+        return this.SaveAsync(model, () => sliderService.CreateAsync(model, ct), "Slayd uğurla əlavə edildi.");
     }
 
     [HttpGet]
@@ -61,38 +48,11 @@ public class SliderController(ISliderService sliderService) : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(SliderItemVM model, CancellationToken ct)
-    {
-        if (!ModelState.IsValid)
-        {
-            return View(model);
-        }
-
-        var result = await sliderService.UpdateAsync(model, ct);
-        if (!result.Succeeded)
-        {
-            ModelState.AddModelError(string.Empty, result.Error!);
-            return View(model);
-        }
-
-        this.FlashSuccess("Slayd uğurla yeniləndi.");
-        return RedirectToAction(nameof(Index));
-    }
+    public Task<IActionResult> Edit(SliderItemVM model, CancellationToken ct) =>
+        this.SaveAsync(model, () => sliderService.UpdateAsync(model, ct), "Slayd uğurla yeniləndi.");
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Delete(int id, CancellationToken ct)
-    {
-        var result = await sliderService.DeleteAsync(id, ct);
-        if (!result.Succeeded)
-        {
-            this.FlashError(result.Error!);
-        }
-        else
-        {
-            this.FlashSuccess("Slayd uğurla silindi.");
-        }
-
-        return RedirectToAction(nameof(Index));
-    }
+    public Task<IActionResult> Delete(int id, CancellationToken ct) =>
+        this.DeleteAsync(() => sliderService.DeleteAsync(id, ct), "Slayd uğurla silindi.");
 }

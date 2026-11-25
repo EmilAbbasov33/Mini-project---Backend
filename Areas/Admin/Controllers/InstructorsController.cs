@@ -20,17 +20,8 @@ public class InstructorsController(IInstructorService instructorService) : Contr
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create(InstructorVM model, CancellationToken ct)
-    {
-        if (!ModelState.IsValid)
-        {
-            return View(model);
-        }
-
-        await instructorService.CreateInstructorAsync(model, ct);
-        this.FlashSuccess("Təlimçi uğurla əlavə edildi.");
-        return RedirectToAction(nameof(Index));
-    }
+    public Task<IActionResult> Create(InstructorVM model, CancellationToken ct) =>
+        this.SaveAsync(model, () => instructorService.CreateInstructorAsync(model, ct), "Təlimçi uğurla əlavə edildi.");
 
     [HttpGet]
     public async Task<IActionResult> Edit(int id, CancellationToken ct)
@@ -41,37 +32,11 @@ public class InstructorsController(IInstructorService instructorService) : Contr
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(InstructorVM model, CancellationToken ct)
-    {
-        if (!ModelState.IsValid)
-        {
-            return View(model);
-        }
-
-        var result = await instructorService.UpdateInstructorAsync(model, ct);
-        if (result.IsNotFound)
-        {
-            return NotFound();
-        }
-
-        this.FlashSuccess("Təlimçi məlumatları uğurla yeniləndi.");
-        return RedirectToAction(nameof(Index));
-    }
+    public Task<IActionResult> Edit(InstructorVM model, CancellationToken ct) =>
+        this.SaveAsync(model, () => instructorService.UpdateInstructorAsync(model, ct), "Təlimçi məlumatları uğurla yeniləndi.");
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Delete(int id, CancellationToken ct)
-    {
-        var result = await instructorService.DeleteInstructorAsync(id, ct);
-        if (result.Succeeded)
-        {
-            this.FlashSuccess("Təlimçi uğurla silindi.");
-        }
-        else
-        {
-            this.FlashError(result.Error!);
-        }
-
-        return RedirectToAction(nameof(Index));
-    }
+    public Task<IActionResult> Delete(int id, CancellationToken ct) =>
+        this.DeleteAsync(() => instructorService.DeleteInstructorAsync(id, ct), "Təlimçi uğurla silindi.");
 }

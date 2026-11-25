@@ -24,23 +24,8 @@ public class FeaturesController(IFeatureCardService featureService) : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create(FeatureCardVM model, CancellationToken ct)
-    {
-        if (!ModelState.IsValid)
-        {
-            return View(model);
-        }
-
-        var result = await featureService.CreateAsync(model, ct);
-        if (!result.Succeeded)
-        {
-            ModelState.AddModelError(string.Empty, result.Error!);
-            return View(model);
-        }
-
-        this.FlashSuccess("Üstünlük kartı uğurla əlavə edildi.");
-        return RedirectToAction(nameof(Index));
-    }
+    public Task<IActionResult> Create(FeatureCardVM model, CancellationToken ct) =>
+        this.SaveAsync(model, () => featureService.CreateAsync(model, ct), "Üstünlük kartı uğurla əlavə edildi.");
 
     [HttpGet]
     public async Task<IActionResult> Edit(int id, CancellationToken ct)
@@ -56,38 +41,11 @@ public class FeaturesController(IFeatureCardService featureService) : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(FeatureCardVM model, CancellationToken ct)
-    {
-        if (!ModelState.IsValid)
-        {
-            return View(model);
-        }
-
-        var result = await featureService.UpdateAsync(model, ct);
-        if (!result.Succeeded)
-        {
-            ModelState.AddModelError(string.Empty, result.Error!);
-            return View(model);
-        }
-
-        this.FlashSuccess("Üstünlük kartı uğurla yeniləndi.");
-        return RedirectToAction(nameof(Index));
-    }
+    public Task<IActionResult> Edit(FeatureCardVM model, CancellationToken ct) =>
+        this.SaveAsync(model, () => featureService.UpdateAsync(model, ct), "Üstünlük kartı uğurla yeniləndi.");
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Delete(int id, CancellationToken ct)
-    {
-        var result = await featureService.DeleteAsync(id, ct);
-        if (!result.Succeeded)
-        {
-            this.FlashError(result.Error!);
-        }
-        else
-        {
-            this.FlashSuccess("Üstünlük kartı uğurla silindi.");
-        }
-
-        return RedirectToAction(nameof(Index));
-    }
+    public Task<IActionResult> Delete(int id, CancellationToken ct) =>
+        this.DeleteAsync(() => featureService.DeleteAsync(id, ct), "Üstünlük kartı uğurla silindi.");
 }

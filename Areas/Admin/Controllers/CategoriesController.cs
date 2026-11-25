@@ -20,17 +20,8 @@ public class CategoriesController(ICategoryService categoryService) : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create(CategoryVM model, CancellationToken ct)
-    {
-        if (!ModelState.IsValid)
-        {
-            return View(model);
-        }
-
-        await categoryService.CreateCategoryAsync(model, ct);
-        this.FlashSuccess("Kateqoriya uğurla əlavə edildi.");
-        return RedirectToAction(nameof(Index));
-    }
+    public Task<IActionResult> Create(CategoryVM model, CancellationToken ct) =>
+        this.SaveAsync(model, () => categoryService.CreateCategoryAsync(model, ct), "Kateqoriya uğurla əlavə edildi.");
 
     [HttpGet]
     public async Task<IActionResult> Edit(int id, CancellationToken ct)
@@ -41,37 +32,11 @@ public class CategoriesController(ICategoryService categoryService) : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(CategoryVM model, CancellationToken ct)
-    {
-        if (!ModelState.IsValid)
-        {
-            return View(model);
-        }
-
-        var result = await categoryService.UpdateCategoryAsync(model, ct);
-        if (result.IsNotFound)
-        {
-            return NotFound();
-        }
-
-        this.FlashSuccess("Kateqoriya uğurla yeniləndi.");
-        return RedirectToAction(nameof(Index));
-    }
+    public Task<IActionResult> Edit(CategoryVM model, CancellationToken ct) =>
+        this.SaveAsync(model, () => categoryService.UpdateCategoryAsync(model, ct), "Kateqoriya uğurla yeniləndi.");
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Delete(int id, CancellationToken ct)
-    {
-        var result = await categoryService.DeleteCategoryAsync(id, ct);
-        if (result.Succeeded)
-        {
-            this.FlashSuccess("Kateqoriya uğurla silindi.");
-        }
-        else
-        {
-            this.FlashError(result.Error!);
-        }
-
-        return RedirectToAction(nameof(Index));
-    }
+    public Task<IActionResult> Delete(int id, CancellationToken ct) =>
+        this.DeleteAsync(() => categoryService.DeleteCategoryAsync(id, ct), "Kateqoriya uğurla silindi.");
 }

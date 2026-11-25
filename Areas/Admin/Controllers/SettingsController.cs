@@ -19,21 +19,10 @@ public class SettingsController(ISiteSettingsService settingsService) : Controll
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(SiteSettingVM model, CancellationToken ct)
-    {
-        if (!ModelState.IsValid)
-        {
-            return View(model);
-        }
-
-        var result = await settingsService.UpdateAsync(model, ct);
-        if (!result.Succeeded)
-        {
-            ModelState.AddModelError(string.Empty, result.Error!);
-            return View(model);
-        }
-
-        this.FlashSuccess("Sayt ayarları uğurla yeniləndi.");
-        return RedirectToAction(nameof(Edit));
-    }
+    public Task<IActionResult> Edit(SiteSettingVM model, CancellationToken ct) =>
+        this.SaveAsync(
+            model,
+            () => settingsService.UpdateAsync(model, ct),
+            "Sayt ayarları uğurla yeniləndi.",
+            redirectAction: nameof(Edit));
 }
