@@ -11,34 +11,50 @@ public class EnrollmentService(AppDbContext context) : IEnrollmentService
 
     public async Task<OperationResult> EnrollUserAsync(int courseId, string userId, CancellationToken ct = default)
     {
+        var validation = await ValidateEnrollmentAsync(courseId, userId, ct);
+        if (!validation.Succeeded) return validation;
+
+        await using var transaction = await context.Database.BeginTransactionAsync(ct);
+        if (!await TryInsertEnrollmentAsync(courseId, userId, ct))
+        {
+            return OperationResult.Failure(AlreadyEnrolledMessage);
+        }
+
+        // Atomic increment in SQL, so concurrent enrollments never lose an update.
+        await context.Courses
+            .Where(c => c.Id == courseId)
+            .ExecuteUpdateAsync(s => s.SetProperty(c => c.StudentCount, c => c.StudentCount + 1), ct);
+
+        await transaction.CommitAsync(ct);
+        return OperationResult.Success();
+    }
+
+    private async Task<OperationResult> ValidateEnrollmentAsync(int courseId, string userId, CancellationToken ct)
+    {
         var course = await context.Courses
             .Include(c => c.Category)
             .AsNoTracking()
             .FirstOrDefaultAsync(c => c.Id == courseId, ct);
 
         if (course == null)
-        {
             return OperationResult.NotFound("Kurs tapılmadı.");
-        }
 
         if (!course.IsPublished || (course.Category != null && !course.Category.IsActive))
-        {
             return OperationResult.Failure("Bu kurs hazırda qeydiyyat üçün açıq deyil.");
-        }
 
-        var isAlreadyEnrolled = await context.Enrollments
-            .AnyAsync(e => e.CourseId == courseId && e.AppUserId == userId, ct);
-
-        if (isAlreadyEnrolled)
-        {
+        if (await IsUserEnrolledAsync(courseId, userId, ct))
             return OperationResult.Failure(AlreadyEnrolledMessage);
-        }
 
-        await using var transaction = await context.Database.BeginTransactionAsync(ct);
+        return OperationResult.Success();
+    }
+
+    private async Task<bool> TryInsertEnrollmentAsync(int courseId, string userId, CancellationToken ct)
+    {
         try
         {
             context.Enrollments.Add(new Enrollment { CourseId = courseId, AppUserId = userId });
             await context.SaveChangesAsync(ct);
+            return true;
         }
         catch (DbUpdateException)
         {
@@ -49,19 +65,11 @@ public class EnrollmentService(AppDbContext context) : IEnrollmentService
             // Anything else (e.g. the course was deleted meanwhile) is a real error.
             if (await IsUserEnrolledAsync(courseId, userId, ct))
             {
-                return OperationResult.Failure(AlreadyEnrolledMessage);
+                return false;
             }
 
             throw;
         }
-
-        // Atomic increment in SQL, so concurrent enrollments never lose an update.
-        await context.Courses
-            .Where(c => c.Id == courseId)
-            .ExecuteUpdateAsync(s => s.SetProperty(c => c.StudentCount, c => c.StudentCount + 1), ct);
-
-        await transaction.CommitAsync(ct);
-        return OperationResult.Success();
     }
 
     public async Task<bool> IsUserEnrolledAsync(int courseId, string userId, CancellationToken ct = default)

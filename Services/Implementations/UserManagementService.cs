@@ -66,27 +66,30 @@ public class UserManagementService(
         var user = await userManager.FindByIdAsync(userId);
         if (user == null) return OperationResult.NotFound("İstifadəçi tapılmadı.");
 
-        if (userManager.GetUserId(actor) == user.Id)
-        {
-            return OperationResult.Failure("Öz rollarınızı dəyişə bilməzsiniz.");
-        }
-
-        var existingRoles = await roleManager.Roles.Select(r => r.Name!).ToListAsync();
         var desired = selectedRoles.Where(r => !string.IsNullOrWhiteSpace(r)).ToHashSet();
-        if (!desired.IsSubsetOf(existingRoles))
-        {
-            return OperationResult.Failure("Seçilmiş rollardan biri mövcud deyil.");
-        }
-
         var current = (await userManager.GetRolesAsync(user)).ToHashSet();
         var toRemove = current.Except(desired).ToList();
         var toAdd = desired.Except(current).ToList();
 
+        var validation = await ValidateRoleUpdateAsync(user, desired, toRemove, toAdd, actor);
+        if (!validation.Succeeded) return validation;
+
+        return await ApplyRoleUpdateAsync(user, toRemove, toAdd);
+    }
+
+    private async Task<OperationResult> ValidateRoleUpdateAsync(
+        AppUser user, HashSet<string> desired, List<string> toRemove, List<string> toAdd, ClaimsPrincipal actor)
+    {
+        if (userManager.GetUserId(actor) == user.Id)
+            return OperationResult.Failure("Öz rollarınızı dəyişə bilməzsiniz.");
+
+        var existingRoles = await roleManager.Roles.Select(r => r.Name!).ToListAsync();
+        if (!desired.IsSubsetOf(existingRoles))
+            return OperationResult.Failure("Seçilmiş rollardan biri mövcud deyil.");
+
         var touchesSuperAdmin = toRemove.Contains(nameof(Roles.SuperAdmin)) || toAdd.Contains(nameof(Roles.SuperAdmin));
         if (touchesSuperAdmin && !actor.IsInRole(nameof(Roles.SuperAdmin)))
-        {
             return OperationResult.Failure("SuperAdmin rolunu yalnız SuperAdmin təyin edə və ya geri ala bilər.");
-        }
 
         var changedRolePermissions = await context.RoleClaims
             .Where(c => c.ClaimType == AppClaimTypes.Permission)
@@ -95,16 +98,17 @@ public class UserManagementService(
             .Select(x => x.ClaimValue!)
             .ToListAsync();
         if (!actor.CanDelegate(changedRolePermissions))
-        {
             return OperationResult.Failure("Sizdə olmayan icazələri daşıyan rolu təyin edə və ya geri ala bilməzsiniz.");
-        }
 
         if (toRemove.Contains(nameof(Roles.SuperAdmin)) &&
             (await userManager.GetUsersInRoleAsync(nameof(Roles.SuperAdmin))).Count <= 1)
-        {
             return OperationResult.Failure("Sistemdə ən azı bir SuperAdmin qalmalıdır.");
-        }
 
+        return OperationResult.Success();
+    }
+
+    private async Task<OperationResult> ApplyRoleUpdateAsync(AppUser user, List<string> toRemove, List<string> toAdd)
+    {
         await using var transaction = await context.Database.BeginTransactionAsync();
 
         var result = await userManager.RemoveFromRolesAsync(user, toRemove);
@@ -113,10 +117,7 @@ public class UserManagementService(
             result = await userManager.AddToRolesAsync(user, toAdd);
         }
 
-        if (!result.Succeeded)
-        {
-            return result.ToOperationResult();
-        }
+        if (!result.Succeeded) return result.ToOperationResult();
 
         // Invalidate existing sessions so the new roles take effect on the user's next request.
         await userManager.UpdateSecurityStampAsync(user);

@@ -144,30 +144,38 @@ public class RoleService(
         var role = await roleManager.FindByIdAsync(roleId);
         if (role == null) return OperationResult.NotFound("Rol tapılmadı.");
 
-        if (role.Name == nameof(Roles.SuperAdmin))
-        {
-            return OperationResult.Failure("SuperAdmin rolu bütün icazələrə avtomatik malikdir və dəyişdirilə bilməz.");
-        }
-
-        if (!actor.IsInRole(nameof(Roles.SuperAdmin)) && actor.IsInRole(role.Name!))
-        {
-            return OperationResult.Failure("Özünüzün aid olduğunuz rolun icazələrini dəyişə bilməzsiniz.");
-        }
-
         var knownPermissions = Permissions.GetAllPermissions().ToHashSet();
         var desired = selectedPermissions.Where(knownPermissions.Contains).ToHashSet();
-
         var current = (await roleManager.GetClaimsAsync(role))
             .Where(c => c.Type == AppClaimTypes.Permission)
             .ToList();
 
+        var validation = ValidatePermissionUpdate(role, desired, current, actor);
+        if (!validation.Succeeded) return validation;
+
+        return await ApplyPermissionUpdateAsync(role, desired, current);
+    }
+
+    private static OperationResult ValidatePermissionUpdate(
+        AppRole role, HashSet<string> desired, List<Claim> current, ClaimsPrincipal actor)
+    {
+        if (role.Name == nameof(Roles.SuperAdmin))
+            return OperationResult.Failure("SuperAdmin rolu bütün icazələrə avtomatik malikdir və dəyişdirilə bilməz.");
+
+        if (!actor.IsInRole(nameof(Roles.SuperAdmin)) && actor.IsInRole(role.Name!))
+            return OperationResult.Failure("Özünüzün aid olduğunuz rolun icazələrini dəyişə bilməzsiniz.");
+
         var changed = desired.ToHashSet();
         changed.SymmetricExceptWith(current.Select(c => c.Value));
         if (!actor.CanDelegate(changed))
-        {
             return OperationResult.Failure("Yalnız özünüzə məxsus icazələri verə və ya geri ala bilərsiniz.");
-        }
 
+        return OperationResult.Success();
+    }
+
+    private async Task<OperationResult> ApplyPermissionUpdateAsync(
+        AppRole role, HashSet<string> desired, List<Claim> current)
+    {
         await using var transaction = await context.Database.BeginTransactionAsync();
 
         foreach (var claim in current.Where(c => !desired.Contains(c.Value)))
