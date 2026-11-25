@@ -41,7 +41,7 @@ public class ContactService(AppDbContext context) : IContactService
 
     public async Task<bool> DeleteMessageAsync(int id, CancellationToken ct = default)
     {
-        var message = await context.ContactMessages.FirstOrDefaultAsync(m => m.Id == id, ct);
+        var message = await context.ContactMessages.FindAsync([id], ct);
         if (message == null) return false;
 
         context.ContactMessages.Remove(message);

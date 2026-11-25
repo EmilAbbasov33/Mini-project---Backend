@@ -27,7 +27,7 @@ public class CategoriesController(ICategoryService categoryService) : Controller
     public async Task<IActionResult> Edit(int id, CancellationToken ct)
     {
         var entity = await categoryService.GetCategoryByIdAsync(id, ct);
-        return entity == null ? NotFound() : View(entity.ToViewModel());
+        return entity is null ? NotFound() : View(entity.ToViewModel());
     }
 
     [HttpPost]

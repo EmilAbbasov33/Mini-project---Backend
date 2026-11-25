@@ -28,7 +28,7 @@
             <!-- Main Content -->
             <div class="col-lg-8">
                 <div class="mb-5 overflow-hidden rounded-3 shadow-sm">
-                    <img class="img-fluid w-100" style="max-height: 450px; object-fit: cover;" src="~/@(string.IsNullOrEmpty(Model.Course.ImageUrl) ? "img/course-1.jpg" : Model.Course.ImageUrl)" alt="@Model.Course.Title">
+                    <img class="img-fluid w-100" style="max-height: 450px; object-fit: cover;" src="~/@Model.Course.ImageUrl.ImageOrDefault("img/course-1.jpg")" alt="@Model.Course.Title">
                 </div>
 
                 <div class="mb-4">
@@ -54,7 +54,7 @@
                     <div class="card border-0 shadow-sm p-4 rounded-3 mb-5">
                         <h4 class="mb-4">Təlimçi</h4>
                         <div class="d-flex align-items-center">
-                            <img class="rounded-circle me-4 shadow-sm" style="width: 100px; height: 100px; object-fit: cover;" src="~/@(string.IsNullOrEmpty(Model.Course.Instructor.ImageUrl) ? "img/team-1.jpg" : Model.Course.Instructor.ImageUrl)" alt="@Model.Course.Instructor.FullName">
+                            <img class="rounded-circle me-4 shadow-sm" style="width: 100px; height: 100px; object-fit: cover;" src="~/@Model.Course.Instructor.ImageUrl.ImageOrDefault("img/team-1.jpg")" alt="@Model.Course.Instructor.FullName">
                             <div>
                                 <h5 class="mb-1">@Model.Course.Instructor.FullName</h5>
                                 <p class="text-primary font-weight-bold mb-2">@Model.Course.Instructor.Designation</p>
@@ -142,7 +142,7 @@
                     <div class="col-lg-4 col-md-6 mb-4">
                         <div class="course-item bg-light shadow-sm rounded-3 overflow-hidden">
                             <div class="position-relative overflow-hidden" style="height: 180px;">
-                                <img class="img-fluid w-100 h-100" style="object-fit: cover;" src="~/@(string.IsNullOrEmpty(rc.ImageUrl) ? "img/course-1.jpg" : rc.ImageUrl)" alt="@rc.Title">
+                                <img class="img-fluid w-100 h-100" style="object-fit: cover;" src="~/@rc.ImageUrl.ImageOrDefault("img/course-1.jpg")" alt="@rc.Title">
                             </div>
                             <div class="p-3 text-center">
                                 <h4 class="text-primary mb-1">₼@rc.Price.ToString("0.00")</h4>

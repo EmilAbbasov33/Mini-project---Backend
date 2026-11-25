@@ -42,7 +42,7 @@ public class CategoryService(AppDbContext context) : ICategoryService
 
     public async Task<OperationResult> UpdateCategoryAsync(CategoryVM model, CancellationToken ct = default)
     {
-        var category = await context.Categories.FirstOrDefaultAsync(c => c.Id == model.Id, ct);
+        var category = await context.Categories.FindAsync([model.Id], ct);
         if (category == null) return OperationResult.NotFound("Kateqoriya tapılmadı.");
 
         model.ApplyTo(category);
@@ -53,7 +53,7 @@ public class CategoryService(AppDbContext context) : ICategoryService
 
     public async Task<OperationResult> DeleteCategoryAsync(int id, CancellationToken ct = default)
     {
-        var category = await context.Categories.FirstOrDefaultAsync(c => c.Id == id, ct);
+        var category = await context.Categories.FindAsync([id], ct);
         if (category == null || await context.Courses.AnyAsync(c => c.CategoryId == id, ct))
         {
             return OperationResult.Failure("Kateqoriya silinə bilməz (daxilində kurslar mövcuddur və ya tapılmadı).");

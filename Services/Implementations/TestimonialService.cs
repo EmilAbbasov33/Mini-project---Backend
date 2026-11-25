@@ -38,7 +38,7 @@ public class TestimonialService(AppDbContext context, IFileService fileService) 
 
     public async Task<OperationResult> UpdateTestimonialAsync(TestimonialVM model, CancellationToken ct = default)
     {
-        var testimonial = await context.Testimonials.FirstOrDefaultAsync(t => t.Id == model.Id, ct);
+        var testimonial = await context.Testimonials.FindAsync([model.Id], ct);
         if (testimonial == null) return OperationResult.NotFound("Rəy tapılmadı.");
 
         model.ApplyTo(testimonial);
@@ -50,7 +50,7 @@ public class TestimonialService(AppDbContext context, IFileService fileService) 
 
     public async Task<OperationResult> DeleteTestimonialAsync(int id, CancellationToken ct = default)
     {
-        var testimonial = await context.Testimonials.FirstOrDefaultAsync(t => t.Id == id, ct);
+        var testimonial = await context.Testimonials.FindAsync([id], ct);
         if (testimonial == null) return OperationResult.NotFound("Rəy tapılmadı.");
 
         context.Testimonials.Remove(testimonial);

@@ -39,7 +39,7 @@
                             <tr>
                                 <td>@(count++)</td>
                                 <td>
-                                    <img src="~/@(string.IsNullOrEmpty(test.ImageUrl) ? "img/testimonial-1.jpg" : test.ImageUrl)"
+                                    <img src="~/@test.ImageUrl.ImageOrDefault("img/testimonial-1.jpg")"
                                          alt="@test.ClientName" class="rounded-circle shadow-sm" style="width: 45px; height: 45px; object-fit: cover;">
                                 </td>
                                 <td class="fw-bold">@test.ClientName</td>

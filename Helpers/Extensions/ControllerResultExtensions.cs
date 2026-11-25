@@ -33,7 +33,7 @@ public static class ControllerResultExtensions
 
         if (!result.Succeeded)
         {
-            controller.ModelState.AddModelError(string.Empty, result.Error ?? string.Empty);
+            controller.ModelState.AddModelError(string.Empty, result.ErrorMessage);
             if (reload != null)
             {
                 await reload();
@@ -59,7 +59,7 @@ public static class ControllerResultExtensions
         }
         else
         {
-            controller.FlashError(result.Error ?? string.Empty);
+            controller.FlashError(result.ErrorMessage);
         }
 
         return controller.RedirectToAction(redirectAction);

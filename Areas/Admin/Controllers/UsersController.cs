@@ -19,9 +19,7 @@ public class UsersController(IUserManagementService userService) : Controller
     public async Task<IActionResult> ManageRoles(string id)
     {
         var model = await userService.GetUserRolesForManagementAsync(id);
-        if (model == null) return NotFound();
-
-        return View(model);
+        return model is null ? NotFound() : View(model);
     }
 
     [HttpPost]

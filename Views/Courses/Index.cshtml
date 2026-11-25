@@ -71,7 +71,7 @@
                     <div class="col-lg-4 col-md-6 wow fadeInUp" data-wow-delay="0.1s">
                         <div class="course-item bg-light shadow-sm rounded-3 overflow-hidden h-100 d-flex flex-column">
                             <div class="position-relative overflow-hidden" style="height: 220px;">
-                                <img class="img-fluid w-100 h-100" style="object-fit: cover;" src="~/@(string.IsNullOrEmpty(course.ImageUrl) ? "img/course-1.jpg" : course.ImageUrl)" alt="@course.Title">
+                                <img class="img-fluid w-100 h-100" style="object-fit: cover;" src="~/@course.ImageUrl.ImageOrDefault("img/course-1.jpg")" alt="@course.Title">
                                 <div class="w-100 d-flex justify-content-center position-absolute bottom-0 start-0 mb-4">
                                     <a asp-action="Details" asp-route-id="@course.Id" class="flex-shrink-0 btn btn-sm btn-primary px-3 border-end" style="border-radius: 30px 0 0 30px;">Ətraflı Oxu</a>
                                     <a asp-action="Details" asp-route-id="@course.Id" class="flex-shrink-0 btn btn-sm btn-primary px-3" style="border-radius: 0 30px 30px 0;">Qoşul</a>

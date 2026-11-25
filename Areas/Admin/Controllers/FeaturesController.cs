@@ -31,12 +31,7 @@ public class FeaturesController(IFeatureCardService featureService) : Controller
     public async Task<IActionResult> Edit(int id, CancellationToken ct)
     {
         var item = await featureService.GetByIdAsync(id, ct);
-        if (item == null)
-        {
-            return NotFound();
-        }
-
-        return View(item.ToViewModel());
+        return item is null ? NotFound() : View(item.ToViewModel());
     }
 
     [HttpPost]

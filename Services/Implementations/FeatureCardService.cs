@@ -38,7 +38,7 @@ public class FeatureCardService(AppDbContext context) : IFeatureCardService
 
     public async Task<OperationResult> UpdateAsync(FeatureCardVM model, CancellationToken ct = default)
     {
-        var card = await context.FeatureCards.FirstOrDefaultAsync(f => f.Id == model.Id, ct);
+        var card = await context.FeatureCards.FindAsync([model.Id], ct);
         if (card == null)
         {
             return OperationResult.NotFound("Üstünlük kartı tapılmadı.");
@@ -51,7 +51,7 @@ public class FeatureCardService(AppDbContext context) : IFeatureCardService
 
     public async Task<OperationResult> DeleteAsync(int id, CancellationToken ct = default)
     {
-        var card = await context.FeatureCards.FirstOrDefaultAsync(f => f.Id == id, ct);
+        var card = await context.FeatureCards.FindAsync([id], ct);
         if (card == null)
         {
             return OperationResult.NotFound("Üstünlük kartı tapılmadı.");

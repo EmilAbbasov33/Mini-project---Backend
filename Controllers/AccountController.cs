@@ -31,7 +31,7 @@ public class AccountController(IAccountService accountService) : Controller
         var result = await accountService.LoginAsync(model);
         if (!result.Succeeded)
         {
-            ModelState.AddModelError(string.Empty, result.Error!);
+            ModelState.AddModelError(string.Empty, result.ErrorMessage);
             return View(model);
         }
 

@@ -44,7 +44,7 @@ public class InstructorService(AppDbContext context, IFileService fileService) :
 
     public async Task<OperationResult> UpdateInstructorAsync(InstructorVM model, CancellationToken ct = default)
     {
-        var instructor = await context.Instructors.FirstOrDefaultAsync(i => i.Id == model.Id, ct);
+        var instructor = await context.Instructors.FindAsync([model.Id], ct);
         if (instructor == null) return OperationResult.NotFound("Təlimçi tapılmadı.");
 
         model.ApplyTo(instructor);
@@ -56,7 +56,7 @@ public class InstructorService(AppDbContext context, IFileService fileService) :
 
     public async Task<OperationResult> DeleteInstructorAsync(int id, CancellationToken ct = default)
     {
-        var instructor = await context.Instructors.FirstOrDefaultAsync(i => i.Id == id, ct);
+        var instructor = await context.Instructors.FindAsync([id], ct);
         if (instructor == null || await context.Courses.AnyAsync(c => c.InstructorId == id, ct))
         {
             return OperationResult.Failure("Təlimçi silinə bilməz (təyin olunmuş kurslar mövcuddur və ya tapılmadı).");

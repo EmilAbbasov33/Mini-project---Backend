@@ -47,7 +47,7 @@ public class SliderService(AppDbContext context, IFileService fileService) : ISl
 
     public async Task<OperationResult> UpdateAsync(SliderItemVM model, CancellationToken ct = default)
     {
-        var item = await context.SliderItems.FirstOrDefaultAsync(s => s.Id == model.Id, ct);
+        var item = await context.SliderItems.FindAsync([model.Id], ct);
         if (item == null)
         {
             return OperationResult.NotFound("Slayd tapılmadı.");
@@ -62,7 +62,7 @@ public class SliderService(AppDbContext context, IFileService fileService) : ISl
 
     public async Task<OperationResult> DeleteAsync(int id, CancellationToken ct = default)
     {
-        var item = await context.SliderItems.FirstOrDefaultAsync(s => s.Id == id, ct);
+        var item = await context.SliderItems.FindAsync([id], ct);
         if (item == null)
         {
             return OperationResult.NotFound("Slayd tapılmadı.");

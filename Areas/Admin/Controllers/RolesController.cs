@@ -30,16 +30,9 @@ public class RolesController(IRoleService roleService) : Controller
     public async Task<IActionResult> Edit(string id)
     {
         var role = await roleService.GetRoleByIdAsync(id);
-        if (role == null) return NotFound();
-
-        var model = new RoleVM
-        {
-            Id = role.Id,
-            Name = role.Name,
-            Description = role.Description
-        };
-
-        return View(model);
+        return role is null
+            ? NotFound()
+            : View(new RoleVM { Id = role.Id, Name = role.Name, Description = role.Description });
     }
 
     [HttpPost]
@@ -56,9 +49,7 @@ public class RolesController(IRoleService roleService) : Controller
     public async Task<IActionResult> Permissions(string id)
     {
         var model = await roleService.GetRolePermissionsAsync(id);
-        if (model == null) return NotFound();
-
-        return View(model);
+        return model is null ? NotFound() : View(model);
     }
 
     [HttpPost]

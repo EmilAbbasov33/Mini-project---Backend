@@ -91,7 +91,7 @@ public class CourseService(AppDbContext context, IFileService fileService) : ICo
 
     public async Task<OperationResult> UpdateCourseAsync(CourseVM model, CancellationToken ct = default)
     {
-        var course = await context.Courses.FirstOrDefaultAsync(c => c.Id == model.Id, ct);
+        var course = await context.Courses.FindAsync([model.Id], ct);
         if (course == null) return OperationResult.NotFound("Kurs tapılmadı.");
 
         var referenceError = await ValidateReferencesAsync(model, ct);
@@ -106,7 +106,7 @@ public class CourseService(AppDbContext context, IFileService fileService) : ICo
 
     public async Task<OperationResult> DeleteCourseAsync(int id, CancellationToken ct = default)
     {
-        var course = await context.Courses.FirstOrDefaultAsync(c => c.Id == id, ct);
+        var course = await context.Courses.FindAsync([id], ct);
         if (course == null) return OperationResult.NotFound("Kurs tapılmadı.");
 
         context.Courses.Remove(course);

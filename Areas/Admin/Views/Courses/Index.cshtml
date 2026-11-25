@@ -50,7 +50,7 @@
                             <tr>
                                 <td>@(count++)</td>
                                 <td>
-                                    <img src="~/@(string.IsNullOrEmpty(course.ImageUrl) ? "img/course-1.jpg" : course.ImageUrl)"
+                                    <img src="~/@course.ImageUrl.ImageOrDefault("img/course-1.jpg")"
                                          alt="@course.Title" class="rounded shadow-sm" style="width: 55px; height: 40px; object-fit: cover;">
                                 </td>
                                 <td class="fw-bold">

@@ -73,7 +73,7 @@ public class CoursesController(
         }
         else
         {
-            this.FlashError(result.Error!);
+            this.FlashError(result.ErrorMessage);
         }
 
         return RedirectToAction(nameof(Details), new { id = courseId });

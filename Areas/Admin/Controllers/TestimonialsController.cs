@@ -27,7 +27,7 @@ public class TestimonialsController(ITestimonialService testimonialService) : Co
     public async Task<IActionResult> Edit(int id, CancellationToken ct)
     {
         var entity = await testimonialService.GetTestimonialByIdAsync(id, ct);
-        return entity == null ? NotFound() : View(entity.ToViewModel());
+        return entity is null ? NotFound() : View(entity.ToViewModel());
     }
 
     [HttpPost]

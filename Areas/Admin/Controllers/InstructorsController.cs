@@ -27,7 +27,7 @@ public class InstructorsController(IInstructorService instructorService) : Contr
     public async Task<IActionResult> Edit(int id, CancellationToken ct)
     {
         var entity = await instructorService.GetInstructorByIdAsync(id, ct);
-        return entity == null ? NotFound() : View(entity.ToViewModel());
+        return entity is null ? NotFound() : View(entity.ToViewModel());
     }
 
     [HttpPost]
