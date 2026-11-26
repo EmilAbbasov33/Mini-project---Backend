@@ -1,5 +1,3 @@
-using Microsoft.EntityFrameworkCore;
-
 namespace ElearningMvc.Helpers.Results;
 
 /// <summary>Page metadata, independent of the item type, so one pager partial fits every list.</summary>

@@ -38,28 +38,8 @@ public class DashboardController(IDashboardService dashboardService, AppDbContex
             .ThenByDescending(x => x.Day)
             .FirstOrDefault();
 
-        var daysInMonth = DateTime.DaysInMonth(now.Year, now.Month);
-        var monthMaxCount = monthDailyCounts.Select(x => x.Count).DefaultIfEmpty(0).Max();
-        var monthDayLookup = monthDailyCounts.ToDictionary(x => x.Day.Day, x => x.Count);
-        var startOffset = Math.Min(((int)monthStart.DayOfWeek + 6) % 7, 35 - daysInMonth);
-        var calendarLevels = new List<int>(35);
-        for (var slot = 0; slot < 35; slot++)
-        {
-            var dayNum = slot - startOffset + 1;
-            if (dayNum < 1 || dayNum > daysInMonth)
-            {
-                calendarLevels.Add(-1);
-            }
-            else
-            {
-                var cnt = monthDayLookup.GetValueOrDefault(dayNum, 0);
-                var lvl = (cnt <= 0 || monthMaxCount <= 0)
-                    ? 0
-                    : Math.Clamp((int)Math.Ceiling(cnt * 4.0 / monthMaxCount), 1, 4);
-                calendarLevels.Add(lvl);
-            }
-        }
-        var todayCell = startOffset + now.Day - 1;
+        var (calendarLevels, todayCell) = BuildCalendar(
+            now, monthStart, monthDailyCounts.ToDictionary(x => x.Day.Day, x => x.Count));
 
         var topCourseThisMonth = await context.Enrollments
             .Where(e => e.EnrolledAt >= monthStart && e.Course != null)
@@ -132,36 +112,11 @@ public class DashboardController(IDashboardService dashboardService, AppDbContex
             return new HeatmapRowVM(c.Id, c.Title, counts.Sum(), counts);
         }).ToList();
 
-        var attention = new List<DashboardAttentionItemVM>();
-        if (stats.UnreadMessages > 0)
-        {
-            var ageText = oldestUnreadDays is > 0
-                ? $" Ən köhnəsi {oldestUnreadDays} gündür açılmayıb."
-                : string.Empty;
-            attention.Add(new DashboardAttentionItemVM(
-                $"{stats.UnreadMessages} müraciət cavab gözləyir.{ageText}",
-                "Müraciətlər",
-                Url.Action("Index", "Messages", new { area = "Admin" })!,
-                IsUrgent: true));
-        }
-
-        foreach (var cat in emptyCategories.Take(2))
-        {
-            attention.Add(new DashboardAttentionItemVM(
-                $"{cat.Name} kateqoriyasında hələ kurs yoxdur, saytda boş görünür.",
-                "Kurs əlavə et",
-                Url.Action("Create", "Courses", new { area = "Admin" })!,
-                IsUrgent: false));
-        }
-
-        foreach (var ins in idleInstructors.Take(2))
-        {
-            attention.Add(new DashboardAttentionItemVM(
-                $"{ins.FullName} heç bir kursa bağlı deyil.",
-                "Təlimçini aç",
-                Url.Action("Edit", "Instructors", new { area = "Admin", id = ins.Id })!,
-                IsUrgent: false));
-        }
+        var attention = BuildAttentionItems(
+            stats.UnreadMessages,
+            oldestUnreadDays,
+            emptyCategories.Take(2).Select(c => c.Name),
+            idleInstructors.Take(2).Select(i => (i.Id, i.FullName)));
 
         var vm = new AdminDashboardVM
         {
@@ -199,5 +154,61 @@ public class DashboardController(IDashboardService dashboardService, AppDbContex
             }));
 
         return View(vm);
+    }
+
+    /// <summary>
+    /// 35-cell (5 weeks, Monday first) activity calendar of the current month.
+    /// Each cell is -1 outside the month, 0 for no enrollments, otherwise 1-4 relative to the busiest day.
+    /// </summary>
+    private static (List<int> Levels, int TodayCell) BuildCalendar(
+        DateTime now, DateTime monthStart, Dictionary<int, int> countsByDay)
+    {
+        const int cells = 35;
+        var daysInMonth = DateTime.DaysInMonth(now.Year, now.Month);
+        var maxCount = countsByDay.Values.DefaultIfEmpty(0).Max();
+        var startOffset = Math.Min(((int)monthStart.DayOfWeek + 6) % 7, cells - daysInMonth);
+
+        var levels = Enumerable.Range(0, cells).Select(slot =>
+        {
+            var day = slot - startOffset + 1;
+            if (day < 1 || day > daysInMonth) return -1;
+
+            var count = countsByDay.GetValueOrDefault(day);
+            return count <= 0 || maxCount <= 0 ? 0 : Math.Clamp((int)Math.Ceiling(count * 4.0 / maxCount), 1, 4);
+        }).ToList();
+
+        return (levels, startOffset + now.Day - 1);
+    }
+
+    private List<DashboardAttentionItemVM> BuildAttentionItems(
+        int unreadMessages,
+        int? oldestUnreadDays,
+        IEnumerable<string> emptyCategoryNames,
+        IEnumerable<(int Id, string FullName)> idleInstructors)
+    {
+        var items = new List<DashboardAttentionItemVM>();
+        if (unreadMessages > 0)
+        {
+            var ageText = oldestUnreadDays is > 0 ? $" Ən köhnəsi {oldestUnreadDays} gündür açılmayıb." : string.Empty;
+            items.Add(new DashboardAttentionItemVM(
+                $"{unreadMessages} müraciət cavab gözləyir.{ageText}",
+                "Müraciətlər",
+                Url.Action("Index", "Messages", new { area = "Admin" })!,
+                IsUrgent: true));
+        }
+
+        items.AddRange(emptyCategoryNames.Select(name => new DashboardAttentionItemVM(
+            $"{name} kateqoriyasında hələ kurs yoxdur, saytda boş görünür.",
+            "Kurs əlavə et",
+            Url.Action("Create", "Courses", new { area = "Admin" })!,
+            IsUrgent: false)));
+
+        items.AddRange(idleInstructors.Select(i => new DashboardAttentionItemVM(
+            $"{i.FullName} heç bir kursa bağlı deyil.",
+            "Təlimçini aç",
+            Url.Action("Edit", "Instructors", new { area = "Admin", id = i.Id })!,
+            IsUrgent: false)));
+
+        return items;
     }
 }

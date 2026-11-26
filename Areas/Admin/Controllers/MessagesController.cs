@@ -83,18 +83,6 @@ public class MessagesController(IContactService contactService, AppDbContext con
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Delete(int id, CancellationToken ct)
-    {
-        var result = await contactService.DeleteMessageAsync(id, ct);
-        if (result)
-        {
-            this.FlashSuccess("Müraciət uğurla silindi.");
-        }
-        else
-        {
-            this.FlashError("Müraciət tapılmadı.");
-        }
-
-        return RedirectToAction(nameof(Index));
-    }
+    public Task<IActionResult> Delete(int id, CancellationToken ct) =>
+        this.DeleteAsync(() => contactService.DeleteMessageAsync(id, ct), "Müraciət uğurla silindi.");
 }

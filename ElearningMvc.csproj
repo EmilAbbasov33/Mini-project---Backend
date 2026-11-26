@@ -26,7 +26,6 @@
     <Using Include="ElearningMvc.Helpers.Results" />
     <Using Include="ElearningMvc.Helpers.Security" />
     <Using Include="ElearningMvc.Helpers.Validation" />
-    <Using Include="ElearningMvc.ViewModels" />
     <Using Include="ElearningMvc.ViewModels.Accounts" />
     <Using Include="ElearningMvc.ViewModels.Categories" />
     <Using Include="ElearningMvc.ViewModels.Contacts" />
@@ -34,6 +33,7 @@
     <Using Include="ElearningMvc.ViewModels.Dashboard" />
     <Using Include="ElearningMvc.ViewModels.Enrollments" />
     <Using Include="ElearningMvc.ViewModels.Features" />
+    <Using Include="ElearningMvc.ViewModels.Home" />
     <Using Include="ElearningMvc.ViewModels.Instructors" />
     <Using Include="ElearningMvc.ViewModels.Messages" />
     <Using Include="ElearningMvc.ViewModels.Roles" />

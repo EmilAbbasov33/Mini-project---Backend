@@ -1,5 +1,3 @@
-using Microsoft.EntityFrameworkCore;
-
 namespace ElearningMvc.Helpers.Results;
 
 /// <summary>One page of a larger, ordered result set.</summary>

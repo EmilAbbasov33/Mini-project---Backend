@@ -63,7 +63,7 @@ Helpers
 Migrations           EF Core migrations
 Models               Entities and entity ↔ view model mapping
 Services             Business logic behind interfaces
-ViewModels           Form and page models (e.g. Accounts/RegisterVM, HomeVM)
+ViewModels           Form and page models (e.g. Accounts/RegisterVM, Home/HomeVM)
 ```
 
 ## Security model

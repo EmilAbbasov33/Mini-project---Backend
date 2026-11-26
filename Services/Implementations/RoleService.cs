@@ -112,29 +112,18 @@ public class RoleService(
         var existingClaims = await roleManager.GetClaimsAsync(role);
         var existingClaimValues = existingClaims.Where(c => c.Type == AppClaimTypes.Permission).Select(c => c.Value).ToHashSet();
 
-        var groupedDict = Permissions.GetGroupedPermissions();
-        var resultGrouped = new Dictionary<string, List<PermissionSelectionVM>>();
-
-        foreach (var (groupName, permissionValues) in groupedDict)
-        {
-            var list = new List<PermissionSelectionVM>();
-            foreach (var perm in permissionValues)
-            {
-                list.Add(new PermissionSelectionVM
-                {
-                    PermissionValue = perm,
-                    DisplayName = perm.Replace("Permissions.", "").Replace(".", " - "),
-                    IsSelected = existingClaimValues.Contains(perm)
-                });
-            }
-            resultGrouped[groupName] = list;
-        }
-
         return new ManagePermissionsVM
         {
             RoleId = role.Id,
             RoleName = role.Name!,
-            GroupedPermissions = resultGrouped
+            GroupedPermissions = Permissions.GetGroupedPermissions().ToDictionary(
+                group => group.Key,
+                group => group.Value.Select(perm => new PermissionSelectionVM
+                {
+                    PermissionValue = perm,
+                    DisplayName = perm.Replace("Permissions.", "").Replace(".", " - "),
+                    IsSelected = existingClaimValues.Contains(perm)
+                }).ToList())
         };
     }
 

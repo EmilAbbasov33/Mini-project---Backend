@@ -132,10 +132,10 @@ public static class ViewModelMappings
         s.Address = model.Address.Trim();
         s.Phone = model.Phone.Trim();
         s.Email = model.Email.Trim();
-        s.TwitterUrl = string.IsNullOrWhiteSpace(model.TwitterUrl) ? null : model.TwitterUrl.Trim();
-        s.FacebookUrl = string.IsNullOrWhiteSpace(model.FacebookUrl) ? null : model.FacebookUrl.Trim();
-        s.YoutubeUrl = string.IsNullOrWhiteSpace(model.YoutubeUrl) ? null : model.YoutubeUrl.Trim();
-        s.LinkedinUrl = string.IsNullOrWhiteSpace(model.LinkedinUrl) ? null : model.LinkedinUrl.Trim();
+        s.TwitterUrl = model.TwitterUrl.TrimToNull();
+        s.FacebookUrl = model.FacebookUrl.TrimToNull();
+        s.YoutubeUrl = model.YoutubeUrl.TrimToNull();
+        s.LinkedinUrl = model.LinkedinUrl.TrimToNull();
         s.CopyrightHolder = model.CopyrightHolder.Trim();
         s.CopyrightText = model.CopyrightText.Trim();
         s.NewsletterText = model.NewsletterText.Trim();
@@ -167,8 +167,8 @@ public static class ViewModelMappings
         item.Text = model.Text.Trim();
         item.PrimaryButtonText = model.PrimaryButtonText.Trim();
         item.PrimaryButtonUrl = model.PrimaryButtonUrl.Trim();
-        item.SecondaryButtonText = string.IsNullOrWhiteSpace(model.SecondaryButtonText) ? null : model.SecondaryButtonText.Trim();
-        item.SecondaryButtonUrl = string.IsNullOrWhiteSpace(model.SecondaryButtonUrl) ? null : model.SecondaryButtonUrl.Trim();
+        item.SecondaryButtonText = model.SecondaryButtonText.TrimToNull();
+        item.SecondaryButtonUrl = model.SecondaryButtonUrl.TrimToNull();
         item.SecondaryButtonGuestsOnly = model.SecondaryButtonGuestsOnly;
         item.DisplayOrder = model.DisplayOrder;
         item.IsActive = model.IsActive;

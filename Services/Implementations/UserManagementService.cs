@@ -45,7 +45,7 @@ public class UserManagementService(
         var allRoles = await roleManager.Roles.ToListAsync();
         var userRoles = await userManager.GetRolesAsync(user);
 
-        var model = new ManageUserRolesVM
+        return new ManageUserRolesVM
         {
             UserId = user.Id,
             UserName = user.UserName ?? user.Email ?? "",
@@ -56,8 +56,6 @@ public class UserManagementService(
                 IsSelected = userRoles.Contains(r.Name!)
             }).ToList()
         };
-
-        return model;
     }
 
     public async Task<OperationResult> UpdateUserRolesAsync(

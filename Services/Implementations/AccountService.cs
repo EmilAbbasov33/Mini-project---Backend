@@ -1,4 +1,3 @@
-using System.Security.Claims;
 using ElearningMvc.Models.Entities;
 using ElearningMvc.Services.Interfaces;
 using Microsoft.AspNetCore.Identity;
@@ -37,7 +36,7 @@ public class AccountService(
         // Automatically sign in the registered user
         await signInManager.SignInAsync(user, isPersistent: false);
 
-        return (true, Enumerable.Empty<string>());
+        return (true, []);
     }
 
     public async Task<OperationResult> LoginAsync(LoginVM model)
@@ -64,13 +63,5 @@ public class AccountService(
             : InvalidCredentialsMessage);
     }
 
-    public async Task LogoutAsync()
-    {
-        await signInManager.SignOutAsync();
-    }
-
-    public async Task<AppUser?> GetCurrentUserAsync(ClaimsPrincipal principal)
-    {
-        return await userManager.GetUserAsync(principal);
-    }
+    public Task LogoutAsync() => signInManager.SignOutAsync();
 }

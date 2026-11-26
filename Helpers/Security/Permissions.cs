@@ -58,29 +58,11 @@ public static class Permissions
         public const string Manage = "Permissions.Content.Manage";
     }
 
-    public static List<string> GetAllPermissions()
-    {
-        return
-        [
-            Courses.View,
-            Courses.Create,
-            Courses.Edit,
-            Courses.Delete,
-            Categories.Manage,
-            Instructors.Manage,
-            Testimonials.Manage,
-            Messages.Manage,
-            Enrollments.View,
-            Roles.Manage,
-            Users.Manage,
-            Settings.Manage,
-            Content.Manage
-        ];
-    }
+    /// <summary>Every grantable permission, derived from <see cref="GetGroupedPermissions"/> so the two cannot drift apart.</summary>
+    public static List<string> GetAllPermissions() => GetGroupedPermissions().Values.SelectMany(p => p).ToList();
 
-    public static Dictionary<string, List<string>> GetGroupedPermissions()
-    {
-        return new Dictionary<string, List<string>>
+    public static Dictionary<string, List<string>> GetGroupedPermissions() =>
+        new()
         {
             ["Kurslar"] = [Courses.View, Courses.Create, Courses.Edit, Courses.Delete],
             ["Kateqoriyalar"] = [Categories.Manage],
@@ -93,5 +75,4 @@ public static class Permissions
             ["Sayt ayarları"] = [Settings.Manage],
             ["Ana səhifə məzmunu"] = [Content.Manage]
         };
-    }
 }

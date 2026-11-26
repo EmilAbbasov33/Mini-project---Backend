@@ -1,6 +1,6 @@
 using ElearningMvc.Models.Entities;
 
-namespace ElearningMvc.ViewModels;
+namespace ElearningMvc.ViewModels.Courses;
 
 public class CourseDetailVM
 {

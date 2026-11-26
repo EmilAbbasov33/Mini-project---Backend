@@ -16,10 +16,14 @@ public class EnrollmentsController(AppDbContext context) : Controller
         int page = 1,
         CancellationToken ct = default)
     {
-        var allCount = await context.Enrollments.CountAsync(ct);
-        var activeCount = await context.Enrollments.CountAsync(e => e.Status == EnrollmentStatus.Active, ct);
-        var completedCount = await context.Enrollments.CountAsync(e => e.Status == EnrollmentStatus.Completed, ct);
-        var cancelledCount = await context.Enrollments.CountAsync(e => e.Status == EnrollmentStatus.Cancelled, ct);
+        var statusCounts = await context.Enrollments
+            .GroupBy(e => e.Status)
+            .Select(g => new { Status = g.Key, Count = g.Count() })
+            .ToDictionaryAsync(x => x.Status, x => x.Count, ct);
+        var allCount = statusCounts.Values.Sum();
+        var activeCount = statusCounts.GetValueOrDefault(EnrollmentStatus.Active);
+        var completedCount = statusCounts.GetValueOrDefault(EnrollmentStatus.Completed);
+        var cancelledCount = statusCounts.GetValueOrDefault(EnrollmentStatus.Cancelled);
 
         var query = context.Enrollments
             .Include(e => e.Course)

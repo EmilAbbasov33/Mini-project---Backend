@@ -1,4 +1,4 @@
-namespace ElearningMvc.ViewModels;
+namespace ElearningMvc.ViewModels.Shared;
 
 public class ErrorVM
 {

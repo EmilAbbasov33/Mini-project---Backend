@@ -9,7 +9,6 @@ namespace ElearningMvc.Services.Implementations;
 /// </summary>
 public class FileService(IWebHostEnvironment environment, ILogger<FileService>? logger = null) : IFileService
 {
-    public const long MaxFileSizeBytes = ImageFileValidator.MaxFileSizeBytes;
     private const string UploadsFolder = "uploads";
 
     private string UploadsRoot => Path.GetFullPath(Path.Combine(environment.WebRootPath, UploadsFolder));

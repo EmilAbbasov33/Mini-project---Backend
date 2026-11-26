@@ -10,28 +10,18 @@ public class DashboardService(
     AppDbContext context,
     UserManager<AppUser> userManager) : IDashboardService
 {
-    public async Task<DashboardVM> GetDashboardStatsAsync(CancellationToken ct = default)
+    public async Task<DashboardVM> GetDashboardStatsAsync(CancellationToken ct = default) => new()
     {
-        return new DashboardVM
-        {
-            TotalCourses = await context.Courses.CountAsync(ct),
-            TotalCategories = await context.Categories.CountAsync(ct),
-            TotalInstructors = await context.Instructors.CountAsync(ct),
-            TotalStudents = await userManager.Users.CountAsync(ct),
-            TotalEnrollments = await context.Enrollments.CountAsync(ct),
-            UnreadMessages = await context.ContactMessages.CountAsync(m => !m.IsRead, ct),
-            RecentEnrollments = await context.Enrollments
-                                             .Include(e => e.Course)
-                                             .Include(e => e.AppUser)
-                                             .AsNoTracking()
-                                             .OrderByDescending(e => e.EnrolledAt)
-                                             .Take(5)
-                                             .ToListAsync(ct),
-            RecentMessages = await context.ContactMessages
-                                          .AsNoTracking()
-                                          .OrderByDescending(m => m.CreatedAt)
-                                          .Take(5)
-                                          .ToListAsync(ct)
-        };
-    }
+        TotalCourses = await context.Courses.CountAsync(ct),
+        TotalInstructors = await context.Instructors.CountAsync(ct),
+        TotalStudents = await userManager.Users.CountAsync(ct),
+        UnreadMessages = await context.ContactMessages.CountAsync(m => !m.IsRead, ct),
+        RecentEnrollments = await context.Enrollments
+            .Include(e => e.Course)
+            .Include(e => e.AppUser)
+            .AsNoTracking()
+            .OrderByDescending(e => e.EnrolledAt)
+            .Take(5)
+            .ToListAsync(ct)
+    };
 }

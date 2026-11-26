@@ -72,30 +72,6 @@ public class EnrollmentService(AppDbContext context) : IEnrollmentService
         }
     }
 
-    public async Task<bool> IsUserEnrolledAsync(int courseId, string userId, CancellationToken ct = default)
-    {
-        return await context.Enrollments
-            .AnyAsync(e => e.CourseId == courseId && e.AppUserId == userId, ct);
-    }
-
-    public async Task<PagedResult<Enrollment>> GetEnrollmentsPageAsync(int page = 1, CancellationToken ct = default)
-    {
-        return await context.Enrollments
-            .Include(e => e.Course)
-            .Include(e => e.AppUser)
-            .AsNoTracking()
-            .OrderByDescending(e => e.EnrolledAt)
-            .ThenByDescending(e => e.Id)
-            .ToPagedResultAsync(page, pageSize: 20, ct);
-    }
-
-    public async Task<IEnumerable<Enrollment>> GetUserEnrollmentsAsync(string userId, CancellationToken ct = default)
-    {
-        return await context.Enrollments
-            .Include(e => e.Course)
-            .AsNoTracking()
-            .Where(e => e.AppUserId == userId)
-            .OrderByDescending(e => e.EnrolledAt)
-            .ToListAsync(ct);
-    }
+    public Task<bool> IsUserEnrolledAsync(int courseId, string userId, CancellationToken ct = default) =>
+        context.Enrollments.AnyAsync(e => e.CourseId == courseId && e.AppUserId == userId, ct);
 }

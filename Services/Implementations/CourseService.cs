@@ -1,7 +1,6 @@
 using ElearningMvc.Data;
 using ElearningMvc.Models.Entities;
 using ElearningMvc.Models.Mapping;
-using ElearningMvc.Services;
 using ElearningMvc.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
@@ -11,21 +10,17 @@ public class CourseService(AppDbContext context, IFileService fileService) : ICo
 {
     private const string ImageFolder = "courses";
 
-    private static IQueryable<Course> Published(IQueryable<Course> q) =>
-        q.Where(c => c.IsPublished && c.Category!.IsActive);
+    /// <summary>Read-only courses with category and instructor; <paramref name="publishedOnly"/> = visible on the site.</summary>
+    private IQueryable<Course> Courses(bool publishedOnly)
+    {
+        var query = context.Courses.Include(c => c.Category).Include(c => c.Instructor).AsNoTracking();
+        return publishedOnly ? query.Where(c => c.IsPublished && c.Category!.IsActive) : query;
+    }
 
     public async Task<PagedResult<Course>> GetCoursesPageAsync(
         int? categoryId = null, string? search = null, int page = 1, int pageSize = PagingExtensions.DefaultPageSize, bool publishedOnly = false, CancellationToken ct = default)
     {
-        var query = context.Courses
-                           .Include(c => c.Category)
-                           .Include(c => c.Instructor)
-                           .AsNoTracking();
-
-        if (publishedOnly)
-        {
-            query = Published(query);
-        }
+        var query = Courses(publishedOnly);
 
         if (categoryId.HasValue && categoryId.Value > 0)
         {
@@ -44,35 +39,14 @@ public class CourseService(AppDbContext context, IFileService fileService) : ICo
             .ToPagedResultAsync(page, pageSize, ct);
     }
 
-    public async Task<IEnumerable<Course>> GetPopularCoursesAsync(int count = 6, CancellationToken ct = default)
-    {
-        return await Published(context.Courses)
-                            .Include(c => c.Category)
-                            .Include(c => c.Instructor)
-                            .AsNoTracking()
-                            .Where(c => c.IsPopular)
-                            .OrderByDescending(c => c.Rating)
-                            .Take(count)
-                            .ToListAsync(ct);
-    }
+    public async Task<IEnumerable<Course>> GetPopularCoursesAsync(int count = 6, CancellationToken ct = default) =>
+        await Courses(publishedOnly: true).Where(c => c.IsPopular).OrderByDescending(c => c.Rating).Take(count).ToListAsync(ct);
 
-    public async Task<Course?> GetCourseByIdAsync(int id, CancellationToken ct = default)
-    {
-        return await context.Courses
-                            .Include(c => c.Category)
-                            .Include(c => c.Instructor)
-                            .AsNoTracking()
-                            .FirstOrDefaultAsync(c => c.Id == id, ct);
-    }
+    public Task<Course?> GetCourseByIdAsync(int id, CancellationToken ct = default) =>
+        Courses(publishedOnly: false).FirstOrDefaultAsync(c => c.Id == id, ct);
 
-    public async Task<Course?> GetPublishedCourseByIdAsync(int id, CancellationToken ct = default)
-    {
-        return await Published(context.Courses)
-                            .Include(c => c.Category)
-                            .Include(c => c.Instructor)
-                            .AsNoTracking()
-                            .FirstOrDefaultAsync(c => c.Id == id, ct);
-    }
+    public Task<Course?> GetPublishedCourseByIdAsync(int id, CancellationToken ct = default) =>
+        Courses(publishedOnly: true).FirstOrDefaultAsync(c => c.Id == id, ct);
 
     public async Task<OperationResult> CreateCourseAsync(CourseVM model, CancellationToken ct = default)
     {
@@ -115,17 +89,12 @@ public class CourseService(AppDbContext context, IFileService fileService) : ICo
         return OperationResult.Success();
     }
 
-    public async Task<IEnumerable<Course>> GetRelatedCoursesAsync(int courseId, int categoryId, int count = 3, CancellationToken ct = default)
-    {
-        return await Published(context.Courses)
-                            .Include(c => c.Category)
-                            .Include(c => c.Instructor)
-                            .AsNoTracking()
-                            .Where(c => c.Id != courseId && c.CategoryId == categoryId)
-                            .OrderByDescending(c => c.Rating)
-                            .Take(count)
-                            .ToListAsync(ct);
-    }
+    public async Task<IEnumerable<Course>> GetRelatedCoursesAsync(int courseId, int categoryId, int count = 3, CancellationToken ct = default) =>
+        await Courses(publishedOnly: true)
+            .Where(c => c.Id != courseId && c.CategoryId == categoryId)
+            .OrderByDescending(c => c.Rating)
+            .Take(count)
+            .ToListAsync(ct);
 
     private async Task<string?> ValidateReferencesAsync(CourseVM model, CancellationToken ct)
     {
