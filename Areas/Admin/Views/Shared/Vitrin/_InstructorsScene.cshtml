@@ -11,7 +11,7 @@
         @for (int i = 0; i < 4; i++)
         {
             var offCls = i >= litLamps ? " is-off" : string.Empty;
-            <div class="workstation@offCls" data-index="@i">
+            <div class="workstation@(offCls)" data-index="@i">
                 <div class="dots-hover-wrap">
                     <div class="dots-diamond">
                         <span class="dot top"></span>
