@@ -9,6 +9,7 @@
         initSidebarSearch();
         initToasts();
         initConfirmModal();
+        initFormModals();
         initSaveBars();
         initImageDropzones();
         initCharCounters();
@@ -141,6 +142,82 @@
             } else {
                 formToSubmit.submit();
             }
+        });
+    }
+
+    /* ---------- Form Modals (<button data-modal-url="...">) ----------
+       The button loads a form partial from the server into #adminFormModal.
+       The form is posted with fetch: JSON { success } -> reload the page (the toast
+       comes from TempData); 400 -> the server returned the form with its errors. */
+    function initFormModals() {
+        var modalEl = document.getElementById('adminFormModal');
+        if (!modalEl || typeof bootstrap === 'undefined') return;
+
+        var content = modalEl.querySelector('[data-modal-content]');
+        var modal = new bootstrap.Modal(modalEl);
+        var ajaxHeaders = { 'X-Requested-With': 'XMLHttpRequest' };
+
+        function showForm(html) {
+            content.innerHTML = html;
+            var form = content.querySelector('form[data-modal-form]');
+            if (form && window.jQuery && jQuery.validator && jQuery.validator.unobtrusive) {
+                jQuery.validator.unobtrusive.parse(form);
+            }
+        }
+
+        function showError() {
+            content.innerHTML =
+                '<div class="admin-modal-head">' +
+                '<h2 class="admin-section-title mb-0" id="adminFormModalTitle">Xəta baş verdi</h2>' +
+                '<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Bağla"></button>' +
+                '</div><p class="mb-0">Forma yüklənmədi. Səhifəni yeniləyib yenidən cəhd edin.</p>';
+        }
+
+        document.addEventListener('click', function (e) {
+            var trigger = e.target.closest('[data-modal-url]');
+            if (!trigger) return;
+            e.preventDefault();
+
+            fetch(trigger.getAttribute('data-modal-url'), { headers: ajaxHeaders })
+                .then(function (res) {
+                    if (!res.ok) throw new Error(res.status);
+                    return res.text();
+                })
+                .then(showForm)
+                .catch(showError)
+                .then(function () { modal.show(); });
+        });
+
+        modalEl.addEventListener('shown.bs.modal', function () {
+            var first = content.querySelector('input:not([type=hidden]), textarea, select');
+            if (first) first.focus();
+        });
+
+        content.addEventListener('submit', function (e) {
+            var form = e.target.closest('form[data-modal-form]');
+            if (!form) return;
+            e.preventDefault();
+
+            if (window.jQuery && jQuery.fn.valid && !jQuery(form).valid()) return;
+
+            var submitBtn = form.querySelector('[type=submit]');
+            if (submitBtn) submitBtn.disabled = true;
+
+            fetch(form.action, { method: 'POST', body: new FormData(form), headers: ajaxHeaders })
+                .then(function (res) {
+                    var type = res.headers.get('content-type') || '';
+                    if (res.ok && type.indexOf('application/json') !== -1) {
+                        window.location.reload();
+                        return;
+                    }
+                    if (res.status === 400) {
+                        return res.text().then(showForm);
+                    }
+                    throw new Error(res.status);
+                })
+                .catch(function () {
+                    showError();
+                });
         });
     }
 

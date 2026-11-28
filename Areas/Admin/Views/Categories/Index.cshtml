@@ -8,25 +8,18 @@
     <partial name="_PageHeader" model='new PageHeaderVM(
         Title: "Kateqoriyalar",
         Breadcrumb: "Kateqoriyalar",
-        Lead: "Kurslar saytda bu başlıqlar altında qruplaşır. İçində kurs olan kateqoriyanı silmək olmur, əvvəlcə kursları başqa kateqoriyaya keçirin.")' />
+        Lead: "Kurslar saytda bu başlıqlar altında qruplaşır. İçində kurs olan kateqoriyanı silmək olmur, əvvəlcə kursları başqa kateqoriyaya keçirin.",
+        PrimaryUrl: Url.Action("Create"),
+        PrimaryText: "Kateqoriya əlavə et",
+        PrimaryOpensModal: true)' />
 }
-
-<form asp-action="Create" method="post" class="admin-card d-flex flex-wrap gap-2 align-items-center" style="padding: 14px;">
-    @Html.AntiForgeryToken()
-    <input type="hidden" name="IsActive" value="true" />
-    <label class="flex-grow-1 m-0" style="min-width: 220px;">
-        <span class="visually-hidden">Yeni kateqoriyanın adı</span>
-        <input name="Name" class="admin-input" placeholder="Yeni kateqoriyanın adı, məs. Data Analitika" required maxlength="100" />
-    </label>
-    <button type="submit" class="btn-admin btn-ink">Kateqoriya əlavə et</button>
-</form>
 
 <section class="admin-card">
     @if (!Model.Any())
     {
         <div class="admin-empty">
             <h2 class="admin-section-title">Heç bir kateqoriya tapılmadı</h2>
-            <p class="mb-0">Yuxarıdakı xanadan ilk kateqoriyanı yarada bilərsiniz.</p>
+            <p class="mb-0">“Kateqoriya əlavə et” düyməsi ilə ilk kateqoriyanı yaradın.</p>
         </div>
     }
     else
@@ -66,7 +59,7 @@
                 </div>
 
                 <div class="d-flex align-items-center gap-2">
-                    <a asp-action="Edit" asp-route-id="@cat.Id" class="btn-admin btn-admin-sm btn-line">Redaktə et</a>
+                    <button type="button" class="btn-admin btn-admin-sm btn-line" data-modal-url="@Url.Action("Edit", new { id = cat.Id })">Redaktə et</button>
                     @if (hasCourses)
                     {
                         <button type="button" class="btn-admin btn-admin-icon" disabled
@@ -99,4 +92,14 @@
 
 @section Aside {
     <partial name="_AsideCard" model='(AsideCardVM)ViewData[AdminAsideExtensions.ViewDataKey]!' />
+}
+
+<div class="modal fade admin-form-dialog" id="adminFormModal" tabindex="-1" aria-labelledby="adminFormModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" data-modal-content></div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
 }

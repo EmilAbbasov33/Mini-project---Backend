@@ -11,6 +11,8 @@ public class CategoriesController(
     ICategoryService categoryService,
     IAuthorizationService authorizationService) : Controller
 {
+    private const string FormPartial = "_CategoryForm";
+
     [HttpGet]
     public async Task<IActionResult> Index(CancellationToken ct)
     {
@@ -42,25 +44,36 @@ public class CategoriesController(
         return View(list);
     }
 
+    // Create and Edit open in a modal on the Index page: the GET actions return only the form partial.
     [HttpGet]
-    public IActionResult Create() => View(new CategoryVM());
+    public IActionResult Create() =>
+        Request.IsAjaxRequest()
+            ? PartialView(FormPartial, new CategoryVM())
+            : RedirectToAction(nameof(Index));
 
     [HttpPost]
     [ValidateAntiForgeryToken]
     public Task<IActionResult> Create(CategoryVM model, CancellationToken ct) =>
-        this.SaveAsync(model, () => categoryService.CreateCategoryAsync(model, ct), "Kateqoriya uğurla əlavə edildi.");
+        this.SaveInModalAsync(model, () => categoryService.CreateCategoryAsync(model, ct),
+            "Kateqoriya uğurla əlavə edildi.", FormPartial);
 
     [HttpGet]
     public async Task<IActionResult> Edit(int id, CancellationToken ct)
     {
+        if (!Request.IsAjaxRequest())
+        {
+            return RedirectToAction(nameof(Index));
+        }
+
         var entity = await categoryService.GetCategoryByIdAsync(id, ct);
-        return entity is null ? NotFound() : View(entity.ToViewModel());
+        return entity is null ? NotFound() : PartialView(FormPartial, entity.ToViewModel());
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
     public Task<IActionResult> Edit(CategoryVM model, CancellationToken ct) =>
-        this.SaveAsync(model, () => categoryService.UpdateCategoryAsync(model, ct), "Kateqoriya uğurla yeniləndi.");
+        this.SaveInModalAsync(model, () => categoryService.UpdateCategoryAsync(model, ct),
+            "Kateqoriya uğurla yeniləndi.", FormPartial);
 
     [HttpPost]
     [ValidateAntiForgeryToken]

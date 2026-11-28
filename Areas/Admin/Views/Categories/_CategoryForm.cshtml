@@ -1,23 +1,22 @@
 @model CategoryVM
 @{
-    ViewData["Title"] = "Yeni kateqoriya";
+    var isEdit = Model.Id > 0;
 }
 
-<header class="admin-page-header">
-    <div>
-        <div class="admin-breadcrumb">
-            <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index">Ümumi baxış</a> /
-            <a asp-action="Index">Kateqoriyalar</a> / Yeni
-        </div>
-        <h1 class="admin-page-title">Yeni kateqoriya</h1>
+<form asp-action="@(isEdit ? "Edit" : "Create")" method="post" novalidate data-modal-form>
+    @if (isEdit)
+    {
+        <input type="hidden" asp-for="Id" />
+    }
+
+    <div class="admin-modal-head">
+        <h2 class="admin-section-title mb-0" id="adminFormModalTitle">@(isEdit ? "Kateqoriyanı redaktə et" : "Yeni kateqoriya")</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Bağla"></button>
     </div>
-</header>
 
-<form asp-action="Create" method="post" data-savebar>
-    @Html.AntiForgeryToken()
-    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+    <div class="d-flex flex-column gap-3">
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger mb-0" role="alert"></div>
 
-    <div class="admin-card admin-card-pad d-flex flex-column gap-3" style="max-width: 680px;">
         <label class="admin-field" asp-for="Name">
             <span>Kateqoriya adı</span>
             <input asp-for="Name" class="admin-input" placeholder="Məsələn: Veb Proqramlaşdırma" />
@@ -41,9 +40,8 @@
         </div>
     </div>
 
-    <partial name="_SaveBar" model='new SaveBarVM(Url.Action("Index")!, "Kateqoriyanı əlavə et")' />
+    <div class="admin-modal-actions">
+        <button type="button" class="btn-admin btn-line" data-bs-dismiss="modal">Ləğv et</button>
+        <button type="submit" class="btn-admin btn-ink">@(isEdit ? "Dəyişiklikləri saxla" : "Kateqoriyanı əlavə et")</button>
+    </div>
 </form>
-
-@section Scripts {
-    <partial name="_ValidationScriptsPartial" />
-}

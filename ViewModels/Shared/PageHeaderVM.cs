@@ -8,4 +8,5 @@ public sealed record PageHeaderVM(
     string? PrimaryText = null,
     string? SecondaryUrl = null,
     string? SecondaryText = null,
-    bool IsLargeTitle = false);
+    bool IsLargeTitle = false,
+    bool PrimaryOpensModal = false);

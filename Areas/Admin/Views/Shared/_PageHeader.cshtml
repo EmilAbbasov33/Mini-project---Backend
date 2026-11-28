@@ -20,7 +20,13 @@
             {
                 <a class="btn-admin btn-line" href="@Model.SecondaryUrl">@Model.SecondaryText</a>
             }
-            @if (!string.IsNullOrEmpty(Model.PrimaryUrl))
+            @if (!string.IsNullOrEmpty(Model.PrimaryUrl) && Model.PrimaryOpensModal)
+            {
+                <button type="button" class="btn-admin btn-ink" data-modal-url="@Model.PrimaryUrl">
+                    <i class="fa fa-plus accent" aria-hidden="true"></i>@Model.PrimaryText
+                </button>
+            }
+            else if (!string.IsNullOrEmpty(Model.PrimaryUrl))
             {
                 <a class="btn-admin btn-ink" href="@Model.PrimaryUrl">
                     <i class="fa fa-plus accent" aria-hidden="true"></i>@Model.PrimaryText

@@ -1159,6 +1159,37 @@ textarea:focus-visible,
     box-shadow: 0 24px 60px rgba(24, 29, 56, 0.3);
 }
 
+.admin-form-dialog .modal-dialog {
+    max-width: 560px;
+}
+
+.admin-form-dialog .modal-content {
+    border: 0;
+    border-radius: 14px;
+    padding: 24px 26px;
+    box-shadow: 0 24px 60px rgba(24, 29, 56, 0.3);
+}
+
+.admin-modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.admin-modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 22px;
+}
+
+/* An empty validation summary must not show as an empty red box. */
+.validation-summary-valid {
+    display: none;
+}
+
 /* ---------- Dashboard ---------- */
 
 .figures-strip {
