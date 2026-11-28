@@ -10,6 +10,7 @@ instructors, testimonials and the footer (contacts, social links, copyright).
 
 ```bash
 # 1. Password for the seeded admin (admin@elearning.com). Never committed to the repo.
+cd ElearningMVC
 dotnet user-secrets set "Seed:AdminPassword" "<your-password>"
 
 # 2. Run. Migrations and seed data are applied on startup (SQL Server LocalDB by default).
@@ -22,11 +23,11 @@ variables. Set `Database:InitializeOnStartup=false` to apply migrations from a d
 
 ### Database backup
 
-`ElearningMvcDb.bacpac` is an export of the database (schema and data). It is in the `Database` folder at the repository root, next to the project folder (`..\Database\ElearningMvcDb.bacpac` from here). To restore it, use
+`ElearningMvcDb.bacpac` is an export of the database (schema and data). It is in the `Database` folder, next to the project folder. To restore it, use
 SSMS (**Databases → Import Data-tier Application**) or:
 
 ```bash
-SqlPackage /Action:Import /SourceFile:..\Database\ElearningMvcDb.bacpac /TargetServerName:"(localdb)\MSSQLLocalDB" /TargetDatabaseName:ElearningMvcDb
+SqlPackage /Action:Import /SourceFile:Database\ElearningMvcDb.bacpac /TargetServerName:"(localdb)\MSSQLLocalDB" /TargetDatabaseName:ElearningMvcDb
 ```
 
 ## Admin panel
@@ -50,6 +51,9 @@ Hidden courses and courses of inactive categories disappear from the site; their
 ## Project layout
 
 ```
+Database/            .bacpac database export
+ElearningMVC/        The web project:
+
 Areas/Admin          Admin panel (controllers + views)
 Controllers, Views   Public site
 Data                 DbContext, entity configurations (one per entity), seeder
