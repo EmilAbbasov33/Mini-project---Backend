@@ -22,11 +22,11 @@ variables. Set `Database:InitializeOnStartup=false` to apply migrations from a d
 
 ### Database backup
 
-`Database/ElearningMvcDb.bacpac` is an export of the database (schema and data). To restore it, use
+`ElearningMvcDb.bacpac` is an export of the database (schema and data). It is kept outside the repository, in the `Database` folder next to the project folder (`..\Database\ElearningMvcDb.bacpac`). To restore it, use
 SSMS (**Databases → Import Data-tier Application**) or:
 
 ```bash
-SqlPackage /Action:Import /SourceFile:Database/ElearningMvcDb.bacpac /TargetServerName:"(localdb)\MSSQLLocalDB" /TargetDatabaseName:ElearningMvcDb
+SqlPackage /Action:Import /SourceFile:..\Database\ElearningMvcDb.bacpac /TargetServerName:"(localdb)\MSSQLLocalDB" /TargetDatabaseName:ElearningMvcDb
 ```
 
 ## Admin panel
@@ -53,7 +53,6 @@ Hidden courses and courses of inactive categories disappear from the site; their
 Areas/Admin          Admin panel (controllers + views)
 Controllers, Views   Public site
 Data                 DbContext, entity configurations (one per entity), seeder
-Database             .bacpac database export
 Helpers
   Enums              Roles, EnrollmentStatus
   Extensions         Startup wiring, flash messages, paging, role helpers
