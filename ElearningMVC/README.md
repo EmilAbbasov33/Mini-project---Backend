@@ -22,7 +22,7 @@ variables. Set `Database:InitializeOnStartup=false` to apply migrations from a d
 
 ### Database backup
 
-`ElearningMvcDb.bacpac` is an export of the database (schema and data). It is kept outside the repository, in the `Database` folder next to the project folder (`..\Database\ElearningMvcDb.bacpac`). To restore it, use
+`ElearningMvcDb.bacpac` is an export of the database (schema and data). It is in the `Database` folder at the repository root, next to the project folder (`..\Database\ElearningMvcDb.bacpac` from here). To restore it, use
 SSMS (**Databases → Import Data-tier Application**) or:
 
 ```bash
