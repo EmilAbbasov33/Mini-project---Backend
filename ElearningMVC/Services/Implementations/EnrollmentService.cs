@@ -147,10 +147,6 @@ public class EnrollmentService(AppDbContext context) : IEnrollmentService
                 .OrderByDescending(e => e.EnrolledAt)
                 .ThenByDescending(e => e.Id)
                 .ToPagedResultAsync(page, pageSize: 20, ct),
-            Courses = await context.Courses
-                .OrderBy(c => c.Title)
-                .Select(c => new EnrollmentCourseFilterOptionVM(c.Id, c.Title))
-                .ToListAsync(ct),
             Status = status,
             CourseId = courseId,
             AllCount = statusCounts.Values.Sum(),

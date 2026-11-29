@@ -157,6 +157,9 @@ public class CourseService(AppDbContext context, IFileService fileService) : ICo
         (await context.Enrollments.CountAsync(e => e.CourseId == courseId, ct),
          await context.Courses.Where(c => c.Id == courseId).Select(c => c.StudentCount).FirstOrDefaultAsync(ct));
 
+    public async Task<IReadOnlyList<CourseOptionVM>> GetOptionsAsync(CancellationToken ct = default) =>
+        await context.Courses.OrderBy(c => c.Title).Select(c => new CourseOptionVM(c.Id, c.Title)).ToListAsync(ct);
+
     /// <summary>Checks the category and loads the chosen instructors (all of them must exist).</summary>
     private async Task<(string? Error, List<Instructor> Instructors)> ResolveReferencesAsync(CourseVM model, CancellationToken ct)
     {

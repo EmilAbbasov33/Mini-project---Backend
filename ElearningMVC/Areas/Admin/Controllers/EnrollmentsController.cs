@@ -6,7 +6,7 @@ namespace ElearningMvc.Areas.Admin.Controllers;
 
 [Area("Admin")]
 [Authorize(Policy = Permissions.Enrollments.View)]
-public class EnrollmentsController(IEnrollmentService enrollmentService) : Controller
+public class EnrollmentsController(IEnrollmentService enrollmentService, ICourseService courseService) : Controller
 {
     [HttpGet]
     public async Task<IActionResult> Index(
@@ -16,6 +16,7 @@ public class EnrollmentsController(IEnrollmentService enrollmentService) : Contr
         CancellationToken ct = default)
     {
         var vm = await enrollmentService.GetAdminListAsync(status, courseId, page, ct);
+        vm = vm with { Courses = await courseService.GetOptionsAsync(ct) };
 
         this.SetAside(new AsideCardVM(
             Image: "enrollments.webp",

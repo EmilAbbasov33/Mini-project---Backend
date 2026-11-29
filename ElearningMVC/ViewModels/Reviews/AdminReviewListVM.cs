@@ -2,12 +2,10 @@ using ElearningMvc.Models.Entities;
 
 namespace ElearningMvc.ViewModels.Reviews;
 
-public sealed record AdminReviewCourseOptionVM(int Id, string Title);
-
 public class AdminReviewListVM
 {
     public PagedResult<CourseReview> Reviews { get; set; } = null!;
-    public IReadOnlyList<AdminReviewCourseOptionVM> Courses { get; set; } = [];
+    public IReadOnlyList<CourseOptionVM> Courses { get; set; } = [];
 
     /// <summary>null = all, true = approved, false = waiting for approval.</summary>
     public bool? Approved { get; set; }

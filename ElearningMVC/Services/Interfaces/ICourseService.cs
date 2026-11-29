@@ -18,4 +18,7 @@ public interface ICourseService
 
     /// <summary>How many enrollment rows a course has and how many of them count as students.</summary>
     Task<(int Enrollments, int Students)> GetEnrollmentStatsAsync(int courseId, CancellationToken ct = default);
+
+    /// <summary>Every course as an id/title pair, ordered by title, for the admin filter dropdowns.</summary>
+    Task<IReadOnlyList<CourseOptionVM>> GetOptionsAsync(CancellationToken ct = default);
 }

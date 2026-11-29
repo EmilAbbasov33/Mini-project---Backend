@@ -1,14 +1,12 @@
-using ElearningMvc.Data;
 using ElearningMvc.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 
 namespace ElearningMvc.Areas.Admin.Controllers;
 
 [Area("Admin")]
 [Authorize(Policy = Permissions.Reviews.View)]
-public class ReviewsController(IReviewService reviewService, AppDbContext context) : Controller
+public class ReviewsController(IReviewService reviewService, ICourseService courseService) : Controller
 {
     [HttpGet]
     public async Task<IActionResult> Index(string? status = null, int? courseId = null, int page = 1, CancellationToken ct = default)
@@ -22,16 +20,10 @@ public class ReviewsController(IReviewService reviewService, AppDbContext contex
 
         var (all, pending, approvedCount) = await reviewService.GetCountsAsync(ct);
 
-        var courses = await context.Courses
-            .AsNoTracking()
-            .OrderBy(c => c.Title)
-            .Select(c => new AdminReviewCourseOptionVM(c.Id, c.Title))
-            .ToListAsync(ct);
-
         var vm = new AdminReviewListVM
         {
             Reviews = await reviewService.GetPageAsync(approved, courseId, page, 20, ct),
-            Courses = courses,
+            Courses = await courseService.GetOptionsAsync(ct),
             Approved = approved,
             CourseId = courseId,
             AllCount = all,
