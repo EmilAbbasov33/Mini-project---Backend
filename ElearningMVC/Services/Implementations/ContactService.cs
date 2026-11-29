@@ -38,4 +38,32 @@ public class ContactService(AppDbContext context) : IContactService
 
     public Task<int> GetUnreadCountAsync(CancellationToken ct = default) =>
         context.ContactMessages.CountAsync(m => !m.IsRead, ct);
+
+    public async Task<AdminMessagesInboxVM> GetInboxAsync(int? selectedId, string? filter, int page, CancellationToken ct = default)
+    {
+        var unreadOnly = filter == "unread";
+
+        var selected = selectedId is int id ? await GetMessageByIdAsync(id, ct) : null;
+        if (selected is { IsRead: false })
+        {
+            await MarkAsReadAsync(selected.Id, ct);
+            selected.IsRead = true;
+        }
+
+        var query = context.ContactMessages.AsNoTracking();
+        if (unreadOnly)
+            query = query.Where(m => !m.IsRead);
+
+        return new AdminMessagesInboxVM
+        {
+            Messages = await query
+                .OrderByDescending(m => m.CreatedAt)
+                .ThenByDescending(m => m.Id)
+                .ToPagedResultAsync(page, pageSize: 20, ct),
+            SelectedMessage = selected,
+            Filter = unreadOnly ? "unread" : "all",
+            AllCount = await context.ContactMessages.CountAsync(ct),
+            UnreadCount = await GetUnreadCountAsync(ct)
+        };
+    }
 }

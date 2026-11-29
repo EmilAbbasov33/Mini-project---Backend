@@ -118,4 +118,46 @@ public class EnrollmentService(AppDbContext context) : IEnrollmentService
             .ExecuteUpdateAsync(s => s.SetProperty(c => c.StudentCount, c => c.StudentCount + delta), ct);
     public Task<bool> IsUserEnrolledAsync(int courseId, string userId, CancellationToken ct = default) =>
         context.Enrollments.Where(Enrollment.IsNotCancelled).AnyAsync(e => e.CourseId == courseId && e.AppUserId == userId, ct);
+
+    public async Task<AdminEnrollmentListVM> GetAdminListAsync(
+        EnrollmentStatus? status, int? courseId, int page, CancellationToken ct = default)
+    {
+        // The tab counters always describe every enrollment, whatever filter is selected.
+        var statusCounts = await context.Enrollments
+            .GroupBy(e => e.Status)
+            .Select(g => new { Status = g.Key, Count = g.Count() })
+            .ToDictionaryAsync(x => x.Status, x => x.Count, ct);
+
+        var query = context.Enrollments
+            .Include(e => e.Course)
+            .Include(e => e.AppUser)
+            .AsNoTracking();
+
+        if (status.HasValue)
+            query = query.Where(e => e.Status == status.Value);
+
+        if (courseId is > 0)
+            query = query.Where(e => e.CourseId == courseId.Value);
+
+        var cutoff = DateTime.UtcNow.Date.AddDays(-29);
+
+        return new AdminEnrollmentListVM
+        {
+            Enrollments = await query
+                .OrderByDescending(e => e.EnrolledAt)
+                .ThenByDescending(e => e.Id)
+                .ToPagedResultAsync(page, pageSize: 20, ct),
+            Courses = await context.Courses
+                .OrderBy(c => c.Title)
+                .Select(c => new EnrollmentCourseFilterOptionVM(c.Id, c.Title))
+                .ToListAsync(ct),
+            Status = status,
+            CourseId = courseId,
+            AllCount = statusCounts.Values.Sum(),
+            ActiveCount = statusCounts.GetValueOrDefault(EnrollmentStatus.Active),
+            CompletedCount = statusCounts.GetValueOrDefault(EnrollmentStatus.Completed),
+            CancelledCount = statusCounts.GetValueOrDefault(EnrollmentStatus.Cancelled),
+            RecentCount = await context.Enrollments.CountAsync(e => e.EnrolledAt >= cutoff, ct)
+        };
+    }
 }

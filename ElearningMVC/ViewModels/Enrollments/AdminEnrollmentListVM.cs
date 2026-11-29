@@ -12,4 +12,7 @@ public sealed class AdminEnrollmentListVM
     public int ActiveCount { get; init; }
     public int CompletedCount { get; init; }
     public int CancelledCount { get; init; }
+
+    /// <summary>Enrollments of the last 30 days, for the aside card.</summary>
+    public int RecentCount { get; init; }
 }

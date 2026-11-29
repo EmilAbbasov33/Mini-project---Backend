@@ -1,14 +1,12 @@
-using ElearningMvc.Data;
 using ElearningMvc.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 
 namespace ElearningMvc.Areas.Admin.Controllers;
 
 [Area("Admin")]
 [Authorize(Policy = Permissions.Messages.View)]
-public class MessagesController(IContactService contactService, AppDbContext context) : Controller
+public class MessagesController(IContactService contactService) : Controller
 {
     [HttpGet]
     public async Task<IActionResult> Index(
@@ -17,51 +15,23 @@ public class MessagesController(IContactService contactService, AppDbContext con
         int page = 1,
         CancellationToken ct = default)
     {
-        var normalizedFilter = filter == "unread" ? "unread" : "all";
-
-        var selected = id.HasValue ? await contactService.GetMessageByIdAsync(id.Value, ct) : null;
-        if (selected != null && !selected.IsRead)
-        {
-            await contactService.MarkAsReadAsync(selected.Id, ct);
-            selected.IsRead = true;
-        }
-
-        var allCount = await context.ContactMessages.CountAsync(ct);
-        var unreadCount = await context.ContactMessages.CountAsync(m => !m.IsRead, ct);
-
-        var query = context.ContactMessages.AsNoTracking();
-        if (normalizedFilter == "unread")
-            query = query.Where(m => !m.IsRead);
-
-        var messages = await query
-            .OrderByDescending(m => m.CreatedAt)
-            .ThenByDescending(m => m.Id)
-            .ToPagedResultAsync(page, pageSize: 20, ct);
-
-        var vm = new AdminMessagesInboxVM
-        {
-            Messages = messages,
-            SelectedMessage = selected,
-            Filter = normalizedFilter,
-            AllCount = allCount,
-            UnreadCount = unreadCount
-        };
+        var vm = await contactService.GetInboxAsync(id, filter, page, ct);
 
         this.SetAside(new AsideCardVM(
             Image: "messages.webp",
             Title: "Poçt qutusu",
-            Summary: unreadCount > 0
-                ? $"{unreadCount} müraciət cavab gözləyir."
+            Summary: vm.UnreadCount > 0
+                ? $"{vm.UnreadCount} müraciət cavab gözləyir."
                 : "Bütün müraciətlər oxunub.",
             Stats:
             [
-                new("Cəmi", allCount.ToString()),
-                new("Oxunmamış", unreadCount.ToString())
+                new("Cəmi", vm.AllCount.ToString()),
+                new("Oxunmamış", vm.UnreadCount.ToString())
             ],
             SceneName: "Messages",
             SceneData: new VitrinSceneDataVM
             {
-                UnreadMessages = unreadCount
+                UnreadMessages = vm.UnreadCount
             }));
 
         return View(vm);
