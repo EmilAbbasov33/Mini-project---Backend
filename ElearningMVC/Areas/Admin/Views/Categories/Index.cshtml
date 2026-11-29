@@ -1,7 +1,15 @@
+@using Microsoft.AspNetCore.Authorization
+@inject IAuthorizationService AuthorizationService
 @model IEnumerable<CategoryListItemVM>
 @{
+    var canCreate = (await AuthorizationService.AuthorizeAsync(User, Permissions.Categories.Create)).Succeeded;
+    var canEdit = (await AuthorizationService.AuthorizeAsync(User, Permissions.Categories.Edit)).Succeeded;
+    var canDelete = (await AuthorizationService.AuthorizeAsync(User, Permissions.Categories.Delete)).Succeeded;
     ViewData["Title"] = "Kateqoriyalar";
-    string[] spinePalette = ["#087E8B", "#181D38", "#F2B33D"];
+    var canViewCourses = ViewData["CanViewCourses"] is true;
+    var categories = Model.ToList();
+    var activeCount = categories.Count(c => c.IsActive);
+    var emptyCount = categories.Count(c => c.CourseCount == 0);
 }
 
 @section PageHeader {
@@ -9,86 +17,123 @@
         Title: "Kateqoriyalar",
         Breadcrumb: "Kateqoriyalar",
         Lead: "Kurslar saytda bu başlıqlar altında qruplaşır. İçində kurs olan kateqoriyanı silmək olmur, əvvəlcə kursları başqa kateqoriyaya keçirin.",
-        PrimaryUrl: Url.Action("Create"),
+        PrimaryUrl: canCreate ? Url.Action("Create") : null,
         PrimaryText: "Kateqoriya əlavə et",
         PrimaryOpensModal: true)' />
 }
 
-<section class="admin-card">
-    @if (!Model.Any())
-    {
+@if (!categories.Any())
+{
+    <section class="admin-card">
         <div class="admin-empty">
             <h2 class="admin-section-title">Heç bir kateqoriya tapılmadı</h2>
             <p class="mb-0">“Kateqoriya əlavə et” düyməsi ilə ilk kateqoriyanı yaradın.</p>
         </div>
-    }
-    else
-    {
-        @foreach (var cat in Model)
+    </section>
+}
+else
+{
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+        <div class="seg-tabs" role="tablist" aria-label="Filtr">
+            <button type="button" class="seg-tab is-active" role="tab" aria-selected="true" data-cat-filter="all">Hamısı <span class="seg-tab-count">@categories.Count</span></button>
+            <button type="button" class="seg-tab" role="tab" aria-selected="false" data-cat-filter="active">Aktiv <span class="seg-tab-count">@activeCount</span></button>
+            <button type="button" class="seg-tab" role="tab" aria-selected="false" data-cat-filter="inactive">Deaktiv <span class="seg-tab-count">@(categories.Count - activeCount)</span></button>
+            <button type="button" class="seg-tab" role="tab" aria-selected="false" data-cat-filter="empty">Kursu yoxdur <span class="seg-tab-count">@emptyCount</span></button>
+        </div>
+        <label class="admin-search-input">
+            <i class="fa fa-search" style="color: var(--muted);" aria-hidden="true"></i>
+            <input id="catSearch" type="search" autocomplete="off" aria-label="Kateqoriya axtar" placeholder="Kateqoriya axtar…" />
+        </label>
+    </div>
+
+    <section class="admin-card" id="catList">
+        @foreach (var cat in categories)
         {
             var hasCourses = cat.CourseCount > 0;
-            <div class="cat-row" data-cat-row="@cat.Id">
-                <div class="flex-grow-1" style="min-width: 180px;">
-                    <div class="d-flex align-items-center gap-2">
-                        <span style="font-size: 16px; font-weight: 600;">@cat.Name</span>
+            var hasImage = !string.IsNullOrEmpty(cat.ImageUrl);
+            <div class="cat-row" data-cat-row="@cat.Id" data-name="@cat.Name" data-active="@(cat.IsActive ? "1" : "0")" data-empty="@(hasCourses ? "0" : "1")">
+                <div class="cat-thumb @(hasImage ? "has-img" : "")" aria-hidden="true">
+                    @if (hasImage)
+                    {
+                        <img src="@Url.Content("~/" + cat.ImageUrl)" alt="" width="56" height="56" loading="lazy" />
+                    }
+                    else
+                    {
+                        <i class="fa fa-image"></i>
+                    }
+                </div>
+
+                <div class="cat-main">
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+                        <span class="cat-name">@cat.Name</span>
                         @if (!cat.IsActive)
                         {
                             <span class="chip chip-muted">Deaktiv</span>
                         }
+                        @if (!hasCourses)
+                        {
+                            <span class="chip chip-amber">Kursu yoxdur</span>
+                        }
                     </div>
-                    <div class="admin-hint mt-1">
-                        @(hasCourses ? $"{cat.CourseCount} kurs" : "Kurs yoxdur, saytda boş görünür")
-                    </div>
+                    @if (!string.IsNullOrWhiteSpace(cat.Description))
+                    {
+                        <p class="cat-desc" title="@cat.Description">@cat.Description</p>
+                    }
                 </div>
 
-                <div class="cat-spines" aria-hidden="true">
+                <div class="cat-count">
+                    <span class="cat-count-num">@cat.CourseCount</span>
+                    <span class="cat-count-label">kurs</span>
+                </div>
+
+                @if (canEdit)
+                {
+                <form asp-action="Toggle" asp-route-id="@cat.Id" method="post" class="cat-switch-cell">
+                    <input type="hidden" name="isActive" value="@(cat.IsActive ? "false" : "true")" />
+                    <button type="submit" role="switch" class="cat-switch" aria-checked="@(cat.IsActive ? "true" : "false")"
+                            aria-label="@cat.Name saytda göstərilsin"></button>
+                    <span>@(cat.IsActive ? "Saytda göstərilir" : "Gizlədilib")</span>
+                </form>
+                }
+                else
+                {
+                    <div class="cat-switch-cell"><span>@(cat.IsActive ? "Saytda göstərilir" : "Gizlədilib")</span></div>
+                }
+
+                <div class="cat-actions">
                     @if (hasCourses)
                     {
-                        var barCount = Math.Min(cat.CourseCount, 6);
-                        for (int k = 0; k < barCount; k++)
+                        @if (canViewCourses)
                         {
-                            var h = Math.Max(14, 30 - k * 3);
-                            var col = spinePalette[(cat.Id + k) % spinePalette.Length];
-                            <span class="cat-spine-bar" style="height: @(h)px; background: @col;"></span>
+                            <a href="@Url.Action("Index", "Courses", new { area = "Admin", categoryId = cat.Id })" class="btn-admin btn-admin-sm btn-soft">Kurslara bax →</a>
                         }
                     }
                     else
                     {
-                        <span class="cat-spine-empty"></span>
-                    }
-                </div>
-
-                <div class="d-flex align-items-center gap-2">
-                    <button type="button" class="btn-admin btn-admin-sm btn-line" data-modal-url="@Url.Action("Edit", new { id = cat.Id })">Redaktə et</button>
-                    @if (hasCourses)
-                    {
-                        <button type="button" class="btn-admin btn-admin-icon" disabled
-                                title="Bu kateqoriyada kurs var, silmək olmur"
-                                aria-label="@cat.Name kateqoriyasını sil (mümkün deyil)"
-                                style="color: var(--off); background: transparent; border: 0;">
-                            <i class="fa fa-trash-alt" aria-hidden="true"></i>
-                        </button>
-                    }
-                    else
-                    {
+                        @if (canDelete)
+                        {
                         <form asp-action="Delete" asp-route-id="@cat.Id" method="post" class="d-inline"
                               data-confirm-title="“@cat.Name” silinsin?"
                               data-confirm="Bu kateqoriyanı silmək istədiyinizə əminsiniz?"
                               data-confirm-btn="Kateqoriyanı sil">
-                            @Html.AntiForgeryToken()
-                            <button type="submit" class="btn-admin btn-admin-icon btn-danger-text"
-                                    title="Kateqoriyanı sil" aria-label="@cat.Name kateqoriyasını sil">
-                                <i class="fa fa-trash-alt" aria-hidden="true"></i>
+                            <button type="submit" class="btn-admin btn-admin-sm btn-danger-text" aria-label="@cat.Name kateqoriyasını sil">
+                                <i class="fa fa-trash-alt" aria-hidden="true"></i> Sil
                             </button>
                         </form>
+                        }
+                    }
+                    @if (canEdit)
+                    {
+                    <button type="button" class="btn-admin btn-admin-sm btn-line" data-modal-url="@Url.Action("Edit", new { id = cat.Id })">Redaktə et</button>
                     }
                 </div>
             </div>
         }
-    }
-</section>
+        <p id="catNone" class="admin-empty mb-0 d-none">Bu filtrə uyğun kateqoriya tapılmadı.</p>
+    </section>
 
-<p class="admin-hint mb-0">Silmə düyməsi solğundursa, həmin kateqoriyada kurs var.</p>
+    <p class="admin-hint mb-0">Silmə yalnız kursu olmayan kateqoriyada görünür. Kurs varsa “Kurslara bax” həmin kateqoriyanın kurslarını açır.</p>
+}
 
 @section Aside {
     <partial name="_AsideCard" model='(AsideCardVM)ViewData[AdminAsideExtensions.ViewDataKey]!' />
@@ -102,4 +147,44 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            var rows = document.querySelectorAll('[data-cat-row]');
+            var tabs = document.querySelectorAll('[data-cat-filter]');
+            var search = document.getElementById('catSearch');
+            var none = document.getElementById('catNone');
+            if (!rows.length) return;
+
+            var filter = 'all';
+
+            function apply() {
+                var q = search.value.trim().toLocaleLowerCase('az');
+                var shown = 0;
+                rows.forEach(function (row) {
+                    var ok = filter === 'all'
+                        || (filter === 'active' && row.dataset.active === '1')
+                        || (filter === 'inactive' && row.dataset.active === '0')
+                        || (filter === 'empty' && row.dataset.empty === '1');
+                    if (ok && q) ok = row.dataset.name.toLocaleLowerCase('az').indexOf(q) !== -1;
+                    row.classList.toggle('d-none', !ok);
+                    if (ok) shown++;
+                });
+                none.classList.toggle('d-none', shown !== 0);
+            }
+
+            tabs.forEach(function (tab) {
+                tab.addEventListener('click', function () {
+                    filter = tab.dataset.catFilter;
+                    tabs.forEach(function (t) {
+                        var on = t === tab;
+                        t.classList.toggle('is-active', on);
+                        t.setAttribute('aria-selected', on ? 'true' : 'false');
+                    });
+                    apply();
+                });
+            });
+
+            search.addEventListener('input', apply);
+        })();
+    </script>
 }

@@ -11,4 +11,6 @@ public interface ICategoryService
     Task<OperationResult> CreateCategoryAsync(CategoryVM model, CancellationToken ct = default);
     Task<OperationResult> UpdateCategoryAsync(CategoryVM model, CancellationToken ct = default);
     Task<OperationResult> DeleteCategoryAsync(int id, CancellationToken ct = default);
+    /// <summary>Shows or hides a category on the site without opening the edit form.</summary>
+    Task<OperationResult> SetActiveAsync(int id, bool isActive, CancellationToken ct = default);
 }

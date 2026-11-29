@@ -74,6 +74,16 @@ public class CategoryService(AppDbContext context, IFileService fileService) : I
         return OperationResult.Success();
     }
 
+    public async Task<OperationResult> SetActiveAsync(int id, bool isActive, CancellationToken ct = default)
+    {
+        var category = await context.Categories.FindAsync([id], ct);
+        if (category == null) return OperationResult.NotFound("Kateqoriya tapılmadı.");
+
+        category.IsActive = isActive;
+        await context.SaveChangesAsync(ct);
+        return OperationResult.Success();
+    }
+
     public async Task<OperationResult> DeleteCategoryAsync(int id, CancellationToken ct = default)
     {
         var category = await context.Categories.FindAsync([id], ct);

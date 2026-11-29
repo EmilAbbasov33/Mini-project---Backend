@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace ElearningMvc.Areas.Admin.Controllers;
 
 [Area("Admin")]
-[Authorize(Policy = Permissions.Categories.Manage)]
+[Authorize(Policy = Permissions.Categories.View)]
 public class CategoriesController(
     ICategoryService categoryService,
     IAuthorizationService authorizationService) : Controller
@@ -20,6 +20,9 @@ public class CategoriesController(
         var emptyCount = list.Count(c => c.CourseCount == 0);
         var canCreateCourse = emptyCount > 0 &&
             (await authorizationService.AuthorizeAsync(User, Permissions.Courses.Create)).Succeeded;
+
+        // "Kurslara bax" links to the course list, so show it only to admins who may open that list.
+        ViewData["CanViewCourses"] = (await authorizationService.AuthorizeAsync(User, Permissions.Courses.View)).Succeeded;
 
         this.SetAside(new AsideCardVM(
             Image: "categories.webp",
@@ -46,6 +49,7 @@ public class CategoriesController(
 
     // Create and Edit open in a modal on the Index page: the GET actions return only the form partial.
     [HttpGet]
+    [Authorize(Policy = Permissions.Categories.Create)]
     public IActionResult Create() =>
         Request.IsAjaxRequest()
             ? PartialView(FormPartial, new CategoryVM())
@@ -53,11 +57,13 @@ public class CategoriesController(
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Authorize(Policy = Permissions.Categories.Create)]
     public Task<IActionResult> Create(CategoryVM model, CancellationToken ct) =>
         this.SaveInModalAsync(model, () => categoryService.CreateCategoryAsync(model, ct),
             "Kateqoriya uğurla əlavə edildi.", FormPartial);
 
     [HttpGet]
+    [Authorize(Policy = Permissions.Categories.Edit)]
     public async Task<IActionResult> Edit(int id, CancellationToken ct)
     {
         if (!Request.IsAjaxRequest())
@@ -71,12 +77,28 @@ public class CategoriesController(
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Authorize(Policy = Permissions.Categories.Edit)]
     public Task<IActionResult> Edit(CategoryVM model, CancellationToken ct) =>
         this.SaveInModalAsync(model, () => categoryService.UpdateCategoryAsync(model, ct),
             "Kateqoriya uğurla yeniləndi.", FormPartial);
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Authorize(Policy = Permissions.Categories.Edit)]
+    public async Task<IActionResult> Toggle(int id, bool isActive, CancellationToken ct)
+    {
+        var result = await categoryService.SetActiveAsync(id, isActive, ct);
+        if (result.Succeeded)
+            this.FlashSuccess(isActive ? "Kateqoriya saytda göstərilir." : "Kateqoriya saytdan gizlədildi.");
+        else
+            this.FlashError(result.ErrorMessage);
+
+        return RedirectToAction(nameof(Index));
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [Authorize(Policy = Permissions.Categories.Delete)]
     public Task<IActionResult> Delete(int id, CancellationToken ct) =>
         this.DeleteAsync(() => categoryService.DeleteCategoryAsync(id, ct), "Kateqoriya uğurla silindi.");
 }
