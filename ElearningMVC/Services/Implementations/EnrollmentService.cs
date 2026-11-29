@@ -15,7 +15,7 @@ public class EnrollmentService(AppDbContext context) : IEnrollmentService
         if (!validation.Succeeded) return validation;
 
         await using var transaction = await context.Database.BeginTransactionAsync(ct);
-        if (!await TryInsertEnrollmentAsync(courseId, userId, ct))
+        if (!await TryActivateEnrollmentAsync(courseId, userId, ct))
         {
             return OperationResult.Failure(AlreadyEnrolledMessage);
         }
@@ -42,23 +42,38 @@ public class EnrollmentService(AppDbContext context) : IEnrollmentService
         if (!course.IsPublished || (course.Category != null && !course.Category.IsActive))
             return OperationResult.Failure("Bu kurs hazırda qeydiyyat üçün açıq deyil.");
 
-        if (await IsUserEnrolledAsync(courseId, userId, ct))
-            return OperationResult.Failure(AlreadyEnrolledMessage);
-
         return OperationResult.Success();
     }
 
-    private async Task<bool> TryInsertEnrollmentAsync(int courseId, string userId, CancellationToken ct)
+    /// <summary>Creates the enrollment, or re-activates a cancelled one (the unique index allows one row per user and course).</summary>
+    private async Task<bool> TryActivateEnrollmentAsync(int courseId, string userId, CancellationToken ct)
     {
-        try
+        var enrollment = await context.Enrollments
+            .FirstOrDefaultAsync(e => e.CourseId == courseId && e.AppUserId == userId, ct);
+
+        if (enrollment is { Status: not EnrollmentStatus.Cancelled })
+        {
+            return false;
+        }
+
+        if (enrollment == null)
         {
             context.Enrollments.Add(new Enrollment { CourseId = courseId, AppUserId = userId });
+        }
+        else
+        {
+            enrollment.Status = EnrollmentStatus.Active;
+            enrollment.EnrolledAt = DateTime.UtcNow;
+        }
+
+        try
+        {
             await context.SaveChangesAsync(ct);
             return true;
         }
         catch (DbUpdateException)
         {
-            // Drop the failed insert so it is not retried by a later SaveChanges in this request.
+            // Drop the failed write so it is not retried by a later SaveChanges in this request.
             context.ChangeTracker.Clear();
 
             // The unique (CourseId, AppUserId) index caught a concurrent duplicate request.
@@ -71,7 +86,6 @@ public class EnrollmentService(AppDbContext context) : IEnrollmentService
             throw;
         }
     }
-
     public Task<bool> IsUserEnrolledAsync(int courseId, string userId, CancellationToken ct = default) =>
-        context.Enrollments.AnyAsync(e => e.CourseId == courseId && e.AppUserId == userId, ct);
+        context.Enrollments.Where(Enrollment.IsNotCancelled).AnyAsync(e => e.CourseId == courseId && e.AppUserId == userId, ct);
 }

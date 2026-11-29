@@ -40,8 +40,7 @@ public class ReviewService(AppDbContext context) : IReviewService
         context.CourseReviews.AsNoTracking().FirstOrDefaultAsync(r => r.CourseId == courseId && r.AppUserId == userId, ct);
 
     public Task<bool> CanReviewAsync(int courseId, string userId, CancellationToken ct = default) =>
-        context.Enrollments.AnyAsync(
-            e => e.CourseId == courseId && e.AppUserId == userId && e.Status != EnrollmentStatus.Cancelled, ct);
+        context.Enrollments.Where(Enrollment.IsNotCancelled).AnyAsync(e => e.CourseId == courseId && e.AppUserId == userId, ct);
 
     public async Task<OperationResult> SubmitAsync(string userId, ReviewVM model, CancellationToken ct = default)
     {
@@ -64,7 +63,6 @@ public class ReviewService(AppDbContext context) : IReviewService
             context.CourseReviews.Add(review);
         }
 
-        var wasApproved = review.IsApproved;
         review.Rating = model.Rating;
         review.Comment = model.Comment.Trim();
         review.IsApproved = false;
@@ -72,18 +70,12 @@ public class ReviewService(AppDbContext context) : IReviewService
 
         try
         {
-            await context.SaveChangesAsync(ct);
+            await SaveAndRecalculateAsync(model.CourseId, ct);
         }
         catch (DbUpdateException)
         {
             // The unique (course, user) index caught a double submit.
             return OperationResult.Failure("Rəyiniz artıq göndərilib. Səhifəni yeniləyib yenidən cəhd edin.");
-        }
-
-        if (wasApproved)
-        {
-            // An approved review that was edited no longer counts until an admin approves it again.
-            await ReviewAggregates.RecalculateAsync(context, model.CourseId, ct);
         }
 
         return OperationResult.Success();
@@ -131,8 +123,7 @@ public class ReviewService(AppDbContext context) : IReviewService
         if (review.IsApproved != approved)
         {
             review.IsApproved = approved;
-            await context.SaveChangesAsync(ct);
-            await ReviewAggregates.RecalculateAsync(context, review.CourseId, ct);
+            await SaveAndRecalculateAsync(review.CourseId, ct);
         }
 
         return OperationResult.Success();
@@ -147,8 +138,16 @@ public class ReviewService(AppDbContext context) : IReviewService
         }
 
         context.CourseReviews.Remove(review);
-        await context.SaveChangesAsync(ct);
-        await ReviewAggregates.RecalculateAsync(context, review.CourseId, ct);
+        await SaveAndRecalculateAsync(review.CourseId, ct);
         return OperationResult.Success();
+    }
+
+    /// <summary>Saves the pending review change and refreshes the course rating in one transaction, so they never disagree.</summary>
+    private async Task SaveAndRecalculateAsync(int courseId, CancellationToken ct)
+    {
+        await using var transaction = await context.Database.BeginTransactionAsync(ct);
+        await context.SaveChangesAsync(ct);
+        await ReviewAggregates.RecalculateAsync(context, courseId, ct);
+        await transaction.CommitAsync(ct);
     }
 }

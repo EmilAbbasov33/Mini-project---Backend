@@ -108,7 +108,8 @@ public class AccountService(
 
         var enrollments = await context.Enrollments
             .AsNoTracking()
-            .Where(e => e.AppUserId == userId && e.Status != EnrollmentStatus.Cancelled)
+            .Where(Enrollment.IsNotCancelled)
+            .Where(e => e.AppUserId == userId)
             .OrderByDescending(e => e.EnrolledAt)
             .Select(e => new
             {
