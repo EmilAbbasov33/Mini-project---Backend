@@ -17,7 +17,7 @@ public interface IReviewService
     /// <summary>Creates the user's review or edits it; either way it waits for approval again.</summary>
     Task<OperationResult> SubmitAsync(string userId, ReviewVM model, CancellationToken ct = default);
 
-    Task<PagedResult<CourseReview>> GetPageAsync(bool? approved, int? courseId, int page, int pageSize = 20, CancellationToken ct = default);
+    Task<PagedResult<CourseReview>> GetPageAsync(ReviewFilter status, int? courseId, int page, int pageSize = 20, CancellationToken ct = default);
 
     Task<(int All, int Pending, int Approved)> GetCountsAsync(CancellationToken ct = default);
 

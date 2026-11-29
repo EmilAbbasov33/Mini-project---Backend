@@ -106,15 +106,19 @@ public class ReviewService(AppDbContext context) : IReviewService
         return OperationResult.Success();
     }
 
-    public Task<PagedResult<CourseReview>> GetPageAsync(bool? approved, int? courseId, int page, int pageSize = 20, CancellationToken ct = default)
+    public Task<PagedResult<CourseReview>> GetPageAsync(ReviewFilter status, int? courseId, int page, int pageSize = 20, CancellationToken ct = default)
     {
         var query = context.CourseReviews
             .Include(r => r.AppUser)
             .Include(r => r.Course)
             .AsNoTracking();
 
-        if (approved.HasValue)
-            query = query.Where(r => r.IsApproved == approved.Value);
+        query = status switch
+        {
+            ReviewFilter.Pending => query.Where(r => !r.IsApproved),
+            ReviewFilter.Approved => query.Where(r => r.IsApproved),
+            _ => query
+        };
 
         if (courseId is > 0)
             query = query.Where(r => r.CourseId == courseId.Value);

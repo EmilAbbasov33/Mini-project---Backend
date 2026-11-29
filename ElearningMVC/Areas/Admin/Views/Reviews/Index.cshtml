@@ -5,7 +5,7 @@
     var canDelete = (await AuthorizationService.AuthorizeAsync(User, Permissions.Reviews.Delete)).Succeeded;
     var canApprove = (await AuthorizationService.AuthorizeAsync(User, Permissions.Reviews.Approve)).Succeeded;
     ViewData["Title"] = "Kurs rəyləri";
-    var status = Model.Approved switch { true => "approved", false => "pending", _ => (string?)null };
+    var status = Model.Status == ReviewFilter.All ? null : Model.Status.ToString().ToLowerInvariant();
 }
 
 @section PageHeader {
@@ -23,15 +23,15 @@
 <div class="admin-toolbar">
     <div class="seg-tabs" role="tablist" aria-label="Status">
         <a asp-action="Index" asp-route-courseId="@Model.CourseId"
-           class="seg-tab @(!Model.Approved.HasValue ? "is-active" : "")" role="tab" aria-selected="@(!Model.Approved.HasValue ? "true" : "false")">
+           class="seg-tab @(Model.Status == ReviewFilter.All ? "is-active" : "")" role="tab" aria-selected="@(Model.Status == ReviewFilter.All ? "true" : "false")">
             Hamısı <span class="seg-tab-count">@Model.AllCount</span>
         </a>
         <a asp-action="Index" asp-route-status="pending" asp-route-courseId="@Model.CourseId"
-           class="seg-tab @(Model.Approved == false ? "is-active" : "")" role="tab" aria-selected="@(Model.Approved == false ? "true" : "false")">
+           class="seg-tab @(Model.Status == ReviewFilter.Pending ? "is-active" : "")" role="tab" aria-selected="@(Model.Status == ReviewFilter.Pending ? "true" : "false")">
             Gözləyir <span class="seg-tab-count">@Model.PendingCount</span>
         </a>
         <a asp-action="Index" asp-route-status="approved" asp-route-courseId="@Model.CourseId"
-           class="seg-tab @(Model.Approved == true ? "is-active" : "")" role="tab" aria-selected="@(Model.Approved == true ? "true" : "false")">
+           class="seg-tab @(Model.Status == ReviewFilter.Approved ? "is-active" : "")" role="tab" aria-selected="@(Model.Status == ReviewFilter.Approved ? "true" : "false")">
             Təsdiqlənib <span class="seg-tab-count">@Model.ApprovedCount</span>
         </a>
     </div>
