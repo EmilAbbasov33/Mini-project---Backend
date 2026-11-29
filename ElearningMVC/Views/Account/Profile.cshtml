@@ -2,6 +2,18 @@
 @{
     ViewData["Title"] = "Profilim";
     var hasImage = !string.IsNullOrEmpty(Model.ExistingImageUrl);
+    var passwordOpen = ViewData["PasswordOpen"] is true;
+    var nameParts = (Model.FullName ?? string.Empty).Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+    var initials = string.Concat(nameParts.Take(2).Select(p => char.ToUpperInvariant(p[0])));
+    if (initials.Length == 0) { initials = "?"; }
+    var occupationLabel = Model.Occupation switch
+    {
+        OccupationStatus.Student => "Tələbə",
+        OccupationStatus.Working => string.IsNullOrWhiteSpace(Model.JobTitle) ? "İşləyir" : Model.JobTitle,
+        _ => "Məşğuliyyət qeyd olunmayıb"
+    };
+    var genders = new[] { (Gender.Male, "Kişi"), (Gender.Female, "Qadın"), (Gender.NotSpecified, "Qeyd etmirəm") };
+    var occupations = new[] { (OccupationStatus.NotSpecified, "Qeyd etmirəm"), (OccupationStatus.Student, "Tələbə"), (OccupationStatus.Working, "İşləyir") };
 }
 
 <!-- Header Start -->
@@ -22,107 +34,191 @@
 </div>
 <!-- Header End -->
 
-<div class="container-xxl py-5">
+<div class="container-xxl pb-5">
     <div class="container">
-        <div class="row justify-content-center">
-            <div class="col-lg-6 col-md-9">
-                <div class="wow fadeInUp" data-wow-delay="0.2s">
-                    <div class="card border-0 shadow-sm p-4 p-md-5 rounded-3">
-                        <div class="text-center mb-4">
-                            <h6 class="section-title bg-white text-center text-primary px-3">Hesab</h6>
-                            <h2 class="mt-2">Profil məlumatları</h2>
-                            <p class="text-muted">Adınızı və şəklinizi buradan dəyişə bilərsiniz</p>
+        <div class="pf-layout">
+
+            <form asp-controller="Account" asp-action="Profile" method="post" enctype="multipart/form-data" class="pf-form" id="profileForm">
+                <aside class="pf-card pf-aside">
+                    <div class="pf-avatar">
+                        <div class="pf-avatar-ring">
+                            <img id="profilePreview" src="@(hasImage ? Url.Content("~/" + Model.ExistingImageUrl) : null)" alt="Profil şəkli" width="92" height="92" class="@(hasImage ? "" : "d-none")" />
+                            <div id="profilePlaceholder" class="pf-initials @(hasImage ? "d-none" : "")" aria-hidden="true">@initials</div>
                         </div>
+                        <input asp-for="ImageFile" type="file" accept="image/jpeg,image/png,image/gif,image/webp" class="visually-hidden" />
+                        <label for="ImageFile" class="pf-camera"><span class="visually-hidden">Profil şəklini dəyiş</span><i class="fa fa-camera" aria-hidden="true"></i></label>
+                    </div>
+                    <h2 class="pf-name">@Model.FullName</h2>
+                    <p class="pf-email">@Model.Email</p>
+                    <span class="pf-chip">@occupationLabel</span>
 
-                        <form asp-controller="Account" asp-action="Profile" method="post" enctype="multipart/form-data">
-                            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+                    <div class="pf-aside-actions">
+                        <label for="ImageFile" class="pf-btn pf-btn-outline">Şəkil yüklə</label>
+                        @if (hasImage)
+                        {
+                            <label class="pf-remove">
+                                <input asp-for="RemoveImage" class="visually-hidden" />
+                                <span><span class="pf-off">Sil</span><span class="pf-on">Silinəcək</span></span>
+                            </label>
+                        }
+                    </div>
+                    <span asp-validation-for="ImageFile" class="text-danger small d-block"></span>
+                    <p id="imageError" class="text-danger small mb-0 d-none" role="alert"></p>
+                    <p class="pf-hint mb-0 mt-1">JPG, PNG, GIF, WEBP · maks. 5&nbsp;MB</p>
+                </aside>
 
-                            <div class="text-center mb-4">
-                                <img id="profilePreview" src="@(hasImage ? Url.Content("~/" + Model.ExistingImageUrl) : "")" alt="Profil şəkli"
-                                     class="rounded-circle border p-1 @(hasImage ? "" : "d-none")" style="width: 120px; height: 120px; object-fit: cover;" />
-                                <i id="profilePlaceholder" class="fa fa-user-circle text-primary @(hasImage ? "d-none" : "")" style="font-size: 120px;"></i>
-                            </div>
+                <section class="pf-card pf-main">
+                    <h2 class="pf-title">Profil məlumatları</h2>
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
 
-                            <div class="mb-3">
-                                <label asp-for="ImageFile" class="form-label"></label>
-                                <input asp-for="ImageFile" type="file" accept="image/*" class="form-control" />
-                                <div class="form-text">JPG, PNG, GIF və ya WEBP, maksimum 5 MB.</div>
-                                <span asp-validation-for="ImageFile" class="text-danger small"></span>
-                            </div>
-
-                            @if (hasImage)
-                            {
-                                <div class="form-check mb-3">
-                                    <input asp-for="RemoveImage" class="form-check-input" />
-                                    <label asp-for="RemoveImage" class="form-check-label"></label>
-                                </div>
-                            }
-
-                            <div class="form-floating mb-3">
-                                <input asp-for="FullName" class="form-control" id="profileName" placeholder="Ad Soyad" />
-                                <label asp-for="FullName"><i class="fa fa-user me-2 text-primary"></i>Ad və Soyad</label>
+                    <div class="pf-stack">
+                        <div class="pf-grid">
+                            <div class="pf-field">
+                                <label asp-for="FullName" class="pf-label">Ad və Soyad</label>
+                                <input asp-for="FullName" class="pf-input" autocomplete="name" />
                                 <span asp-validation-for="FullName" class="text-danger small"></span>
                             </div>
-
-                            <div class="mb-3">
-                                <label class="form-label d-block fw-semibold">Məşğuliyyət</label>
-                                <div class="form-check form-check-inline">
-                                    <input class="form-check-input" type="radio" name="Occupation" id="occupationNone" value="@((int)OccupationStatus.NotSpecified)" checked="@(Model.Occupation == OccupationStatus.NotSpecified ? "checked" : null)" />
-                                    <label class="form-check-label" for="occupationNone">Qeyd etmirəm</label>
+                            <div class="pf-field">
+                                <label for="profileEmail" class="pf-label">Email</label>
+                                <div class="pf-lock">
+                                    <input id="profileEmail" class="pf-input" value="@Model.Email" readonly aria-describedby="emailHint" />
+                                    <i class="fa fa-lock" aria-hidden="true"></i>
                                 </div>
-                                <div class="form-check form-check-inline">
-                                    <input class="form-check-input" type="radio" name="Occupation" id="occupationStudent" value="@((int)OccupationStatus.Student)" checked="@(Model.Occupation == OccupationStatus.Student ? "checked" : null)" />
-                                    <label class="form-check-label" for="occupationStudent">Tələbəyəm</label>
-                                </div>
-                                <div class="form-check form-check-inline">
-                                    <input class="form-check-input" type="radio" name="Occupation" id="occupationWorking" value="@((int)OccupationStatus.Working)" checked="@(Model.Occupation == OccupationStatus.Working ? "checked" : null)" />
-                                    <label class="form-check-label" for="occupationWorking">İşləyirəm</label>
-                                </div>
-                                <span asp-validation-for="Occupation" class="text-danger small d-block"></span>
+                                <span id="emailHint" class="pf-hint">Giriş üçün istifadə olunur, dəyişdirilmir.</span>
                             </div>
+                        </div>
 
-                            <div id="jobTitleBlock" class="form-floating mb-3 @(Model.Occupation == OccupationStatus.Working ? "" : "d-none")">
-                                <input asp-for="JobTitle" class="form-control" placeholder="Vəzifə" />
-                                <label asp-for="JobTitle"><i class="fa fa-briefcase me-2 text-primary"></i>Vəzifəniz</label>
+                        <div class="pf-grid">
+                            <div class="pf-field">
+                                <label asp-for="BirthDate" class="pf-label">Doğum tarixi</label>
+                                <input asp-for="BirthDate" class="pf-input" autocomplete="bday" min="1920-01-01" max="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                                <span asp-validation-for="BirthDate" class="text-danger small"></span>
+                            </div>
+                            <fieldset class="pf-fieldset">
+                                <legend>Cins</legend>
+                                <div class="pf-pills">
+                                    @foreach (var (value, title) in genders)
+                                    {
+                                        <label class="pf-pill">
+                                            <input type="radio" name="Gender" value="@((int)value)" class="visually-hidden" checked="@(Model.Gender == value)" />
+                                            <span>@title</span>
+                                        </label>
+                                    }
+                                </div>
+                                <span asp-validation-for="Gender" class="text-danger small"></span>
+                            </fieldset>
+                        </div>
+
+                        <div class="pf-grid">
+                            <fieldset class="pf-fieldset">
+                                <legend>Məşğuliyyət</legend>
+                                <div class="pf-pills">
+                                    @foreach (var (value, title) in occupations)
+                                    {
+                                        <label class="pf-pill">
+                                            <input type="radio" name="Occupation" value="@((int)value)" class="visually-hidden" checked="@(Model.Occupation == value)" />
+                                            <span>@title</span>
+                                        </label>
+                                    }
+                                </div>
+                                <span asp-validation-for="Occupation" class="text-danger small"></span>
+                            </fieldset>
+                            <div id="jobTitleBlock" class="pf-field @(Model.Occupation == OccupationStatus.Working ? "" : "d-none")">
+                                <label asp-for="JobTitle" class="pf-label">Vəzifəniz</label>
+                                <input asp-for="JobTitle" class="pf-input" autocomplete="organization-title" placeholder="məs. Proqramçı…" />
                                 <span asp-validation-for="JobTitle" class="text-danger small"></span>
                             </div>
+                        </div>
 
-                            <div class="form-floating mb-4">
-                                <input class="form-control" id="profileEmail" value="@Model.Email" placeholder="Email" readonly />
-                                <label for="profileEmail"><i class="fa fa-envelope me-2 text-primary"></i>Email ünvanı</label>
-                            </div>
-
-                            <button type="submit" class="btn btn-primary w-100 py-3 rounded-pill fw-bold">
-                                Yadda saxla <i class="fa fa-save ms-2"></i>
-                            </button>
-                        </form>
+                        <div class="pf-bar">
+                            <a asp-controller="Account" asp-action="Profile" class="pf-cancel">Ləğv et</a>
+                            <button type="submit" id="profileSave" class="pf-btn"><i class="fa fa-save" aria-hidden="true"></i><span>Yadda saxla</span></button>
+                        </div>
                     </div>
+                </section>
+            </form>
+
+            <section class="pf-card pf-wide" aria-labelledby="pwTitle">
+                <div class="pf-sec-head">
+                    <div class="pf-sec-info">
+                        <div class="pf-icon" aria-hidden="true"><i class="fa fa-lock"></i></div>
+                        <div>
+                            <h2 id="pwTitle" class="pf-h3">Şifrə</h2>
+                            <p class="pf-sub">İstədiyiniz vaxt dəyişə bilərsiniz.</p>
+                        </div>
+                    </div>
+                    <button type="button" id="pwToggle" class="pf-btn pf-btn-outline" aria-expanded="@(passwordOpen ? "true" : "false")" aria-controls="pwPanel">@(passwordOpen ? "Bağla" : "Şifrəni dəyiş")</button>
                 </div>
-            </div>
+
+                <form id="pwPanel" asp-controller="Account" asp-action="ChangePassword" method="post" class="pf-pw @(passwordOpen ? "" : "d-none")">
+                    @Html.ValidationMessage("ChangePassword", new { @class = "text-danger small" })
+                    <div class="pf-grid">
+                        <div class="pf-field">
+                            <label for="CurrentPassword" class="pf-label">Cari şifrə</label>
+                            <input id="CurrentPassword" name="CurrentPassword" type="password" class="pf-input pf-pw-input" autocomplete="current-password" required />
+                            @Html.ValidationMessage("CurrentPassword", new { @class = "text-danger small" })
+                        </div>
+                        <div class="pf-field">
+                            <label for="NewPassword" class="pf-label">Yeni şifrə</label>
+                            <input id="NewPassword" name="NewPassword" type="password" class="pf-input pf-pw-input" autocomplete="new-password" minlength="6" required aria-describedby="pwStrength pwRule" />
+                            <div class="pf-meter-row">
+                                <div class="pf-meter"><span id="pwMeter"></span></div>
+                                <span id="pwStrength" class="pf-meter-label"></span>
+                            </div>
+                            @Html.ValidationMessage("NewPassword", new { @class = "text-danger small" })
+                        </div>
+                        <div class="pf-field">
+                            <label for="ConfirmPassword" class="pf-label">Təkrar</label>
+                            <input id="ConfirmPassword" name="ConfirmPassword" type="password" class="pf-input pf-pw-input" autocomplete="new-password" required aria-describedby="pwConfirmError" />
+                            <span id="pwConfirmError" class="text-danger small" role="alert"></span>
+                            @Html.ValidationMessage("ConfirmPassword", new { @class = "text-danger small" })
+                        </div>
+                    </div>
+                    <div class="pf-pw-foot">
+                        <label class="pf-show"><input type="checkbox" id="pwShow" /> Göstər</label>
+                        <span id="pwRule" class="pf-hint">Ən azı 6 simvol, kiçik hərf və rəqəm</span>
+                        <button type="submit" id="pwSave" class="pf-btn"><span>Şifrəni yenilə</span></button>
+                    </div>
+                </form>
+            </section>
+
+            <section class="pf-card pf-wide" aria-labelledby="coursesTitle">
+                <div class="pf-sec-head">
+                    <h2 id="coursesTitle" class="pf-h3">Yazıldığım kurslar</h2>
+                    <span class="pf-sub">@Model.Courses.Count kurs</span>
+                </div>
+                @if (Model.Courses.Count == 0)
+                {
+                    <p class="pf-empty">
+                        Hələ heç bir kursa yazılmamısınız.
+                        <a asp-controller="Courses" asp-action="Index" class="pf-course-link">Kurslara bax <span aria-hidden="true">→</span></a>
+                    </p>
+                }
+                else
+                {
+                    <ul class="pf-courses">
+                        @foreach (var course in Model.Courses)
+                        {
+                            var done = course.Status == EnrollmentStatus.Completed;
+                            <li class="pf-course">
+                                <div class="pf-icon" aria-hidden="true"><i class="fa fa-book-open"></i></div>
+                                <div class="pf-course-body">
+                                    <p class="pf-course-title">@course.Title</p>
+                                    <p class="pf-course-meta">@(string.IsNullOrEmpty(course.Instructors) ? "" : course.Instructors + " · ")@course.EnrolledAt.ToString("dd.MM.yyyy")</p>
+                                </div>
+                                <span class="pf-chip @(done ? "pf-chip-done" : "")">@(done ? "Tamamlanıb" : "Davam edir")</span>
+                                <a asp-controller="Courses" asp-action="Details" asp-route-id="@course.CourseId" class="pf-course-link">Kursa keç <span aria-hidden="true">→</span></a>
+                            </li>
+                        }
+                    </ul>
+                }
+            </section>
+
         </div>
     </div>
 </div>
 
 @section Scripts {
-    <script>
-        (function () {
-            var input = document.getElementById('ImageFile');
-            var preview = document.getElementById('profilePreview');
-            var placeholder = document.getElementById('profilePlaceholder');
-            var jobBlock = document.getElementById('jobTitleBlock');
-            document.querySelectorAll('input[name="Occupation"]').forEach(function (radio) {
-                radio.addEventListener('change', function () {
-                    jobBlock.classList.toggle('d-none', document.getElementById('occupationWorking').checked === false);
-                });
-            });
-            if (!input) return;
-            input.addEventListener('change', function () {
-                var file = input.files && input.files[0];
-                if (!file) return;
-                preview.src = URL.createObjectURL(file);
-                preview.classList.remove('d-none');
-                placeholder.classList.add('d-none');
-            });
-        })();
-    </script>
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/profile.js" asp-append-version="true"></script>
 }

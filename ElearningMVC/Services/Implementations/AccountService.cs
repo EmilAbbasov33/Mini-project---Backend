@@ -98,16 +98,38 @@ public class AccountService(
     public async Task<ProfileVM?> GetProfileAsync(string userId)
     {
         var user = await userManager.FindByIdAsync(userId);
-        return user == null
-            ? null
-            : new ProfileVM
+        if (user == null)
+        {
+            return null;
+        }
+
+        var enrollments = await context.Enrollments
+            .AsNoTracking()
+            .Where(e => e.AppUserId == userId && e.Status != EnrollmentStatus.Cancelled)
+            .OrderByDescending(e => e.EnrolledAt)
+            .Select(e => new
             {
-                FullName = user.FullName,
-                Email = user.Email,
-                ExistingImageUrl = user.ProfilePictureUrl,
-                Occupation = user.Occupation,
-                JobTitle = user.JobTitle
-            };
+                e.CourseId,
+                e.Course!.Title,
+                Instructors = e.Course.Instructors.OrderBy(i => i.Id).Select(i => i.FullName).ToList(),
+                e.EnrolledAt,
+                e.Status
+            })
+            .ToListAsync();
+
+        return new ProfileVM
+        {
+            FullName = user.FullName,
+            Email = user.Email,
+            ExistingImageUrl = user.ProfilePictureUrl,
+            Occupation = user.Occupation,
+            JobTitle = user.JobTitle,
+            BirthDate = user.BirthDate,
+            Gender = user.Gender,
+            Courses = enrollments
+                .Select(e => new ProfileCourseVM(e.CourseId, e.Title, string.Join(", ", e.Instructors), e.EnrolledAt, e.Status))
+                .ToList()
+        };
     }
 
     public async Task<OperationResult> UpdateProfileAsync(string userId, ProfileVM model)
@@ -124,6 +146,8 @@ public class AccountService(
         user.FullName = model.FullName.Trim();
         user.Occupation = model.Occupation;
         user.JobTitle = model.Occupation == OccupationStatus.Working ? model.JobTitle?.Trim() : null;
+        user.BirthDate = model.BirthDate;
+        user.Gender = model.Gender;
 
         try
         {
@@ -153,6 +177,34 @@ public class AccountService(
         await signInManager.RefreshSignInAsync(user);
         return OperationResult.Success();
     }
+
+    public async Task<OperationResult> ChangePasswordAsync(string userId, ChangePasswordVM model)
+    {
+        var user = await userManager.FindByIdAsync(userId);
+        if (user == null)
+        {
+            return OperationResult.NotFound("İstifadəçi tapılmadı.");
+        }
+
+        var result = await userManager.ChangePasswordAsync(user, model.CurrentPassword, model.NewPassword);
+        if (!result.Succeeded)
+        {
+            return OperationResult.Failure(string.Join(" ", result.Errors.Select(PasswordErrorMessage)));
+        }
+
+        // The security stamp changed, which ends every other session; keep this one signed in.
+        await signInManager.RefreshSignInAsync(user);
+        return OperationResult.Success();
+    }
+
+    private static string PasswordErrorMessage(IdentityError error) => error.Code switch
+    {
+        nameof(IdentityErrorDescriber.PasswordMismatch) => "Cari şifrə yanlışdır.",
+        nameof(IdentityErrorDescriber.PasswordTooShort) => "Şifrə ən azı 6 simvoldan ibarət olmalıdır.",
+        nameof(IdentityErrorDescriber.PasswordRequiresDigit) => "Şifrədə ən azı bir rəqəm olmalıdır.",
+        nameof(IdentityErrorDescriber.PasswordRequiresLower) => "Şifrədə ən azı bir kiçik hərf olmalıdır.",
+        _ => error.Description
+    };
 
     public Task LogoutAsync() => signInManager.SignOutAsync();
 }

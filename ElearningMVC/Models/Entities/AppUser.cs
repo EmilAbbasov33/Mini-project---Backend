@@ -10,6 +10,11 @@ public class AppUser : IdentityUser
 
     public OccupationStatus Occupation { get; set; }
 
+    /// <summary>Optional; only the user sees it, on their own profile.</summary>
+    public DateOnly? BirthDate { get; set; }
+
+    public Gender Gender { get; set; }
+
     /// <summary>Only meaningful while <see cref="Occupation"/> is Working.</summary>
     public string? JobTitle { get; set; }
 

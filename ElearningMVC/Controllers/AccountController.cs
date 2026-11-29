@@ -113,6 +113,7 @@ public class AccountController(IAccountService accountService) : Controller
         // Read-only values always come from the account, not from the posted form.
         model.Email = current.Email;
         model.ExistingImageUrl = current.ExistingImageUrl;
+        model.Courses = current.Courses;
 
         if (!ModelState.IsValid)
         {
@@ -134,6 +135,42 @@ public class AccountController(IAccountService accountService) : Controller
         this.FlashSuccess("Profiliniz uğurla yeniləndi.");
         return RedirectToAction(nameof(Profile));
     }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [Authorize]
+    [EnableRateLimiting(ServiceCollectionExtensions.AuthRateLimitPolicy)]
+    public async Task<IActionResult> ChangePassword(ChangePasswordVM model)
+    {
+        var current = await accountService.GetProfileAsync(CurrentUserId);
+        if (current == null)
+        {
+            return NotFound();
+        }
+
+        if (ModelState.IsValid)
+        {
+            var result = await accountService.ChangePasswordAsync(CurrentUserId, model);
+            if (result.IsNotFound)
+            {
+                return NotFound();
+            }
+
+            if (result.Succeeded)
+            {
+                this.FlashSuccess("Şifrəniz uğurla dəyişdirildi.");
+                return RedirectToAction(nameof(Profile));
+            }
+
+            ModelState.AddModelError(PasswordErrorKey, result.ErrorMessage);
+        }
+
+        // Show the profile again with the password panel open and the errors inside it.
+        ViewData["PasswordOpen"] = true;
+        return View(nameof(Profile), current);
+    }
+
+    private const string PasswordErrorKey = "ChangePassword";
 
     private string CurrentUserId => User.FindFirstValue(ClaimTypes.NameIdentifier)
         ?? throw new InvalidOperationException("The signed-in user has no identifier claim.");
