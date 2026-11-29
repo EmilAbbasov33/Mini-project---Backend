@@ -15,7 +15,6 @@
         initCharCounters();
         initCourseLivePreview();
         initInstructorLivePreview();
-        initFeatureIconPickers();
         initInstructorDropdowns();
         initSettingsAsideLive();
         initVitrin();
@@ -395,26 +394,6 @@
         });
         document.addEventListener('keydown', function (e) {
             if (e.key === 'Escape') dropdowns.forEach(close);
-        });
-    }
-
-    /* ---------- 9. Feature Icon Pickers (Create/Edit) ---------- */
-    function initFeatureIconPickers() {
-        document.querySelectorAll('[data-icon-picker]').forEach(function (wrap) {
-            var input = wrap.querySelector('input[type="hidden"]');
-            var buttons = Array.prototype.slice.call(wrap.querySelectorAll('[data-preset-icon]'));
-            if (!input || !buttons.length) return;
-
-            buttons.forEach(function (btn) {
-                btn.addEventListener('click', function () {
-                    var cls = btn.getAttribute('data-preset-icon') || '';
-                    input.value = cls;
-                    input.dispatchEvent(new Event('input', { bubbles: true }));
-                    buttons.forEach(function (b) {
-                        b.classList.toggle('is-selected', b === btn);
-                    });
-                });
-            });
         });
     }
 

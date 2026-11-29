@@ -165,16 +165,6 @@ public static class ViewModelMappings
         item.IsActive = model.IsActive;
     }
 
-    public static FeatureCardVM ToViewModel(this FeatureCard card) => new()
-    {
-        Id = card.Id,
-        FeatureIconId = card.FeatureIconId,
-        Title = card.Title,
-        Text = card.Text,
-        DisplayOrder = card.DisplayOrder,
-        IsActive = card.IsActive
-    };
-
     public static void ApplyTo(this FeatureCardVM model, FeatureCard card)
     {
         card.FeatureIconId = model.FeatureIconId;

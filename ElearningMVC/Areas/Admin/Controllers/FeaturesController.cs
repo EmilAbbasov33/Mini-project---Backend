@@ -1,4 +1,3 @@
-using ElearningMvc.Models.Mapping;
 using ElearningMvc.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -6,7 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace ElearningMvc.Areas.Admin.Controllers;
 
 [Area("Admin")]
-[Authorize(Policy = Permissions.Content.Manage)]
+[Authorize(Policy = Permissions.Content.View)]
 public class FeaturesController(IFeatureCardService featureService, IFeatureIconService iconService) : Controller
 {
     [HttpGet]
@@ -14,7 +13,7 @@ public class FeaturesController(IFeatureCardService featureService, IFeatureIcon
     {
         var items = (await featureService.GetAllAsync(ct)).ToList();
         var activeCount = items.Count(f => f.IsActive);
-        await LoadIconsAsync(ct);
+        ViewData["FeatureIcons"] = await iconService.GetAllAsync(ct);
 
         this.SetAside(new AsideCardVM(
             Image: "features.webp",
@@ -34,46 +33,26 @@ public class FeaturesController(IFeatureCardService featureService, IFeatureIcon
         return View(items);
     }
 
-    [HttpGet]
-    public async Task<IActionResult> Create(CancellationToken ct)
-    {
-        await LoadIconsAsync(ct);
-        return View(new FeatureCardVM());
-    }
-
+    /// <summary>Saves the whole board at once: content, order, visibility, new and removed cards.</summary>
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create(FeatureCardVM model, CancellationToken ct)
+    [Authorize(Policy = Permissions.Content.Edit)]
+    public async Task<IActionResult> Save(FeatureBoardVM model, CancellationToken ct)
     {
-        await LoadIconsAsync(ct);
-        return await this.SaveAsync(model, () => featureService.CreateAsync(model, ct), "Üstünlük kartı uğurla əlavə edildi.");
-    }
-
-    [HttpGet]
-    public async Task<IActionResult> Edit(int id, CancellationToken ct)
-    {
-        var item = await featureService.GetByIdAsync(id, ct);
-        if (item is null)
+        if (!ModelState.IsValid)
         {
-            return NotFound();
+            this.FlashError(FirstErrorMessage());
+            return RedirectToAction(nameof(Index));
         }
 
-        await LoadIconsAsync(ct);
-        return View(item.ToViewModel());
-    }
+        var result = await featureService.SaveBoardAsync(model, ct);
+        if (result.Succeeded)
+            this.FlashSuccess("Üstünlük blokları saxlanıldı.");
+        else
+            this.FlashError(result.ErrorMessage);
 
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(FeatureCardVM model, CancellationToken ct)
-    {
-        await LoadIconsAsync(ct);
-        return await this.SaveAsync(model, () => featureService.UpdateAsync(model, ct), "Üstünlük kartı uğurla yeniləndi.");
+        return RedirectToAction(nameof(Index));
     }
-
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public Task<IActionResult> Delete(int id, CancellationToken ct) =>
-        this.DeleteAsync(() => featureService.DeleteAsync(id, ct), "Üstünlük kartı uğurla silindi.");
 
     // ---- icon library
 
@@ -82,6 +61,7 @@ public class FeaturesController(IFeatureCardService featureService, IFeatureIcon
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Authorize(Policy = Permissions.Content.Edit)]
     public async Task<IActionResult> UploadIcon(FeatureIconVM model, CancellationToken ct)
     {
         if (!ModelState.IsValid)
@@ -101,9 +81,32 @@ public class FeaturesController(IFeatureCardService featureService, IFeatureIcon
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Authorize(Policy = Permissions.Content.Edit)]
     public Task<IActionResult> DeleteIcon(int id, CancellationToken ct) =>
         this.DeleteAsync(() => iconService.DeleteAsync(id, ct), "İkon silindi.", nameof(Icons));
 
-    private async Task LoadIconsAsync(CancellationToken ct) =>
-        ViewData["FeatureIcons"] = await iconService.GetAllAsync(ct);
+    /// <summary>The first validation message, prefixed with the block it belongs to ("Blok 3: ...").</summary>
+    private string FirstErrorMessage()
+    {
+        const string prefix = "Cards[";
+        foreach (var (key, entry) in ModelState)
+        {
+            if (entry.Errors.Count == 0)
+            {
+                continue;
+            }
+
+            var message = entry.Errors[0].ErrorMessage;
+            var end = key.IndexOf(']');
+            if (key.StartsWith(prefix, StringComparison.Ordinal) && end > prefix.Length
+                && int.TryParse(key.AsSpan(prefix.Length, end - prefix.Length), out var index))
+            {
+                return $"Blok {index + 1}: {message}";
+            }
+
+            return message;
+        }
+
+        return "Məlumatlar düzgün deyil.";
+    }
 }

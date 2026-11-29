@@ -25,53 +25,52 @@ public class FeatureCardService(AppDbContext context) : IFeatureCardService
                      .ThenBy(f => f.Id)
                      .ToListAsync(ct);
 
-    public async Task<FeatureCard?> GetByIdAsync(int id, CancellationToken ct = default) =>
-        await context.FeatureCards.AsNoTracking().FirstOrDefaultAsync(f => f.Id == id, ct);
-
-    private Task<bool> IconExistsAsync(int? id, CancellationToken ct) => context.FeatureIcons.AnyAsync(i => i.Id == id, ct);
-
-    public async Task<OperationResult> CreateAsync(FeatureCardVM model, CancellationToken ct = default)
+    public async Task<OperationResult> SaveBoardAsync(FeatureBoardVM model, CancellationToken ct = default)
     {
-        if (!await IconExistsAsync(model.FeatureIconId, ct))
+        if (model.Cards.Count > FeatureBoardVM.MaxCards)
+        {
+            return OperationResult.Failure($"Ən çox {FeatureBoardVM.MaxCards} blok saxlamaq olar.");
+        }
+
+        var existingIds = model.Cards.Where(c => c.Id > 0).Select(c => c.Id).ToList();
+        if (existingIds.Count != existingIds.Distinct().Count())
+        {
+            return OperationResult.Failure("Eyni blok iki dəfə göndərilib. Səhifəni yeniləyib yenidən cəhd edin.");
+        }
+
+        var wantedIcons = model.Cards.Select(c => c.FeatureIconId).Distinct().ToList();
+        var foundIcons = await context.FeatureIcons.CountAsync(i => wantedIcons.Contains(i.Id), ct);
+        if (foundIcons != wantedIcons.Count)
         {
             return OperationResult.Failure("Seçilən ikon tapılmadı.");
         }
 
-        var card = new FeatureCard();
-        model.ApplyTo(card);
+        var cards = await context.FeatureCards.ToListAsync(ct);
 
-        context.FeatureCards.Add(card);
-        await context.SaveChangesAsync(ct);
-        return OperationResult.Success();
-    }
+        context.FeatureCards.RemoveRange(cards.Where(c => model.DeletedIds.Contains(c.Id) && !existingIds.Contains(c.Id)));
 
-    public async Task<OperationResult> UpdateAsync(FeatureCardVM model, CancellationToken ct = default)
-    {
-        if (!await IconExistsAsync(model.FeatureIconId, ct))
+        for (var i = 0; i < model.Cards.Count; i++)
         {
-            return OperationResult.Failure("Seçilən ikon tapılmadı.");
+            var vm = model.Cards[i];
+            vm.DisplayOrder = i + 1;
+
+            if (vm.Id == 0)
+            {
+                var created = new FeatureCard();
+                vm.ApplyTo(created);
+                context.FeatureCards.Add(created);
+                continue;
+            }
+
+            var card = cards.FirstOrDefault(c => c.Id == vm.Id);
+            if (card == null)
+            {
+                return OperationResult.NotFound("Üstünlük kartı tapılmadı. Səhifəni yeniləyib yenidən cəhd edin.");
+            }
+
+            vm.ApplyTo(card);
         }
 
-        var card = await context.FeatureCards.FindAsync([model.Id], ct);
-        if (card == null)
-        {
-            return OperationResult.NotFound("Üstünlük kartı tapılmadı.");
-        }
-
-        model.ApplyTo(card);
-        await context.SaveChangesAsync(ct);
-        return OperationResult.Success();
-    }
-
-    public async Task<OperationResult> DeleteAsync(int id, CancellationToken ct = default)
-    {
-        var card = await context.FeatureCards.FindAsync([id], ct);
-        if (card == null)
-        {
-            return OperationResult.NotFound("Üstünlük kartı tapılmadı.");
-        }
-
-        context.FeatureCards.Remove(card);
         await context.SaveChangesAsync(ct);
         return OperationResult.Success();
     }
