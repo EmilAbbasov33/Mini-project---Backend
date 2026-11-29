@@ -65,7 +65,7 @@ public class CoursesController(
     {
         if (!ModelState.IsValid)
         {
-            this.FlashError(string.Join(" ", ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage)));
+            this.FlashError(ModelState.AllErrors());
             return RedirectToAction(nameof(Details), null, new { id = model.CourseId }, "reviews");
         }
 

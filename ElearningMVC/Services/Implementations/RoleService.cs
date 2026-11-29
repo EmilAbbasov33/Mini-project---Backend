@@ -38,23 +38,12 @@ public class RoleService(
         }).ToList();
     }
 
-    public async Task<RoleListItemVM?> GetRoleByIdAsync(string roleId)
-    {
-        var role = await roleManager.FindByIdAsync(roleId);
-        if (role == null) return null;
-
-        var usersInRole = await userManager.GetUsersInRoleAsync(role.Name!);
-        var claims = await roleManager.GetClaimsAsync(role);
-
-        return new RoleListItemVM
-        {
-            Id = role.Id,
-            Name = role.Name!,
-            Description = role.Description,
-            UsersCount = usersInRole.Count,
-            PermissionsCount = claims.Count(c => c.Type == AppClaimTypes.Permission)
-        };
-    }
+    public Task<RoleVM?> GetRoleByIdAsync(string roleId) =>
+        roleManager.Roles
+            .AsNoTracking()
+            .Where(r => r.Id == roleId)
+            .Select(r => new RoleVM { Id = r.Id, Name = r.Name!, Description = r.Description })
+            .FirstOrDefaultAsync();
 
     public async Task<OperationResult> CreateRoleAsync(RoleVM model)
     {

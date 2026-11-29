@@ -21,10 +21,10 @@ public class ContactService(AppDbContext context) : IContactService
     public Task<ContactMessage?> GetMessageByIdAsync(int id, CancellationToken ct = default) =>
         context.ContactMessages.AsNoTracking().Include(m => m.AppUser).FirstOrDefaultAsync(m => m.Id == id, ct);
 
-    public async Task<bool> MarkAsReadAsync(int id, CancellationToken ct = default) =>
-        await context.ContactMessages
+    public Task MarkAsReadAsync(int id, CancellationToken ct = default) =>
+        context.ContactMessages
             .Where(m => m.Id == id)
-            .ExecuteUpdateAsync(s => s.SetProperty(m => m.IsRead, true), ct) > 0;
+            .ExecuteUpdateAsync(s => s.SetProperty(m => m.IsRead, true), ct);
 
     public async Task<OperationResult> DeleteMessageAsync(int id, CancellationToken ct = default)
     {

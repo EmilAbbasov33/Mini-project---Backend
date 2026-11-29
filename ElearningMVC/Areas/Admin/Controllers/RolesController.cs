@@ -79,7 +79,7 @@ public class RolesController(IRoleService roleService) : Controller
         if (role is null) return NotFound();
         if (!User.CanEditRole(role.Name)) return Forbid();
 
-        return View(new RoleVM { Id = role.Id, Name = role.Name, Description = role.Description });
+        return View(role);
     }
 
     [HttpPost]

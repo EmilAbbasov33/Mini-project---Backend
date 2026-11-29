@@ -30,11 +30,6 @@ public class SliderService(AppDbContext context, IFileService fileService) : ISl
 
     public async Task<OperationResult> CreateAsync(SliderItemVM model, CancellationToken ct = default)
     {
-        if (model.ImageFile == null)
-        {
-            return OperationResult.Failure("Slayd şəkli mütləq seçilməlidir.");
-        }
-
         var item = new SliderItem();
         model.ApplyTo(item);
         context.SliderItems.Add(item);
