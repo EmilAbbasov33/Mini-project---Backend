@@ -84,16 +84,9 @@ public class CourseService(AppDbContext context, IFileService fileService) : ICo
         return OperationResult.Success();
     }
 
-    public async Task<OperationResult> DeleteCourseAsync(int id, CancellationToken ct = default)
-    {
-        var course = await context.Courses.FindAsync([id], ct);
-        if (course == null) return OperationResult.NotFound("Kurs tapılmadı.");
-
-        context.Courses.Remove(course);
-        await context.SaveChangesAsync(ct);
-        fileService.DeleteFile(course.ImageUrl);
-        return OperationResult.Success();
-    }
+    public Task<OperationResult> DeleteCourseAsync(int id, CancellationToken ct = default) =>
+        ImageReplacement.DeleteWithImageAsync<Course>(
+            context, fileService, id, c => c.ImageUrl, "Kurs tapılmadı.", ct);
 
     public async Task<IEnumerable<Course>> GetRelatedCoursesAsync(int courseId, int categoryId, int count = 3, CancellationToken ct = default) =>
         await Courses(publishedOnly: true)

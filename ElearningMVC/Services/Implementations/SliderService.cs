@@ -60,17 +60,7 @@ public class SliderService(AppDbContext context, IFileService fileService) : ISl
         return OperationResult.Success();
     }
 
-    public async Task<OperationResult> DeleteAsync(int id, CancellationToken ct = default)
-    {
-        var item = await context.SliderItems.FindAsync([id], ct);
-        if (item == null)
-        {
-            return OperationResult.NotFound("Slayd tapılmadı.");
-        }
-
-        context.SliderItems.Remove(item);
-        await context.SaveChangesAsync(ct);
-        fileService.DeleteFile(item.ImageUrl);
-        return OperationResult.Success();
-    }
+    public Task<OperationResult> DeleteAsync(int id, CancellationToken ct = default) =>
+        ImageReplacement.DeleteWithImageAsync<SliderItem>(
+            context, fileService, id, s => s.ImageUrl, "Slayd tapılmadı.", ct);
 }

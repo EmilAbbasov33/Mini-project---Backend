@@ -1,4 +1,6 @@
+using ElearningMvc.Models.Entities;
 using ElearningMvc.Services.Interfaces;
+using Microsoft.EntityFrameworkCore;
 
 namespace ElearningMvc.Services;
 
@@ -36,5 +38,23 @@ public static class ImageReplacement
         {
             files.DeleteFile(currentUrl);
         }
+    }
+
+    /// <summary>Removes an entity by id and deletes its stored image after the database save succeeds.</summary>
+    public static async Task<OperationResult> DeleteWithImageAsync<T>(
+        DbContext context,
+        IFileService files,
+        int id,
+        Func<T, string?> getImageUrl,
+        string notFoundMessage,
+        CancellationToken ct = default) where T : BaseEntity
+    {
+        var entity = await context.Set<T>().FindAsync([id], ct);
+        if (entity == null) return OperationResult.NotFound(notFoundMessage);
+
+        context.Set<T>().Remove(entity);
+        await context.SaveChangesAsync(ct);
+        files.DeleteFile(getImageUrl(entity));
+        return OperationResult.Success();
     }
 }
