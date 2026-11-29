@@ -177,23 +177,27 @@ public class RoleService(
     private async Task<OperationResult> ApplyPermissionUpdateAsync(
         AppRole role, HashSet<string> desired, List<Claim> current)
     {
+        // Any failed step returns before the commit, so the transaction rolls back and nothing is half-saved.
         await using var transaction = await context.Database.BeginTransactionAsync();
 
         foreach (var claim in current.Where(c => !desired.Contains(c.Value)))
         {
-            await roleManager.RemoveClaimAsync(role, claim);
+            var removed = await roleManager.RemoveClaimAsync(role, claim);
+            if (!removed.Succeeded) return removed.ToOperationResult();
         }
 
         var currentValues = current.Select(c => c.Value).ToHashSet();
         foreach (var permission in desired.Where(p => !currentValues.Contains(p)))
         {
-            await roleManager.AddClaimAsync(role, new Claim(AppClaimTypes.Permission, permission));
+            var added = await roleManager.AddClaimAsync(role, new Claim(AppClaimTypes.Permission, permission));
+            if (!added.Succeeded) return added.ToOperationResult();
         }
 
         // Force members of this role to pick up the new permissions on their next request.
         foreach (var user in await userManager.GetUsersInRoleAsync(role.Name!))
         {
-            await userManager.UpdateSecurityStampAsync(user);
+            var stamped = await userManager.UpdateSecurityStampAsync(user);
+            if (!stamped.Succeeded) return stamped.ToOperationResult();
         }
 
         await transaction.CommitAsync();
