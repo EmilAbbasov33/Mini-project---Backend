@@ -10,6 +10,7 @@ public class IdentityConfiguration : IEntityTypeConfiguration<AppUser>, IEntityT
     {
         entity.Property(u => u.FullName).HasMaxLength(Lengths.Name);
         entity.Property(u => u.ProfilePictureUrl).HasMaxLength(Lengths.Url);
+        entity.Property(u => u.JobTitle).HasMaxLength(Lengths.Name);
     }
 
     public void Configure(EntityTypeBuilder<AppRole> entity)

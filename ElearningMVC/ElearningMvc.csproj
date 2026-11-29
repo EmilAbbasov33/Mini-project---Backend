@@ -36,6 +36,7 @@
     <Using Include="ElearningMvc.ViewModels.Home" />
     <Using Include="ElearningMvc.ViewModels.Instructors" />
     <Using Include="ElearningMvc.ViewModels.Messages" />
+    <Using Include="ElearningMvc.ViewModels.Reviews" />
     <Using Include="ElearningMvc.ViewModels.Roles" />
     <Using Include="ElearningMvc.ViewModels.Settings" />
     <Using Include="ElearningMvc.ViewModels.Shared" />

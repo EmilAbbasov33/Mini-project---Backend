@@ -1,0 +1,128 @@
+@model ProfileVM
+@{
+    ViewData["Title"] = "Profilim";
+    var hasImage = !string.IsNullOrEmpty(Model.ExistingImageUrl);
+}
+
+<!-- Header Start -->
+<div class="container-fluid bg-primary py-5 mb-5 page-header">
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-10 text-center">
+                <h1 class="display-3 text-white animated slideInDown">Profilim</h1>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb justify-content-center">
+                        <li class="breadcrumb-item"><a class="text-white" asp-controller="Home" asp-action="Index">Əsas səhifə</a></li>
+                        <li class="breadcrumb-item text-white active" aria-current="page">Profilim</li>
+                    </ol>
+                </nav>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Header End -->
+
+<div class="container-xxl py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-6 col-md-9">
+                <div class="wow fadeInUp" data-wow-delay="0.2s">
+                    <div class="card border-0 shadow-sm p-4 p-md-5 rounded-3">
+                        <div class="text-center mb-4">
+                            <h6 class="section-title bg-white text-center text-primary px-3">Hesab</h6>
+                            <h2 class="mt-2">Profil məlumatları</h2>
+                            <p class="text-muted">Adınızı və şəklinizi buradan dəyişə bilərsiniz</p>
+                        </div>
+
+                        <form asp-controller="Account" asp-action="Profile" method="post" enctype="multipart/form-data">
+                            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                            <div class="text-center mb-4">
+                                <img id="profilePreview" src="@(hasImage ? Url.Content("~/" + Model.ExistingImageUrl) : "")" alt="Profil şəkli"
+                                     class="rounded-circle border p-1 @(hasImage ? "" : "d-none")" style="width: 120px; height: 120px; object-fit: cover;" />
+                                <i id="profilePlaceholder" class="fa fa-user-circle text-primary @(hasImage ? "d-none" : "")" style="font-size: 120px;"></i>
+                            </div>
+
+                            <div class="mb-3">
+                                <label asp-for="ImageFile" class="form-label"></label>
+                                <input asp-for="ImageFile" type="file" accept="image/*" class="form-control" />
+                                <div class="form-text">JPG, PNG, GIF və ya WEBP, maksimum 2 MB.</div>
+                                <span asp-validation-for="ImageFile" class="text-danger small"></span>
+                            </div>
+
+                            @if (hasImage)
+                            {
+                                <div class="form-check mb-3">
+                                    <input asp-for="RemoveImage" class="form-check-input" />
+                                    <label asp-for="RemoveImage" class="form-check-label"></label>
+                                </div>
+                            }
+
+                            <div class="form-floating mb-3">
+                                <input asp-for="FullName" class="form-control" id="profileName" placeholder="Ad Soyad" />
+                                <label asp-for="FullName"><i class="fa fa-user me-2 text-primary"></i>Ad və Soyad</label>
+                                <span asp-validation-for="FullName" class="text-danger small"></span>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label d-block fw-semibold">Məşğuliyyət</label>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="Occupation" id="occupationNone" value="@((int)OccupationStatus.NotSpecified)" checked="@(Model.Occupation == OccupationStatus.NotSpecified ? "checked" : null)" />
+                                    <label class="form-check-label" for="occupationNone">Qeyd etmirəm</label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="Occupation" id="occupationStudent" value="@((int)OccupationStatus.Student)" checked="@(Model.Occupation == OccupationStatus.Student ? "checked" : null)" />
+                                    <label class="form-check-label" for="occupationStudent">Tələbəyəm</label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="Occupation" id="occupationWorking" value="@((int)OccupationStatus.Working)" checked="@(Model.Occupation == OccupationStatus.Working ? "checked" : null)" />
+                                    <label class="form-check-label" for="occupationWorking">İşləyirəm</label>
+                                </div>
+                                <span asp-validation-for="Occupation" class="text-danger small d-block"></span>
+                            </div>
+
+                            <div id="jobTitleBlock" class="form-floating mb-3 @(Model.Occupation == OccupationStatus.Working ? "" : "d-none")">
+                                <input asp-for="JobTitle" class="form-control" placeholder="Vəzifə" />
+                                <label asp-for="JobTitle"><i class="fa fa-briefcase me-2 text-primary"></i>Vəzifəniz</label>
+                                <span asp-validation-for="JobTitle" class="text-danger small"></span>
+                            </div>
+
+                            <div class="form-floating mb-4">
+                                <input class="form-control" id="profileEmail" value="@Model.Email" placeholder="Email" readonly />
+                                <label for="profileEmail"><i class="fa fa-envelope me-2 text-primary"></i>Email ünvanı</label>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary w-100 py-3 rounded-pill fw-bold">
+                                Yadda saxla <i class="fa fa-save ms-2"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            var input = document.getElementById('ImageFile');
+            var preview = document.getElementById('profilePreview');
+            var placeholder = document.getElementById('profilePlaceholder');
+            var jobBlock = document.getElementById('jobTitleBlock');
+            document.querySelectorAll('input[name="Occupation"]').forEach(function (radio) {
+                radio.addEventListener('change', function () {
+                    jobBlock.classList.toggle('d-none', document.getElementById('occupationWorking').checked === false);
+                });
+            });
+            if (!input) return;
+            input.addEventListener('change', function () {
+                var file = input.files && input.files[0];
+                if (!file) return;
+                preview.src = URL.createObjectURL(file);
+                preview.classList.remove('d-none');
+                placeholder.classList.add('d-none');
+            });
+        })();
+    </script>
+}

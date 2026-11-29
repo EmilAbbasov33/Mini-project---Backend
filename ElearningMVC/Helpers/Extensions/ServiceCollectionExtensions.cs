@@ -46,12 +46,42 @@ public static class ServiceCollectionExtensions
                 options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
             })
             .AddEntityFrameworkStores<AppDbContext>()
-            .AddDefaultTokenProviders();
+            .AddDefaultTokenProviders()
+            .AddClaimsPrincipalFactory<AppUserClaimsPrincipalFactory>();
 
         services.ConfigureApplicationCookie(options =>
         {
             options.LoginPath = "/Account/Login";
             options.AccessDeniedPath = "/Account/AccessDenied";
+
+            // Keep these addresses clean: no ?ReturnUrl=%2F... in the URL (see ReturnUrlStore).
+            options.Events.OnRedirectToLogin = context =>
+            {
+                if (context.Request.Headers.XRequestedWith == "XMLHttpRequest")
+                {
+                    context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+                    return Task.CompletedTask;
+                }
+
+                if (HttpMethods.IsGet(context.Request.Method))
+                {
+                    ReturnUrlStore.Remember(context.HttpContext, context.Request.PathBase + context.Request.Path + context.Request.QueryString);
+                }
+
+                context.Response.Redirect(context.Request.PathBase + options.LoginPath);
+                return Task.CompletedTask;
+            };
+            options.Events.OnRedirectToAccessDenied = context =>
+            {
+                if (context.Request.Headers.XRequestedWith == "XMLHttpRequest")
+                {
+                    context.Response.StatusCode = StatusCodes.Status403Forbidden;
+                    return Task.CompletedTask;
+                }
+
+                context.Response.Redirect(context.Request.PathBase + options.AccessDeniedPath);
+                return Task.CompletedTask;
+            };
             options.ExpireTimeSpan = TimeSpan.FromDays(7);
             options.SlidingExpiration = true;
             options.Cookie.HttpOnly = true;
@@ -111,12 +141,14 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ITestimonialService, TestimonialService>();
         services.AddScoped<IContactService, ContactService>();
         services.AddScoped<IEnrollmentService, EnrollmentService>();
+        services.AddScoped<IReviewService, ReviewService>();
         services.AddScoped<IRoleService, RoleService>();
         services.AddScoped<IUserManagementService, UserManagementService>();
         services.AddScoped<IDashboardService, DashboardService>();
         services.AddScoped<ISiteSettingsService, SiteSettingsService>();
         services.AddScoped<ISliderService, SliderService>();
         services.AddScoped<IFeatureCardService, FeatureCardService>();
+        services.AddScoped<IFeatureIconService, FeatureIconService>();
         return services;
     }
 }

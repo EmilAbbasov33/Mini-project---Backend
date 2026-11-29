@@ -3,7 +3,7 @@
     ViewData["Title"] = "Üstünlüklər";
     var cards = Model.ToList();
     var first = cards.FirstOrDefault();
-    var presetIcons = FeatureIcons.Presets;
+    var icons = ViewData["FeatureIcons"] as IReadOnlyList<FeatureIcon> ?? [];
 }
 
 @section PageHeader {
@@ -14,6 +14,10 @@
         PrimaryUrl: Url.Action("Create"),
         PrimaryText: "Yeni kart")' />
 }
+
+<div class="d-flex justify-content-end">
+    <a asp-action="Icons" class="btn-admin btn-line">İkon kitabxanası</a>
+</div>
 
 @if (!cards.Any())
 {
@@ -37,14 +41,15 @@ else
                         data-feature-tile
                         data-index="@i"
                         data-id="@c.Id"
-                        data-icon="@c.IconClass"
+                        data-icon-id="@c.FeatureIconId"
+                        data-icon-url="@c.FeatureIcon?.ImageUrl"
                         data-title="@c.Title"
                         data-text="@c.Text"
                         data-order="@c.DisplayOrder"
                         data-active="@(c.IsActive ? "true" : "false")"
                         aria-pressed="@(isFirst ? "true" : "false")">
                     <span class="d-inline-grid mb-3" style="width: 56px; height: 56px; place-items: center;">
-                        <i class="fa fa-3x @c.IconClass feature-tile-icon" style="@(isFirst ? "" : "color: var(--teal);")" aria-hidden="true"></i>
+                        <img class="feature-tile-icon" alt="" hidden="@(c.FeatureIcon == null ? "hidden" : null)" src="@(c.FeatureIcon == null ? null : Url.Content("~/" + c.FeatureIcon.ImageUrl))" />
                     </span>
                     <span class="d-block fw-bold feature-tile-title" style="font-size: 18px; margin-bottom: 8px; @(isFirst ? "" : "color: var(--ink);")">@c.Title</span>
                     <span class="d-block" style="font-size: 14px; line-height: 1.55;">@c.Text</span>
@@ -70,19 +75,21 @@ else
 
                 <div class="admin-field">
                     <span>İkon</span>
-                    <input type="hidden" name="IconClass" id="featIconInput" value="@first.IconClass" />
-                    <div class="d-flex flex-wrap gap-2" role="radiogroup" aria-label="Hazır ikonlar">
-                        @foreach (var (iconCls, label) in presetIcons)
+                    <input type="hidden" name="FeatureIconId" id="featIconInput" value="@first.FeatureIconId" />
+                    <div class="feature-icon-grid" role="radiogroup" aria-label="Yüklənmiş ikonlar">
+                        @foreach (var icon in icons)
                         {
                             <button type="button"
-                                    class="feature-icon-btn @(first.IconClass == iconCls ? "is-selected" : "")"
-                                    data-preset-icon="@iconCls"
-                                    title="@label"
-                                    aria-label="@label">
-                                <i class="fa @iconCls" aria-hidden="true"></i>
+                                    class="feature-icon-btn @(first.FeatureIconId == icon.Id ? "is-selected" : "")"
+                                    data-preset-icon="@icon.Id"
+                                    data-icon-url="@icon.ImageUrl"
+                                    title="@icon.Name"
+                                    aria-label="@icon.Name">
+                                <img src="~/@icon.ImageUrl" alt="" />
                             </button>
                         }
                     </div>
+                    <div><a asp-action="Icons" class="btn-admin btn-line btn-admin-sm">+ Yeni ikon yüklə</a></div>
                 </div>
             </div>
 
@@ -153,10 +160,22 @@ else
 
             var selectedTile = tiles[0];
 
-            function syncPresets(cls) {
+            function syncPresets(iconId) {
                 presetBtns.forEach(function (b) {
-                    b.classList.toggle('is-selected', b.getAttribute('data-preset-icon') === cls);
+                    b.classList.toggle('is-selected', b.getAttribute('data-preset-icon') === iconId);
                 });
+            }
+
+            function showTileIcon(tile, url) {
+                var img = tile.querySelector('.feature-tile-icon');
+                if (!img) return;
+                if (url) {
+                    img.src = '/' + url;
+                    img.hidden = false;
+                } else {
+                    img.removeAttribute('src');
+                    img.hidden = true;
+                }
             }
 
             function selectTile(tile) {
@@ -165,15 +184,13 @@ else
                     var on = t === tile;
                     t.classList.toggle('is-selected', on);
                     t.setAttribute('aria-pressed', on ? 'true' : 'false');
-                    var ic = t.querySelector('.feature-tile-icon');
                     var tt = t.querySelector('.feature-tile-title');
-                    if (ic) ic.style.color = on ? '' : 'var(--teal)';
                     if (tt) tt.style.color = on ? '' : 'var(--ink)';
                 });
 
                 var id = tile.getAttribute('data-id');
                 var idx = parseInt(tile.getAttribute('data-index') || '0', 10);
-                var icon = tile.getAttribute('data-icon') || 'fa-star';
+                var iconId = tile.getAttribute('data-icon-id') || '';
                 var title = tile.getAttribute('data-title') || '';
                 var text = tile.getAttribute('data-text') || '';
                 var order = tile.getAttribute('data-order') || '1';
@@ -184,33 +201,30 @@ else
                 if (fullLink) fullLink.href = '/Admin/Features/Edit/' + id;
                 if (deleteForm) deleteForm.action = '/Admin/Features/Delete/' + id;
 
-                iconIn.value = icon;
+                iconIn.value = iconId;
                 titleIn.value = title;
                 textIn.value = text;
                 textCount.textContent = text.length + ' / 300';
                 orderIn.value = order;
                 activeIn.checked = active;
-                syncPresets(icon);
+                syncPresets(iconId);
             }
 
             function pushLiveToTile() {
                 if (!selectedTile) return;
-                var icon = iconIn.value.trim() || 'fa-star';
                 var title = titleIn.value;
                 var text = textIn.value;
 
-                selectedTile.setAttribute('data-icon', icon);
+                selectedTile.setAttribute('data-icon-id', iconIn.value);
                 selectedTile.setAttribute('data-title', title);
                 selectedTile.setAttribute('data-text', text);
 
-                var tIcon = selectedTile.querySelector('.feature-tile-icon');
                 var tTitle = selectedTile.querySelector('.feature-tile-title');
                 var tText = selectedTile.querySelector('span:nth-of-type(3)');
-                if (tIcon) tIcon.className = 'fa fa-3x ' + icon + ' feature-tile-icon';
                 if (tTitle) tTitle.textContent = title || 'Başlıq';
                 if (tText) tText.textContent = text;
                 textCount.textContent = text.length + ' / 300';
-                syncPresets(icon);
+                syncPresets(iconIn.value);
             }
 
             tiles.forEach(function (t) {
@@ -220,6 +234,11 @@ else
             presetBtns.forEach(function (b) {
                 b.addEventListener('click', function () {
                     iconIn.value = b.getAttribute('data-preset-icon') || '';
+                    var url = b.getAttribute('data-icon-url') || '';
+                    if (selectedTile) {
+                        selectedTile.setAttribute('data-icon-url', url);
+                        showTileIcon(selectedTile, url);
+                    }
                     pushLiveToTile();
                 });
             });

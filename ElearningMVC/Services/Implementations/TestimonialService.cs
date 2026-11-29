@@ -28,10 +28,33 @@ public class TestimonialService(AppDbContext context, IFileService fileService) 
     {
         var testimonial = new Testimonial();
         model.ApplyTo(testimonial);
+
+        // Picked from a course review: name, text and photo come from that review, not from the posted fields.
+        var source = model.SourceReviewId is int reviewId
+            ? await context.CourseReviews
+                .AsNoTracking()
+                .Where(r => r.Id == reviewId && r.IsApproved)
+                .Select(r => new { r.AppUser!.FullName, r.Comment, r.AppUser.ProfilePictureUrl, r.AppUser.Occupation, r.AppUser.JobTitle })
+                .FirstOrDefaultAsync(ct)
+            : null;
+
+        if (source != null)
+        {
+            testimonial.ClientName = source.FullName;
+            testimonial.Comment = source.Comment;
+            testimonial.Profession = OccupationLabels.Describe(source.Occupation, source.JobTitle) ?? OccupationLabels.Unspecified;
+            model.ImageFile = null;
+
+            // A student's own upload is copied, so deleting the testimonial never removes the student's photo.
+            testimonial.ImageUrl = source.ProfilePictureUrl != null && source.ProfilePictureUrl.StartsWith("uploads/", StringComparison.OrdinalIgnoreCase)
+                ? fileService.CopyFile(source.ProfilePictureUrl, ImageFolder)
+                : source.ProfilePictureUrl;
+        }
+
         context.Testimonials.Add(testimonial);
 
         await ImageReplacement.SaveWithImageAsync(
-            fileService, model.ImageFile, currentUrl: null, ImageFolder,
+            fileService, model.ImageFile, currentUrl: testimonial.ImageUrl, ImageFolder,
             url => testimonial.ImageUrl = url, () => context.SaveChangesAsync(ct), ct);
         return OperationResult.Success();
     }

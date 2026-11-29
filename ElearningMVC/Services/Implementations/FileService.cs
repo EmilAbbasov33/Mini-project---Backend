@@ -39,6 +39,32 @@ public class FileService(IWebHostEnvironment environment, ILogger<FileService>? 
         return $"{UploadsFolder}/{folderName}/{fileName}";
     }
 
+    public string? CopyFile(string? relativeFilePath, string folderName)
+    {
+        if (string.IsNullOrWhiteSpace(relativeFilePath) || string.IsNullOrWhiteSpace(folderName) || folderName.IndexOfAny(['/', '\\', '.']) >= 0)
+            return null;
+
+        var source = Path.GetFullPath(Path.Combine(environment.WebRootPath, relativeFilePath));
+        if (!source.StartsWith(UploadsRoot + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase) || !File.Exists(source))
+            return null;
+
+        var directory = Path.Combine(UploadsRoot, folderName);
+        Directory.CreateDirectory(directory);
+
+        var fileName = $"{Guid.NewGuid():N}{Path.GetExtension(source).ToLowerInvariant()}";
+        try
+        {
+            File.Copy(source, Path.Combine(directory, fileName));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            logger?.LogWarning(ex, "Could not copy uploaded file {Path}", relativeFilePath);
+            return null;
+        }
+
+        return $"{UploadsFolder}/{folderName}/{fileName}";
+    }
+
     public void DeleteFile(string? relativeFilePath)
     {
         if (string.IsNullOrWhiteSpace(relativeFilePath))

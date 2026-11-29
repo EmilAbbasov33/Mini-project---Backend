@@ -31,7 +31,9 @@ public static class DbSeeder
         await SeedRolesAsync(roleManager);
         await SeedRolePermissionsAsync(roleManager);
         await SeedAdminUserAsync(userManager, configuration, logger);
+        await SeedMemberUsersAsync(userManager, configuration, logger);
         await SeedCatalogAsync(context);
+        await SeedReviewsAsync(context);
     }
 
     private static async Task SeedRolesAsync(RoleManager<AppRole> roleManager)
@@ -115,6 +117,55 @@ public static class DbSeeder
         }
     }
 
+    /// <summary>
+    /// Demo students (the people in the testimonials) with the Member role. They share one password that must come from
+    /// configuration (Seed:MemberPassword); without it no account is created. Existing accounts are never touched.
+    /// </summary>
+    private static async Task SeedMemberUsersAsync(UserManager<AppUser> userManager, IConfiguration? configuration, ILogger logger)
+    {
+        var password = configuration?["Seed:MemberPassword"];
+        if (string.IsNullOrWhiteSpace(password))
+        {
+            logger.LogWarning("Seed:MemberPassword is not configured; the demo student accounts were not created.");
+            return;
+        }
+
+        var students = new (string FullName, string Email, string Picture, string JobTitle)[]
+        {
+            ("Leyla Kərimova", "leyla.kerimova@elearning.com", "img/testimonial-1.jpg", "UI/UX Dizayner"),
+            ("Əli Hüseynov", "eli.huseynov@elearning.com", "img/testimonial-2.jpg", "Junior Software Developer"),
+            ("Murad Rzayev", "murad.rzayev@elearning.com", "img/testimonial-3.jpg", "Frontend Mühəndisi"),
+            ("Nigar Əliyeva", "nigar.aliyeva@elearning.com", "img/testimonial-4.jpg", "Rəqəmsal Marketinq Mütəxəssisi")
+        };
+
+        foreach (var (fullName, email, picture, jobTitle) in students)
+        {
+            if (await userManager.FindByEmailAsync(email) != null) continue;
+
+            var student = new AppUser
+            {
+                UserName = email,
+                Email = email,
+                FullName = fullName,
+                ProfilePictureUrl = picture,
+                Occupation = OccupationStatus.Working,
+                JobTitle = jobTitle,
+                EmailConfirmed = true
+            };
+
+            var result = await userManager.CreateAsync(student, password);
+            if (result.Succeeded)
+            {
+                await userManager.AddToRoleAsync(student, nameof(Roles.Member));
+            }
+            else
+            {
+                logger.LogError("Demo student {Email} could not be created: {Errors}", email,
+                    string.Join(", ", result.Errors.Select(e => e.Description)));
+            }
+        }
+    }
+
     /// <summary>Demo content, inserted only into empty tables.</summary>
     private static async Task SeedCatalogAsync(AppDbContext context)
     {
@@ -133,10 +184,10 @@ public static class DbSeeder
 
         var categories = new List<Category>
         {
-            new() { Name = "Veb Proqramlaşdırma", Description = "Backend və Full-Stack texnologiyaları" },
-            new() { Name = "Qrafik və UI/UX Dizayn", Description = "Figma, Adobe XD və müasir interfeyslər" },
-            new() { Name = "Mobil Tətbiqlər", Description = "Flutter, iOS və Android inkişafı" },
-            new() { Name = "Rəqəmsal Marketinq", Description = "SEO, SMM və brend idarəçiliyi" }
+            new() { Name = "Veb Proqramlaşdırma", Description = "Backend və Full-Stack texnologiyaları", ImageUrl = "img/cat-1.jpg" },
+            new() { Name = "Qrafik və UI/UX Dizayn", Description = "Figma, Adobe XD və müasir interfeyslər", ImageUrl = "img/cat-2.jpg" },
+            new() { Name = "Mobil Tətbiqlər", Description = "Flutter, iOS və Android inkişafı", ImageUrl = "img/cat-3.jpg" },
+            new() { Name = "Rəqəmsal Marketinq", Description = "SEO, SMM və brend idarəçiliyi", ImageUrl = "img/cat-4.jpg" }
         };
         await context.Categories.AddRangeAsync(categories);
         await context.SaveChangesAsync();
@@ -213,7 +264,6 @@ public static class DbSeeder
                 Description = "Praktiki layihələr əsasında Clean Architecture, Identity və EF Core dərsləri.",
                 Price = 149.00m,
                 DurationHours = 48,
-                Rating = 4.9,
                 StudentCount = 120,
                 ImageUrl = "img/course-1.jpg",
                 CategoryId = webCat.Id,
@@ -226,7 +276,6 @@ public static class DbSeeder
                 Description = "Figma ilə sıfırdan dizayn sistemlərinin və mobil interfeyslərin qurulması.",
                 Price = 119.00m,
                 DurationHours = 36,
-                Rating = 4.8,
                 StudentCount = 95,
                 ImageUrl = "img/course-2.jpg",
                 CategoryId = designCat?.Id ?? webCat.Id,
@@ -239,7 +288,6 @@ public static class DbSeeder
                 Description = "RESTful API və React inteqrasiyası ilə real biznes tətbiqinin hazırlanması.",
                 Price = 189.00m,
                 DurationHours = 60,
-                Rating = 5.0,
                 StudentCount = 140,
                 ImageUrl = "img/course-3.jpg",
                 CategoryId = webCat.Id,
@@ -251,6 +299,49 @@ public static class DbSeeder
         await context.SaveChangesAsync();
     }
 
+    /// <summary>Approved demo reviews written by the demo students; inserted only while there are no reviews at all.</summary>
+    private static async Task SeedReviewsAsync(AppDbContext context)
+    {
+        if (await context.CourseReviews.AnyAsync()) return;
+
+        var courses = await context.Courses.OrderBy(c => c.Id).Take(3).ToListAsync();
+        string[] emails = ["leyla.kerimova@elearning.com", "eli.huseynov@elearning.com", "murad.rzayev@elearning.com", "nigar.aliyeva@elearning.com"];
+        var students = await context.Users.Where(u => u.Email != null && emails.Contains(u.Email)).OrderBy(u => u.Email).ToListAsync();
+        if (courses.Count == 0 || students.Count == 0) return;
+
+        (int Rating, string Comment)[] samples =
+        [
+            (5, "Dərslər çox aydın və praktikdir. Real layihə nümunələri çox kömək oldu."),
+            (4, "Müəllim suallara tez cavab verir, materiallar keyfiyyətlidir."),
+            (5, "Kursdan sonra işdə təklif aldım. Hamıya tövsiyə edirəm!"),
+            (4, "Məzmun zəngindir, bir az daha çox tapşırıq olsaydı mükəmməl olardı.")
+        ];
+
+        for (var i = 0; i < courses.Count; i++)
+        {
+            for (var j = 0; j < students.Count; j++)
+            {
+                var sample = samples[(i + j) % samples.Length];
+                context.CourseReviews.Add(new CourseReview
+                {
+                    CourseId = courses[i].Id,
+                    AppUserId = students[j].Id,
+                    Rating = sample.Rating,
+                    Comment = sample.Comment,
+                    IsApproved = true,
+                    SubmittedAt = DateTime.UtcNow.AddDays(-(i * 4 + j + 1))
+                });
+            }
+        }
+
+        await context.SaveChangesAsync();
+
+        foreach (var course in courses)
+        {
+            await ElearningMvc.Services.ReviewAggregates.RecalculateAsync(context, course.Id);
+        }
+    }
+
     private static async Task SeedTestimonialsAsync(AppDbContext context)
     {
         if (await context.Testimonials.AnyAsync()) return;
@@ -259,16 +350,16 @@ public static class DbSeeder
         {
             new()
             {
-                ClientName = "Əli Hüseynov",
-                Profession = "Junior Software Developer",
-                Comment = "Bu platformadakı dərslər sayəsində ilk proqramçı işimi tapdım! Müəllimlər hər detalı incəliyinə qədər izah edirlər.",
+                ClientName = "Leyla Kərimova",
+                Profession = "UI/UX Dizayner",
+                Comment = "Praktiki tapşırıqlar və rəylər inanılmaz dərəcədə faydalı oldu. Hamıya tövsiyə edirəm!",
                 ImageUrl = "img/testimonial-1.jpg"
             },
             new()
             {
-                ClientName = "Leyla Kərimova",
-                Profession = "UI/UX Dizayner",
-                Comment = "Praktiki tapşırıqlar və rəylər inanılmaz dərəcədə faydalı oldu. Hamıya tövsiyə edirəm!",
+                ClientName = "Əli Hüseynov",
+                Profession = "Junior Software Developer",
+                Comment = "Bu platformadakı dərslər sayəsində ilk proqramçı işimi tapdım! Müəllimlər hər detalı incəliyinə qədər izah edirlər.",
                 ImageUrl = "img/testimonial-2.jpg"
             },
             new()
@@ -277,6 +368,13 @@ public static class DbSeeder
                 Profession = "Frontend Mühəndisi",
                 Comment = "Layihələrin strukturu və Clean Code yanaşması tədrisin ən güclü cəhətidir.",
                 ImageUrl = "img/testimonial-3.jpg"
+            },
+            new()
+            {
+                ClientName = "Nigar Əliyeva",
+                Profession = "Rəqəmsal Marketinq Mütəxəssisi",
+                Comment = "SEO və sosial şəbəkə kurslarından sonra ilk müştərilərimi qazandım. Dərslər real nümunələrlə zəngindir.",
+                ImageUrl = "img/testimonial-4.jpg"
             }
         };
         await context.Testimonials.AddRangeAsync(testimonials);
@@ -334,11 +432,15 @@ public static class DbSeeder
     {
         if (await context.FeatureCards.AnyAsync()) return;
 
+        // The icon library itself is created by a migration; cards pick from it.
+        var icons = await context.FeatureIcons.ToDictionaryAsync(i => i.ImageUrl, i => (int?)i.Id);
+        int? Icon(string file) => icons.GetValueOrDefault($"img/icons/{file}.svg");
+
         var features = new List<FeatureCard>
         {
             new()
             {
-                IconClass = "fa-graduation-cap",
+                FeatureIconId = Icon("graduation-cap"),
                 Title = "Təcrübəli Müəllimlər",
                 Text = "Öz sahəsində illərin təcrübəsinə malik beynəlxalq səviyyəli mütəxəssislər.",
                 DisplayOrder = 1,
@@ -346,7 +448,7 @@ public static class DbSeeder
             },
             new()
             {
-                IconClass = "fa-globe",
+                FeatureIconId = Icon("globe"),
                 Title = "Onlayn Dərslər",
                 Text = "İstənilən vaxt və məkandan rahat qoşulma imkanı və video arxiv.",
                 DisplayOrder = 2,
@@ -354,7 +456,7 @@ public static class DbSeeder
             },
             new()
             {
-                IconClass = "fa-home",
+                FeatureIconId = Icon("home"),
                 Title = "Ev Tapşırıqları",
                 Text = "Hər dərsin sonunda praktiki tapşırıqlar və müəllim rəyi.",
                 DisplayOrder = 3,
@@ -362,7 +464,7 @@ public static class DbSeeder
             },
             new()
             {
-                IconClass = "fa-book-open",
+                FeatureIconId = Icon("book-open"),
                 Title = "Geniş Kitabxana",
                 Text = "Zəngin dərs materialları, mənbə kodları və elektron vəsaitlər.",
                 DisplayOrder = 4,

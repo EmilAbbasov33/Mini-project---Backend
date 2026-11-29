@@ -27,8 +27,8 @@ public class CourseVM
     [AllowedImage]
     public IFormFile? ImageFile { get; set; }
 
-    [Range(1.0, 5.0, ErrorMessage = "Reytinq 1.0 ilə 5.0 arasında olmalıdır.")]
-    public double Rating { get; set; } = 5.0;
+    /// <summary>Display only: the course rating is calculated from approved reviews.</summary>
+    public double Rating { get; set; }
 
     public bool IsPopular { get; set; } = true;
 

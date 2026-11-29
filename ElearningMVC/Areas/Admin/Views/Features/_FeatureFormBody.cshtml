@@ -1,6 +1,6 @@
 @model FeatureCardVM
 @{
-    var currentIcon = string.IsNullOrEmpty(Model.IconClass) ? "fa-graduation-cap" : Model.IconClass;
+    var icons = ViewData["FeatureIcons"] as IReadOnlyList<FeatureIcon> ?? [];
 }
 
 <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
@@ -8,20 +8,28 @@
 <div class="admin-card admin-card-pad d-flex flex-column gap-3" style="max-width: 720px;">
     <div class="admin-field" data-icon-picker>
         <span>İkon</span>
-        <input type="hidden" asp-for="IconClass" id="iconInput" value="@currentIcon" />
-        <div class="d-flex flex-wrap gap-2" role="radiogroup" aria-label="Hazır ikonlar">
-            @foreach (var (iconCls, label) in FeatureIcons.Presets)
-            {
-                <button type="button"
-                        class="feature-icon-btn @(currentIcon == iconCls ? "is-selected" : "")"
-                        data-preset-icon="@iconCls"
-                        title="@label"
-                        aria-label="@label">
-                    <i class="fa @iconCls" aria-hidden="true"></i>
-                </button>
-            }
-        </div>
-        <span asp-validation-for="IconClass" class="admin-val-msg"></span>
+        <input type="hidden" asp-for="FeatureIconId" id="iconInput" />
+        @if (icons.Count == 0)
+        {
+            <p class="admin-hint mb-0">Hələ ikon yoxdur. İkon kitabxanasına keçib şəkil yükləyin.</p>
+        }
+        else
+        {
+            <div class="feature-icon-grid" role="radiogroup" aria-label="Yüklənmiş ikonlar">
+                @foreach (var icon in icons)
+                {
+                    <button type="button"
+                            class="feature-icon-btn @(Model.FeatureIconId == icon.Id ? "is-selected" : "")"
+                            data-preset-icon="@icon.Id"
+                            title="@icon.Name"
+                            aria-label="@icon.Name">
+                        <img src="~/@icon.ImageUrl" alt="" />
+                    </button>
+                }
+            </div>
+        }
+        <div><a asp-action="Icons" class="btn-admin btn-line btn-admin-sm">+ Yeni ikon yüklə</a></div>
+        <span asp-validation-for="FeatureIconId" class="admin-val-msg"></span>
     </div>
 
     <label class="admin-field" asp-for="Title">

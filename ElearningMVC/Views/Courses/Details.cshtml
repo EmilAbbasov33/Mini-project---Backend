@@ -38,7 +38,7 @@
                         <div class="text-warning me-2">
                             <partial name="_RatingStars" model='new RatingStarsVM(Model.Course.Rating, "i")' />
                         </div>
-                        <span class="text-muted">(@Model.Course.Rating.ToString("0.0") reytinq) | </span>
+                        <span class="text-muted">(@Model.Course.Rating.ToString("0.0") reytinq, @Model.Course.ReviewCount rəy) | </span>
                         <span class="text-muted ms-2"><i class="fa fa-user me-1 text-primary"></i>@Model.Course.StudentCount tələbə qeydiyyatdan keçib</span>
                     </div>
                 </div>
@@ -63,6 +63,69 @@
                         </div>
                     </div>
                 }
+                <!-- Reviews -->
+                <div id="reviews" class="card border-0 shadow-sm p-4 rounded-3 mb-5">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+                        <h4 class="mb-0">Tələbə rəyləri</h4>
+                        @if (Model.Course.ReviewCount > 0)
+                        {
+                            <div class="d-flex align-items-center">
+                                <span class="fs-3 fw-bold text-primary me-2">@Model.Course.Rating.ToString("0.0")</span>
+                                <div>
+                                    <div class="text-warning">
+                                        <partial name="_RatingStars" model='new RatingStarsVM(Model.Course.Rating, "i")' />
+                                    </div>
+                                    <small class="text-muted">@Model.Course.ReviewCount rəy</small>
+                                </div>
+                            </div>
+                        }
+                    </div>
+
+                    @if (Model.Reviews.PendingOwn != null)
+                    {
+                        <partial name="_ReviewItem" model="(Model.Reviews.PendingOwn, true)" />
+                    }
+
+                    @if (Model.Reviews.Items.Count == 0 && Model.Reviews.PendingOwn == null)
+                    {
+                        <p class="text-muted mb-4">Bu kurs üçün hələ rəy yoxdur.</p>
+                    }
+
+                    @foreach (var review in Model.Reviews.Items)
+                    {
+                        <partial name="_ReviewItem" model="(review, false)" />
+                    }
+
+                    <hr class="my-4" />
+                    <h5 class="mb-3">@(Model.Reviews.HasOwnReview ? "Rəyinizi yeniləyin" : "Rəy yazın və qiymətləndirin")</h5>
+
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+
+                        <form asp-controller="Courses" asp-action="Review" method="post">
+                            <input type="hidden" name="CourseId" value="@Model.Course.Id" />
+                            <div class="mb-3">
+                                <label class="form-label d-block">Qiymətləndirmə</label>
+                                @for (var star = 5; star >= 1; star--)
+                                {
+                                    <div class="form-check form-check-inline">
+                                        <input class="form-check-input" type="radio" name="Rating" id="rating@(star)" value="@star" checked="@(Model.Reviews.Form.Rating == star ? "checked" : null)" required />
+                                        <label class="form-check-label" for="rating@(star)">@star <i class="fa fa-star text-warning"></i></label>
+                                    </div>
+                                }
+                            </div>
+                            <div class="mb-3">
+                                <label for="reviewComment" class="form-label">Rəyiniz</label>
+                                <textarea id="reviewComment" name="Comment" class="form-control" rows="4" minlength="5" maxlength="1000" required placeholder="Kurs haqqında fikirlərinizi yazın...">@Model.Reviews.Form.Comment</textarea>
+                            </div>
+                            <button type="submit" class="btn btn-primary rounded-pill px-4 py-2 fw-bold">@(Model.Reviews.HasOwnReview ? "Rəyi yenilə" : "Rəyi göndər")</button>
+                        </form>
+                    }
+                    else
+                    {
+                        <p class="mb-0 text-muted">Rəy yazmaq üçün <a asp-controller="Account" asp-action="Login" class="text-primary fw-bold">daxil olun</a>.</p>
+                    }
+                </div>
             </div>
 
             <!-- Sidebar / Enrollment Card -->
@@ -120,7 +183,7 @@
                     }
                     else
                     {
-                        <a asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Url.Action("Details", new { id = Model.Course.Id })"
+                        <a asp-controller="Account" asp-action="Login"
                            class="btn btn-primary w-100 py-3 rounded-pill fw-bold text-center">
                             Daxil Ol və Qoşul <i class="fa fa-sign-in-alt ms-2"></i>
                         </a>

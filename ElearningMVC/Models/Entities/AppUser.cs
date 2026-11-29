@@ -8,5 +8,10 @@ public class AppUser : IdentityUser
     public string? ProfilePictureUrl { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
+    public OccupationStatus Occupation { get; set; }
+
+    /// <summary>Only meaningful while <see cref="Occupation"/> is Working.</summary>
+    public string? JobTitle { get; set; }
+
     public ICollection<Enrollment> Enrollments { get; set; } = new List<Enrollment>();
 }

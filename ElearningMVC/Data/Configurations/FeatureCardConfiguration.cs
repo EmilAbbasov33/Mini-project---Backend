@@ -8,7 +8,8 @@ public class FeatureCardConfiguration : IEntityTypeConfiguration<FeatureCard>
 {
     public void Configure(EntityTypeBuilder<FeatureCard> entity)
     {
-        entity.Property(f => f.IconClass).HasMaxLength(50);
+        // An icon that is still used by a card cannot be deleted from the library.
+        entity.HasOne(f => f.FeatureIcon).WithMany().HasForeignKey(f => f.FeatureIconId).OnDelete(DeleteBehavior.Restrict);
         entity.Property(f => f.Title).HasMaxLength(Lengths.Name);
         entity.Property(f => f.Text).HasMaxLength(300);
     }

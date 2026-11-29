@@ -8,7 +8,11 @@ public class Course
     public decimal Price { get; set; }
     public int DurationHours { get; set; }
     public string? ImageUrl { get; set; }
-    public double Rating { get; set; } = 5.0;
+    /// <summary>Average of the approved reviews (0 until there is one); kept up to date by the review service.</summary>
+    public double Rating { get; set; }
+
+    /// <summary>Number of approved reviews; kept up to date together with <see cref="Rating"/>.</summary>
+    public int ReviewCount { get; set; }
     public int StudentCount { get; set; } = 0;
     public bool IsPopular { get; set; } = true;
     public bool IsPublished { get; set; } = true;
@@ -23,4 +27,5 @@ public class Course
     public Instructor? Instructor { get; set; }
 
     public ICollection<Enrollment> Enrollments { get; set; } = new List<Enrollment>();
+    public ICollection<CourseReview> Reviews { get; set; } = new List<CourseReview>();
 }

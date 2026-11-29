@@ -36,18 +36,6 @@ public class SiteSettingVM
     [StringLength(500, ErrorMessage = "Link 500 simvoldan çox ola bilməz.")]
     public string? LinkedinUrl { get; set; }
 
-    [Required(ErrorMessage = "Müəllif hüququ sahibi mütləqdir.")]
-    [StringLength(100, ErrorMessage = "Mətn 100 simvoldan çox ola bilməz.")]
-    public string CopyrightHolder { get; set; } = string.Empty;
-
-    [Required(ErrorMessage = "Müəllif hüququ mətni mütləqdir.")]
-    [StringLength(200, ErrorMessage = "Mətn 200 simvoldan çox ola bilməz.")]
-    public string CopyrightText { get; set; } = string.Empty;
-
-    [Required(ErrorMessage = "Yeniliklər mətni mütləqdir.")]
-    [StringLength(500, ErrorMessage = "Mətn 500 simvoldan çox ola bilməz.")]
-    public string NewsletterText { get; set; } = string.Empty;
-
     // About block fields (for Task 6 & 7)
     [Required(ErrorMessage = "Haqqımızda başlığı mütləqdir.")]
     [StringLength(200, ErrorMessage = "Başlıq 200 simvoldan çox ola bilməz.")]

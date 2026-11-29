@@ -1,0 +1,53 @@
+@model IReadOnlyList<CategoryListItemVM>
+@*
+    Same markup as the template's "Courses Categories" section: one wide and two small images
+    on the left, one tall image on the right. The section is hidden when there are no categories.
+*@
+@if (Model.Count > 0)
+{
+    var left = Model.Take(3).ToList();
+    var right = Model.Count > 3 ? Model[3] : null;
+
+    <!-- Categories Start -->
+    <div class="container-xxl py-5 category">
+        <div class="container">
+            <div class="text-center wow fadeInUp" data-wow-delay="0.1s">
+                <h6 class="section-title bg-white text-center text-primary px-3">Kateqoriyalar</h6>
+                <h1 class="mb-5">Kurs Kateqoriyaları</h1>
+            </div>
+            <div class="row g-3">
+                <div class="@(right != null ? "col-lg-7 col-md-6" : "col-12")">
+                    <div class="row g-3">
+                        @for (var i = 0; i < left.Count; i++)
+                        {
+                            var cat = left[i];
+                            var isWide = i == 0;
+                            <div class="@(isWide ? "col-lg-12 col-md-12" : "col-lg-6 col-md-12") wow zoomIn" data-wow-delay="@(i == 0 ? "0.1s" : i == 1 ? "0.3s" : "0.5s")">
+                                <a class="position-relative d-block overflow-hidden" asp-controller="Courses" asp-action="Index" asp-route-categoryId="@cat.Id">
+                                    <img class="img-fluid" src="~/@cat.ImageUrl.ImageOrDefault($"img/cat-{i + 1}.jpg")" alt="@cat.Name">
+                                    <div class="bg-white text-center position-absolute bottom-0 end-0 py-2 px-3" style="margin: 1px;">
+                                        <h5 class="m-0">@cat.Name</h5>
+                                        <small class="text-primary">@cat.CourseCount Kurs</small>
+                                    </div>
+                                </a>
+                            </div>
+                        }
+                    </div>
+                </div>
+                @if (right != null)
+                {
+                    <div class="col-lg-5 col-md-6 wow zoomIn" data-wow-delay="0.7s" style="min-height: 350px;">
+                        <a class="position-relative d-block h-100 overflow-hidden" asp-controller="Courses" asp-action="Index" asp-route-categoryId="@right.Id">
+                            <img class="img-fluid position-absolute w-100 h-100" src="~/@right.ImageUrl.ImageOrDefault("img/cat-4.jpg")" alt="@right.Name" style="object-fit: cover;">
+                            <div class="bg-white text-center position-absolute bottom-0 end-0 py-2 px-3" style="margin: 1px;">
+                                <h5 class="m-0">@right.Name</h5>
+                                <small class="text-primary">@right.CourseCount Kurs</small>
+                            </div>
+                        </a>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+    <!-- Categories End -->
+}

@@ -21,36 +21,13 @@
 </div>
 <!-- Header End -->
 
+<vc:categories />
+
 <div class="container-xxl py-5">
     <div class="container">
-        <!-- Filter & Search Bar -->
-        <div class="row mb-5 justify-content-between align-items-center">
-            <div class="col-md-7 mb-3 mb-md-0">
-                <div class="d-flex flex-wrap gap-2">
-                    <a asp-action="Index" class="btn @(!Model.SelectedCategoryId.HasValue ? "btn-primary text-white" : "btn-outline-primary") rounded-pill">
-                        Hamısı
-                    </a>
-                    @foreach (var cat in Model.Categories)
-                    {
-                        <a asp-action="Index" asp-route-categoryId="@cat.Id" asp-route-search="@Model.SearchTerm"
-                           class="btn @(Model.SelectedCategoryId == cat.Id ? "btn-primary text-white" : "btn-outline-primary") rounded-pill">
-                            @cat.Name
-                        </a>
-                    }
-                </div>
-            </div>
-            <div class="col-md-5">
-                <form asp-action="Index" method="get" class="d-flex">
-                    @if (Model.SelectedCategoryId.HasValue)
-                    {
-                        <input type="hidden" name="categoryId" value="@Model.SelectedCategoryId.Value" />
-                    }
-                    <input type="text" name="search" value="@Model.SearchTerm" class="form-control rounded-pill me-2 px-3" placeholder="Kurs axtarışı..." />
-                    <button type="submit" class="btn btn-primary rounded-pill px-4">
-                        <i class="fa fa-search"></i>
-                    </button>
-                </form>
-            </div>
+        <div class="text-center wow fadeInUp" data-wow-delay="0.1s">
+            <h6 class="section-title bg-white text-center text-primary px-3">Kurslar</h6>
+            <h1 class="mb-5">Populyar Kurslarımız</h1>
         </div>
 
         <!-- Courses Grid -->
@@ -69,29 +46,7 @@
                 @foreach (var course in Model.Courses.Items)
                 {
                     <div class="col-lg-4 col-md-6 wow fadeInUp" data-wow-delay="0.1s">
-                        <div class="course-item bg-light shadow-sm rounded-3 overflow-hidden h-100 d-flex flex-column">
-                            <div class="position-relative overflow-hidden" style="height: 220px;">
-                                <img class="img-fluid w-100 h-100" style="object-fit: cover;" src="~/@course.ImageUrl.ImageOrDefault("img/course-1.jpg")" alt="@course.Title">
-                                <div class="w-100 d-flex justify-content-center position-absolute bottom-0 start-0 mb-4">
-                                    <a asp-action="Details" asp-route-id="@course.Id" class="flex-shrink-0 btn btn-sm btn-primary px-3 border-end" style="border-radius: 30px 0 0 30px;">Ətraflı Oxu</a>
-                                    <a asp-action="Details" asp-route-id="@course.Id" class="flex-shrink-0 btn btn-sm btn-primary px-3" style="border-radius: 0 30px 30px 0;">Qoşul</a>
-                                </div>
-                            </div>
-                            <div class="text-center p-4 pb-0 flex-grow-1">
-                                <span class="badge bg-primary text-white mb-2">@(course.Category?.Name ?? "Ümumi")</span>
-                                <h3 class="mb-0 text-primary">₼@course.Price.ToString("0.00")</h3>
-                                <div class="mb-3">
-                                    <partial name="_RatingStars" model='new RatingStarsVM(course.Rating, "small", "text-warning")' />
-                                    <small>(@course.Rating.ToString("0.0"))</small>
-                                </div>
-                                <h5 class="mb-4">@course.Title</h5>
-                            </div>
-                            <div class="d-flex border-top mt-auto">
-                                <small class="flex-fill text-center border-end py-2"><i class="fa fa-user-tie text-primary me-2"></i>@(course.Instructor?.FullName ?? "Təlimçi")</small>
-                                <small class="flex-fill text-center border-end py-2"><i class="fa fa-clock text-primary me-2"></i>@course.DurationHours Saat</small>
-                                <small class="flex-fill text-center py-2"><i class="fa fa-user text-primary me-2"></i>@course.StudentCount Tələbə</small>
-                            </div>
-                        </div>
+                        <partial name="_CourseCard" model="course" />
                     </div>
                 }
             }
@@ -99,3 +54,17 @@
     </div>
     <partial name="_Pager" model="Model.Courses" />
 </div>
+
+<!-- Testimonial Start -->
+<div class="container-xxl py-5 wow fadeInUp" data-wow-delay="0.1s">
+    <div class="container">
+        <div class="text-center">
+            <h6 class="section-title bg-white text-center text-primary px-3">Rəylər</h6>
+            <h1 class="mb-5">Tələbələrimiz Nə Deyir?</h1>
+        </div>
+        <div class="owl-carousel testimonial-carousel position-relative">
+            <vc:testimonials />
+        </div>
+    </div>
+</div>
+<!-- Testimonial End -->

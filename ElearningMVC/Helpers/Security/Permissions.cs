@@ -33,6 +33,11 @@ public static class Permissions
         public const string Manage = "Permissions.Messages.Manage";
     }
 
+    public static class Reviews
+    {
+        public const string Manage = "Permissions.Reviews.Manage";
+    }
+
     public static class Enrollments
     {
         public const string View = "Permissions.Enrollments.View";
@@ -69,6 +74,7 @@ public static class Permissions
             ["Təlimçilər"] = [Instructors.Manage],
             ["Rəylər"] = [Testimonials.Manage],
             ["Müraciətlər"] = [Messages.Manage],
+            ["Kurs rəyləri"] = [Reviews.Manage],
             ["Qeydiyyatlar"] = [Enrollments.View],
             ["Rollar"] = [Roles.Manage],
             ["İstifadəçilər"] = [Users.Manage],

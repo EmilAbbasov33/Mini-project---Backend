@@ -14,6 +14,7 @@ public static class ViewModelMappings
         Id = category.Id,
         Name = category.Name,
         Description = category.Description,
+        ExistingImageUrl = category.ImageUrl,
         IsActive = category.IsActive
     };
 
@@ -71,7 +72,6 @@ public static class ViewModelMappings
         course.Description = model.Description;
         course.Price = model.Price;
         course.DurationHours = model.DurationHours;
-        course.Rating = model.Rating;
         course.IsPopular = model.IsPopular;
         course.IsPublished = model.IsPublished;
         course.HasCertificate = model.HasCertificate;
@@ -116,9 +116,6 @@ public static class ViewModelMappings
         FacebookUrl = s.FacebookUrl,
         YoutubeUrl = s.YoutubeUrl,
         LinkedinUrl = s.LinkedinUrl,
-        CopyrightHolder = s.CopyrightHolder,
-        CopyrightText = s.CopyrightText,
-        NewsletterText = s.NewsletterText,
         AboutTitle = s.AboutTitle,
         AboutText = s.AboutText,
         ExistingAboutImageUrl = s.AboutImageUrl,
@@ -134,9 +131,6 @@ public static class ViewModelMappings
         s.FacebookUrl = model.FacebookUrl.TrimToNull();
         s.YoutubeUrl = model.YoutubeUrl.TrimToNull();
         s.LinkedinUrl = model.LinkedinUrl.TrimToNull();
-        s.CopyrightHolder = model.CopyrightHolder.Trim();
-        s.CopyrightText = model.CopyrightText.Trim();
-        s.NewsletterText = model.NewsletterText.Trim();
         s.AboutTitle = model.AboutTitle.Trim();
         s.AboutText = model.AboutText.Trim();
         s.AboutPoints = model.AboutPoints.Trim();
@@ -175,7 +169,7 @@ public static class ViewModelMappings
     public static FeatureCardVM ToViewModel(this FeatureCard card) => new()
     {
         Id = card.Id,
-        IconClass = card.IconClass,
+        FeatureIconId = card.FeatureIconId,
         Title = card.Title,
         Text = card.Text,
         DisplayOrder = card.DisplayOrder,
@@ -184,7 +178,7 @@ public static class ViewModelMappings
 
     public static void ApplyTo(this FeatureCardVM model, FeatureCard card)
     {
-        card.IconClass = model.IconClass.Trim();
+        card.FeatureIconId = model.FeatureIconId;
         card.Title = model.Title.Trim();
         card.Text = model.Text.Trim();
         card.DisplayOrder = model.DisplayOrder;

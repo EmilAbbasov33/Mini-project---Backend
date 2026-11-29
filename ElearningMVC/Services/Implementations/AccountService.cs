@@ -6,8 +6,11 @@ namespace ElearningMvc.Services.Implementations;
 
 public class AccountService(
     UserManager<AppUser> userManager,
-    SignInManager<AppUser> signInManager) : IAccountService
+    SignInManager<AppUser> signInManager,
+    IFileService fileService) : IAccountService
 {
+    private const string ImageFolder = "users";
+
     // Same message for unknown email and wrong password, so accounts cannot be enumerated.
     private const string InvalidCredentialsMessage = "Email və ya şifrə yalnışdır.";
 
@@ -61,6 +64,65 @@ public class AccountService(
         return OperationResult.Failure(result.IsLockedOut
             ? "Hesabınız müvəqqəti olaraq bloklanmışdır."
             : InvalidCredentialsMessage);
+    }
+
+    public async Task<ProfileVM?> GetProfileAsync(string userId)
+    {
+        var user = await userManager.FindByIdAsync(userId);
+        return user == null
+            ? null
+            : new ProfileVM
+            {
+                FullName = user.FullName,
+                Email = user.Email,
+                ExistingImageUrl = user.ProfilePictureUrl,
+                Occupation = user.Occupation,
+                JobTitle = user.JobTitle
+            };
+    }
+
+    public async Task<OperationResult> UpdateProfileAsync(string userId, ProfileVM model)
+    {
+        var user = await userManager.FindByIdAsync(userId);
+        if (user == null)
+        {
+            return OperationResult.NotFound("İstifadəçi tapılmadı.");
+        }
+
+        // The picture URL from the form is never trusted; the current one is read from the account.
+        var currentUrl = user.ProfilePictureUrl;
+        var removeOnly = model.RemoveImage && model.ImageFile == null;
+        user.FullName = model.FullName.Trim();
+        user.Occupation = model.Occupation;
+        user.JobTitle = model.Occupation == OccupationStatus.Working ? model.JobTitle?.Trim() : null;
+
+        try
+        {
+            await ImageReplacement.SaveWithImageAsync(
+                fileService, model.ImageFile, currentUrl, ImageFolder,
+                url => user.ProfilePictureUrl = removeOnly ? null : url,
+                async () =>
+                {
+                    var result = await userManager.UpdateAsync(user);
+                    if (!result.Succeeded)
+                    {
+                        throw new InvalidOperationException(string.Join(", ", result.Errors.Select(e => e.Description)));
+                    }
+                });
+        }
+        catch (InvalidOperationException ex)
+        {
+            return OperationResult.Failure(ex.Message);
+        }
+
+        if (removeOnly)
+        {
+            fileService.DeleteFile(currentUrl); // Only files under wwwroot/uploads are ever deleted.
+        }
+
+        // Rebuild the sign-in cookie so the navbar shows the new picture right away.
+        await signInManager.RefreshSignInAsync(user);
+        return OperationResult.Success();
     }
 
     public Task LogoutAsync() => signInManager.SignOutAsync();

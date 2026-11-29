@@ -4,4 +4,5 @@ namespace ElearningMvc.Helpers.Security;
 public static class AppClaimTypes
 {
     public const string Permission = "Permission";
+    public const string ProfilePicture = "ProfilePicture";
 }

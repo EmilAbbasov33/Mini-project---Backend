@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using ElearningMvc.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -15,7 +16,9 @@ public class AccountController(IAccountService accountService) : Controller
             return RedirectToAction("Index", "Home");
         }
 
-        return View(new LoginVM { ReturnUrl = returnUrl });
+        // Where to go after login: an explicit returnUrl, else the remembered page, else the page the visitor came from.
+        var target = Url.IsLocalUrl(returnUrl) ? returnUrl : ReturnUrlStore.Take(HttpContext) ?? ReturnUrlStore.FromReferer(HttpContext);
+        return View(new LoginVM { ReturnUrl = target });
     }
 
     [HttpPost]
@@ -87,6 +90,53 @@ public class AccountController(IAccountService accountService) : Controller
         this.FlashSuccess("Hesabınızdan uğurla çıxış edildi.");
         return RedirectToAction("Index", "Home");
     }
+
+    [HttpGet]
+    [Authorize]
+    public async Task<IActionResult> Profile()
+    {
+        var profile = await accountService.GetProfileAsync(CurrentUserId);
+        return profile == null ? NotFound() : View(profile);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [Authorize]
+    public async Task<IActionResult> Profile(ProfileVM model)
+    {
+        var current = await accountService.GetProfileAsync(CurrentUserId);
+        if (current == null)
+        {
+            return NotFound();
+        }
+
+        // Read-only values always come from the account, not from the posted form.
+        model.Email = current.Email;
+        model.ExistingImageUrl = current.ExistingImageUrl;
+
+        if (!ModelState.IsValid)
+        {
+            return View(model);
+        }
+
+        var result = await accountService.UpdateProfileAsync(CurrentUserId, model);
+        if (result.IsNotFound)
+        {
+            return NotFound();
+        }
+
+        if (!result.Succeeded)
+        {
+            ModelState.AddModelError(string.Empty, result.ErrorMessage);
+            return View(model);
+        }
+
+        this.FlashSuccess("Profiliniz uğurla yeniləndi.");
+        return RedirectToAction(nameof(Profile));
+    }
+
+    private string CurrentUserId => User.FindFirstValue(ClaimTypes.NameIdentifier)
+        ?? throw new InvalidOperationException("The signed-in user has no identifier claim.");
 
     [HttpGet]
     public IActionResult AccessDenied()

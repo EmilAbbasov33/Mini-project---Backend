@@ -1,0 +1,137 @@
+@model AdminReviewListVM
+@{
+    ViewData["Title"] = "Kurs rəyləri";
+    var status = Model.Approved switch { true => "approved", false => "pending", _ => (string?)null };
+}
+
+@section PageHeader {
+    <header class="admin-page-header">
+        <div>
+            <div class="admin-breadcrumb">
+                <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index">Ümumi baxış</a> / Kurs rəyləri
+            </div>
+            <h1 class="admin-page-title">Kurs rəyləri</h1>
+            <p class="admin-lead">Tələbələrin yazdığı rəylər təsdiq ediləndən sonra kurs səhifəsində görünür və kursun reytinqi həsablanır.</p>
+        </div>
+    </header>
+}
+
+<div class="admin-toolbar">
+    <div class="seg-tabs" role="tablist" aria-label="Status">
+        <a asp-action="Index" asp-route-courseId="@Model.CourseId"
+           class="seg-tab @(!Model.Approved.HasValue ? "is-active" : "")" role="tab" aria-selected="@(!Model.Approved.HasValue ? "true" : "false")">
+            Hamısı <span class="seg-tab-count">@Model.AllCount</span>
+        </a>
+        <a asp-action="Index" asp-route-status="pending" asp-route-courseId="@Model.CourseId"
+           class="seg-tab @(Model.Approved == false ? "is-active" : "")" role="tab" aria-selected="@(Model.Approved == false ? "true" : "false")">
+            Gözləyir <span class="seg-tab-count">@Model.PendingCount</span>
+        </a>
+        <a asp-action="Index" asp-route-status="approved" asp-route-courseId="@Model.CourseId"
+           class="seg-tab @(Model.Approved == true ? "is-active" : "")" role="tab" aria-selected="@(Model.Approved == true ? "true" : "false")">
+            Təsdiqlənib <span class="seg-tab-count">@Model.ApprovedCount</span>
+        </a>
+    </div>
+
+    <form asp-action="Index" method="get" class="d-flex align-items-center gap-2">
+        @if (status != null)
+        {
+            <input type="hidden" name="status" value="@status" />
+        }
+        <select name="courseId" class="admin-select" style="width: auto; min-width: 220px; height: 40px;" aria-label="Kurs" onchange="this.form.submit()">
+            <option value="">Bütün kurslar</option>
+            @foreach (var c in Model.Courses)
+            {
+                <option value="@c.Id" selected="@(Model.CourseId == c.Id ? "selected" : null)">@c.Title</option>
+            }
+        </select>
+    </form>
+</div>
+
+<section class="admin-table-card">
+    @if (!Model.Reviews.Items.Any())
+    {
+        <div class="admin-empty">
+            <h2 class="admin-section-title" style="font-size: 20px;">Bu filtrə uyğun rəy yoxdur</h2>
+            <a asp-action="Index" class="btn-admin btn-line">Bütün rəyləri göstər</a>
+        </div>
+    }
+    else
+    {
+        <div class="admin-table-wrap">
+            <table class="admin-table" style="min-width: 860px;">
+                <thead>
+                    <tr>
+                        <th>Tələbə</th>
+                        <th>Kurs</th>
+                        <th>Qiymət</th>
+                        <th>Rəy</th>
+                        <th>Tarix</th>
+                        <th>Status</th>
+                        <th style="text-align: right;">Əməliyyat</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var review in Model.Reviews.Items)
+                    {
+                        <tr>
+                            <td>
+                                <span style="display: block; font-weight: 500;">@(review.AppUser?.FullName ?? "İstifadəçi")</span>
+                                <span style="display: block; font-size: 13px; color: var(--muted);">@review.AppUser?.Email</span>
+                            </td>
+                            <td style="color: #2A3350;">@(review.Course?.Title ?? "Kurs")</td>
+                            <td style="white-space: nowrap; color: #F5B400;">
+                                <partial name="_RatingStars" model='new RatingStarsVM(review.Rating, "i")' />
+                            </td>
+                            <td style="max-width: 360px; white-space: pre-line; color: #2A3350;">@review.Comment</td>
+                            <td style="color: var(--muted); white-space: nowrap;">@review.SubmittedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</td>
+                            <td>
+                                @if (review.IsApproved)
+                                {
+                                    <span class="chip chip-success"><span class="chip-dot"></span>Təsdiqlənib</span>
+                                }
+                                else
+                                {
+                                    <span class="chip chip-muted"><span class="chip-dot"></span>Gözləyir</span>
+                                }
+                            </td>
+                            <td style="text-align: right; white-space: nowrap;">
+                                <div class="d-inline-flex gap-1">
+                                    @if (review.IsApproved)
+                                    {
+                                        <form asp-action="Reject" asp-route-id="@review.Id" asp-route-status="@status" asp-route-courseId="@Model.CourseId" method="post" class="d-inline">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn-admin btn-admin-sm btn-line">Yayımdan götür</button>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <form asp-action="Approve" asp-route-id="@review.Id" asp-route-status="@status" asp-route-courseId="@Model.CourseId" method="post" class="d-inline">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn-admin btn-admin-sm btn-ink">Təsdiq et</button>
+                                        </form>
+                                    }
+                                    <form asp-action="Delete" asp-route-id="@review.Id" asp-route-status="@status" asp-route-courseId="@Model.CourseId" method="post" class="d-inline"
+                                          data-confirm-title="Rəy silinsin?"
+                                          data-confirm="@((review.AppUser?.FullName ?? "İstifadəçi") + " tərəfindən yazılan rəyi silmək istədiyinizə əminsiniz?")"
+                                          data-confirm-btn="Rəyi sil">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn-admin btn-admin-icon btn-danger-soft"
+                                                style="width: 34px; height: 34px;" title="Rəyi sil" aria-label="Rəyi sil">
+                                            <i class="fa fa-trash-alt" aria-hidden="true"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+<partial name="_Pager" model="Model.Reviews" />
+
+@section Aside {
+    <partial name="_AsideCard" model='(AsideCardVM)ViewData[AdminAsideExtensions.ViewDataKey]!' />
+}

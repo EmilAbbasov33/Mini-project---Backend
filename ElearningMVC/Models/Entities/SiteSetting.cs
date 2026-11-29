@@ -12,9 +12,6 @@ public class SiteSetting
     public string? FacebookUrl { get; set; } = "#";
     public string? YoutubeUrl { get; set; } = "#";
     public string? LinkedinUrl { get; set; } = "#";
-    public string CopyrightHolder { get; set; } = "eLEARNING";
-    public string CopyrightText { get; set; } = "Bütün hüquqlar qorunur.";
-    public string NewsletterText { get; set; } = "Yeni kurslar və endirimlərdən ilk siz xəbərdar olun.";
 
     // About block (for Task 7)
     public string AboutTitle { get; set; } = "eLEARNING Platformasına Xoş Gəlmisiniz";

@@ -73,7 +73,7 @@
                     <span class="nv-label">Ümumi baxış</span>
                 </a>
 
-                @if (await Can(Permissions.Courses.View) || await Can(Permissions.Categories.Manage) || await Can(Permissions.Instructors.Manage))
+                @if (await Can(Permissions.Courses.View) || await Can(Permissions.Categories.Manage) || await Can(Permissions.Instructors.Manage) || await Can(Permissions.Reviews.Manage))
                 {
                     <span class="admin-nav-group">Kataloq</span>
                     @if (await Can(Permissions.Courses.View))
@@ -98,6 +98,14 @@
                            class="@NavClass("Instructors")" aria-current="@NavCurrent("Instructors")">
                             <i class="fa fa-user" aria-hidden="true"></i>
                             <span class="nv-label">Təlimçilər</span>
+                        </a>
+                    }
+                    @if (await Can(Permissions.Reviews.Manage))
+                    {
+                        <a asp-area="Admin" asp-controller="Reviews" asp-action="Index"
+                           class="@NavClass("Reviews")" aria-current="@NavCurrent("Reviews")">
+                            <i class="fa fa-star" aria-hidden="true"></i>
+                            <span class="nv-label">Kurs rəyləri</span>
                         </a>
                     }
                 }

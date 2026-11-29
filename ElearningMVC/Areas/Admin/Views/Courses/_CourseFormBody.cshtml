@@ -68,11 +68,10 @@
                     </label>
                 </div>
                 <div class="col-md-4">
-                    <label class="admin-field" asp-for="Rating">
-                        <span>Reytinq (1.0 - 5.0)</span>
-                        <input asp-for="Rating" class="admin-input" id="CourseRatingInput" type="number" step="0.1" />
-                        <span asp-validation-for="Rating" class="admin-val-msg"></span>
-                    </label>
+                    <div class="admin-field">
+                        <span>Reytinq</span>
+                        <div class="admin-input d-flex align-items-center">@Model.Rating.ToString("0.0") <small class="ms-2 text-muted">(təsdiqlənmiş rəylərdən həsablanır)</small></div>
+                    </div>
                 </div>
             </div>
 

@@ -31,10 +31,6 @@
                 Haqqımızda
                 <span class="d-block admin-hint" style="font-size: 12px; margin-top: 2px;">Ana səhifə bölməsi</span>
             </button>
-            <button type="button" class="settings-tab-btn" data-settings-tab="footer" aria-current="false">
-                Footer
-                <span class="d-block admin-hint" style="font-size: 12px; margin-top: 2px;">Bülleten və müəllif hüququ</span>
-            </button>
         </nav>
 
         <section class="admin-card admin-card-pad flex-grow-1" style="flex-basis: 480px; min-width: 0;">
@@ -135,34 +131,6 @@
                     <textarea asp-for="AboutPoints" class="admin-textarea" rows="5"></textarea>
                     <span asp-validation-for="AboutPoints" class="admin-val-msg"></span>
                 </label>
-            </div>
-
-            <!-- Pane 4: Footer -->
-            <div data-settings-pane="footer" class="d-flex flex-column gap-3 d-none">
-                <h2 class="admin-section-title" style="font-size: 22px;">Footer</h2>
-
-                <label class="admin-field" asp-for="NewsletterText">
-                    <span>Abunə (Yeniliklər) bölməsinin mətni</span>
-                    <textarea asp-for="NewsletterText" class="admin-textarea" rows="3"></textarea>
-                    <span asp-validation-for="NewsletterText" class="admin-val-msg"></span>
-                </label>
-
-                <div class="row g-3">
-                    <div class="col-md-5">
-                        <label class="admin-field" asp-for="CopyrightHolder">
-                            <span>Müəllif hüququ sahibi</span>
-                            <input asp-for="CopyrightHolder" class="admin-input" />
-                            <span asp-validation-for="CopyrightHolder" class="admin-val-msg"></span>
-                        </label>
-                    </div>
-                    <div class="col-md-7">
-                        <label class="admin-field" asp-for="CopyrightText">
-                            <span>Müəllif hüququ mətni</span>
-                            <input asp-for="CopyrightText" class="admin-input" />
-                            <span asp-validation-for="CopyrightText" class="admin-val-msg"></span>
-                        </label>
-                    </div>
-                </div>
             </div>
         </section>
     </div>

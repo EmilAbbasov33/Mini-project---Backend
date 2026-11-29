@@ -1,0 +1,145 @@
+using ElearningMvc.Data;
+using ElearningMvc.Models.Entities;
+using ElearningMvc.Services.Interfaces;
+using Microsoft.EntityFrameworkCore;
+
+namespace ElearningMvc.Services.Implementations;
+
+public class ReviewService(AppDbContext context) : IReviewService
+{
+    /// <summary>The course page shows at most this many reviews.</summary>
+    private const int MaxPublicReviews = 50;
+
+    public async Task<IReadOnlyList<ReviewItemVM>> GetApprovedAsync(int courseId, CancellationToken ct = default) =>
+        await context.CourseReviews
+            .AsNoTracking()
+            .Where(r => r.CourseId == courseId && r.IsApproved)
+            .OrderByDescending(r => r.SubmittedAt)
+            .ThenByDescending(r => r.Id)
+            .Take(MaxPublicReviews)
+            .Select(r => new ReviewItemVM(r.Id, r.AppUser!.FullName, r.AppUser.ProfilePictureUrl, r.Rating, r.Comment, r.SubmittedAt, r.AppUser.Occupation, r.AppUser.JobTitle))
+            .ToListAsync(ct);
+
+    public async Task<IReadOnlyList<ReviewSourceVM>> GetApprovedSourcesAsync(CancellationToken ct = default) =>
+        await context.CourseReviews
+            .AsNoTracking()
+            .Where(r => r.IsApproved)
+            .OrderByDescending(r => r.SubmittedAt)
+            .ThenByDescending(r => r.Id)
+            .Select(r => new ReviewSourceVM(r.Id, r.AppUser!.FullName, r.AppUser.ProfilePictureUrl, r.Course!.Title, r.Rating, r.Comment, r.AppUser.Occupation, r.AppUser.JobTitle))
+            .ToListAsync(ct);
+
+    public Task<ReviewItemVM?> GetPendingOwnAsync(int courseId, string userId, CancellationToken ct = default) =>
+        context.CourseReviews
+            .AsNoTracking()
+            .Where(r => r.CourseId == courseId && r.AppUserId == userId && !r.IsApproved)
+            .Select(r => new ReviewItemVM(r.Id, r.AppUser!.FullName, r.AppUser.ProfilePictureUrl, r.Rating, r.Comment, r.SubmittedAt, r.AppUser.Occupation, r.AppUser.JobTitle))
+            .FirstOrDefaultAsync(ct);
+
+    public Task<CourseReview?> GetByUserAsync(int courseId, string userId, CancellationToken ct = default) =>
+        context.CourseReviews.AsNoTracking().FirstOrDefaultAsync(r => r.CourseId == courseId && r.AppUserId == userId, ct);
+
+    public async Task<OperationResult> SubmitAsync(string userId, ReviewVM model, CancellationToken ct = default)
+    {
+        // Same visibility rule as the public course page.
+        var courseVisible = await context.Courses.AnyAsync(c => c.Id == model.CourseId && c.IsPublished && c.Category!.IsActive, ct);
+        if (!courseVisible)
+        {
+            return OperationResult.NotFound("Kurs tapılmadı.");
+        }
+
+        var review = await context.CourseReviews.FirstOrDefaultAsync(r => r.CourseId == model.CourseId && r.AppUserId == userId, ct);
+        if (review == null)
+        {
+            review = new CourseReview { CourseId = model.CourseId, AppUserId = userId };
+            context.CourseReviews.Add(review);
+        }
+
+        var wasApproved = review.IsApproved;
+        review.Rating = model.Rating;
+        review.Comment = model.Comment.Trim();
+        review.IsApproved = false;
+        review.SubmittedAt = DateTime.UtcNow;
+
+        try
+        {
+            await context.SaveChangesAsync(ct);
+        }
+        catch (DbUpdateException)
+        {
+            // The unique (course, user) index caught a double submit.
+            return OperationResult.Failure("Rəyiniz artıq göndərilib. Səhifəni yeniləyib yenidən cəhd edin.");
+        }
+
+        if (wasApproved)
+        {
+            // An approved review that was edited no longer counts until an admin approves it again.
+            await ReviewAggregates.RecalculateAsync(context, model.CourseId, ct);
+        }
+
+        return OperationResult.Success();
+    }
+
+    public Task<PagedResult<CourseReview>> GetPageAsync(bool? approved, int? courseId, int page, int pageSize = 20, CancellationToken ct = default)
+    {
+        var query = context.CourseReviews
+            .Include(r => r.AppUser)
+            .Include(r => r.Course)
+            .AsNoTracking();
+
+        if (approved.HasValue)
+            query = query.Where(r => r.IsApproved == approved.Value);
+
+        if (courseId is > 0)
+            query = query.Where(r => r.CourseId == courseId.Value);
+
+        return query
+            .OrderByDescending(r => r.SubmittedAt)
+            .ThenByDescending(r => r.Id)
+            .ToPagedResultAsync(page, pageSize, ct);
+    }
+
+    public async Task<(int All, int Pending, int Approved)> GetCountsAsync(CancellationToken ct = default)
+    {
+        var counts = await context.CourseReviews
+            .GroupBy(r => r.IsApproved)
+            .Select(g => new { Approved = g.Key, Count = g.Count() })
+            .ToListAsync(ct);
+
+        var approved = counts.FirstOrDefault(x => x.Approved)?.Count ?? 0;
+        var pending = counts.FirstOrDefault(x => !x.Approved)?.Count ?? 0;
+        return (approved + pending, pending, approved);
+    }
+
+    public async Task<OperationResult> SetApprovedAsync(int id, bool approved, CancellationToken ct = default)
+    {
+        var review = await context.CourseReviews.FirstOrDefaultAsync(r => r.Id == id, ct);
+        if (review == null)
+        {
+            return OperationResult.NotFound("Rəy tapılmadı.");
+        }
+
+        if (review.IsApproved != approved)
+        {
+            review.IsApproved = approved;
+            await context.SaveChangesAsync(ct);
+            await ReviewAggregates.RecalculateAsync(context, review.CourseId, ct);
+        }
+
+        return OperationResult.Success();
+    }
+
+    public async Task<OperationResult> DeleteAsync(int id, CancellationToken ct = default)
+    {
+        var review = await context.CourseReviews.FirstOrDefaultAsync(r => r.Id == id, ct);
+        if (review == null)
+        {
+            return OperationResult.NotFound("Rəy tapılmadı.");
+        }
+
+        context.CourseReviews.Remove(review);
+        await context.SaveChangesAsync(ct);
+        await ReviewAggregates.RecalculateAsync(context, review.CourseId, ct);
+        return OperationResult.Success();
+    }
+}

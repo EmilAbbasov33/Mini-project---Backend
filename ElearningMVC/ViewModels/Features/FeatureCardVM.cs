@@ -6,10 +6,8 @@ public class FeatureCardVM
 {
     public int Id { get; set; }
 
-    [Required(ErrorMessage = "İkon sinfi mütləqdir.")]
-    [RegularExpression(@"^[a-z0-9 -]+$", ErrorMessage = "İkon sinfi yalnız kiçik hərflər, rəqəmlər, boşluq və defisdən ibarət ola bilər (məsələn: fa-graduation-cap).")]
-    [StringLength(50, ErrorMessage = "İkon sinfi 50 simvoldan çox ola bilməz.")]
-    public string IconClass { get; set; } = string.Empty;
+    [Required(ErrorMessage = "İkon seçilməlidir.")]
+    public int? FeatureIconId { get; set; }
 
     [Required(ErrorMessage = "Başlıq mütləqdir.")]
     [StringLength(100, ErrorMessage = "Başlıq 100 simvoldan çox ola bilməz.")]

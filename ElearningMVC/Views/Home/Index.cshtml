@@ -52,7 +52,10 @@
                     <div class="col-lg-3 col-sm-6 wow fadeInUp" data-wow-delay="@delay">
                         <div class="service-item text-center pt-3 h-100">
                             <div class="p-4">
-                                <i class="fa fa-3x @card.IconClass text-primary mb-4"></i>
+                                @if (card.FeatureIcon != null)
+                                {
+                                    <img class="feature-icon mb-4" src="~/@card.FeatureIcon.ImageUrl" alt="">
+                                }
                                 <h5 class="mb-3">@card.Title</h5>
                                 <p>@card.Text</p>
                             </div>
@@ -93,34 +96,7 @@
 </div>
 <!-- About End -->
 
-<!-- Categories Start -->
-<div class="container-xxl py-5 category">
-    <div class="container">
-        <div class="text-center wow fadeInUp" data-wow-delay="0.1s">
-            <h6 class="section-title bg-white text-center text-primary px-3">Kateqoriyalar</h6>
-            <h1 class="mb-5">Kurs Kateqoriyaları</h1>
-        </div>
-        <div class="row g-3">
-            @foreach (var cat in Model.Categories)
-            {
-                <div class="col-lg-3 col-md-6 wow zoomIn" data-wow-delay="0.1s">
-                    <div class="card border-0 shadow-sm h-100 text-center p-4 rounded-3 category-item">
-                        <div class="mb-3">
-                            <i class="fa fa-layer-group fa-3x text-primary"></i>
-                        </div>
-                        <h5 class="mb-2">@cat.Name</h5>
-                        <p class="text-muted small mb-3">@cat.Description</p>
-                        <span class="badge bg-light text-primary py-2 px-3 mb-3">@(cat.CourseCount) Kurs</span>
-                        <a asp-controller="Courses" asp-action="Index" asp-route-categoryId="@cat.Id" class="btn btn-outline-primary btn-sm rounded-pill">
-                            Kurslara bax <i class="fa fa-arrow-right ms-1"></i>
-                        </a>
-                    </div>
-                </div>
-            }
-        </div>
-    </div>
-</div>
-<!-- Categories End -->
+<vc:categories />
 
 <!-- Courses Start -->
 <div class="container-xxl py-5">
@@ -133,28 +109,7 @@
             @foreach (var course in Model.PopularCourses)
             {
                 <div class="col-lg-4 col-md-6 wow fadeInUp" data-wow-delay="0.1s">
-                    <div class="course-item bg-light shadow-sm rounded-3 overflow-hidden">
-                        <div class="position-relative overflow-hidden" style="height: 220px;">
-                            <img class="img-fluid w-100 h-100" style="object-fit: cover;" src="~/@course.ImageUrl.ImageOrDefault("img/course-1.jpg")" alt="@course.Title">
-                            <div class="w-100 d-flex justify-content-center position-absolute bottom-0 start-0 mb-4">
-                                <a asp-controller="Courses" asp-action="Details" asp-route-id="@course.Id" class="flex-shrink-0 btn btn-sm btn-primary px-3 border-end" style="border-radius: 30px 0 0 30px;">Ətraflı Oxu</a>
-                                <a asp-controller="Courses" asp-action="Details" asp-route-id="@course.Id" class="flex-shrink-0 btn btn-sm btn-primary px-3" style="border-radius: 0 30px 30px 0;">Qoşul</a>
-                            </div>
-                        </div>
-                        <div class="text-center p-4 pb-0">
-                            <h3 class="mb-0 text-primary">₼@course.Price.ToString("0.00")</h3>
-                            <div class="mb-3">
-                                <partial name="_RatingStars" model='new RatingStarsVM(course.Rating, "small", "text-warning")' />
-                                <small>(@course.Rating.ToString("0.0"))</small>
-                            </div>
-                            <h5 class="mb-4">@course.Title</h5>
-                        </div>
-                        <div class="d-flex border-top">
-                            <small class="flex-fill text-center border-end py-2"><i class="fa fa-user-tie text-primary me-2"></i>@(course.Instructor?.FullName ?? "Təlimçi")</small>
-                            <small class="flex-fill text-center border-end py-2"><i class="fa fa-clock text-primary me-2"></i>@course.DurationHours Saat</small>
-                            <small class="flex-fill text-center py-2"><i class="fa fa-user text-primary me-2"></i>@course.StudentCount Tələbə</small>
-                        </div>
-                    </div>
+                    <partial name="_CourseCard" model="course" />
                 </div>
             }
         </div>

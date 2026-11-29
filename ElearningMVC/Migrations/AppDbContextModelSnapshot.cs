@@ -83,6 +83,10 @@ namespace ElearningMvc.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<string>("JobTitle")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
                     b.Property<bool>("LockoutEnabled")
                         .HasColumnType("bit");
 
@@ -96,6 +100,9 @@ namespace ElearningMvc.Migrations
                     b.Property<string>("NormalizedUserName")
                         .HasMaxLength(256)
                         .HasColumnType("nvarchar(256)");
+
+                    b.Property<int>("Occupation")
+                        .HasColumnType("int");
 
                     b.Property<string>("PasswordHash")
                         .HasColumnType("nvarchar(max)");
@@ -147,6 +154,9 @@ namespace ElearningMvc.Migrations
                     b.Property<string>("Description")
                         .HasMaxLength(1000)
                         .HasColumnType("nvarchar(1000)");
+
+                    b.Property<string>("ImageUrl")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
@@ -249,6 +259,9 @@ namespace ElearningMvc.Migrations
                     b.Property<double>("Rating")
                         .HasColumnType("float");
 
+                    b.Property<int>("ReviewCount")
+                        .HasColumnType("int");
+
                     b.Property<int>("StudentCount")
                         .HasColumnType("int");
 
@@ -264,6 +277,50 @@ namespace ElearningMvc.Migrations
                     b.HasIndex("InstructorId");
 
                     b.ToTable("Courses");
+                });
+
+            modelBuilder.Entity("ElearningMvc.Models.Entities.CourseReview", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("AppUserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("Comment")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<int>("CourseId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsApproved")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("Rating")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("SubmittedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AppUserId");
+
+                    b.HasIndex("CourseId", "AppUserId")
+                        .IsUnique();
+
+                    b.HasIndex("IsApproved", "SubmittedAt");
+
+                    b.ToTable("CourseReviews", t =>
+                        {
+                            t.HasCheckConstraint("CK_CourseReviews_Rating", "[Rating] BETWEEN 1 AND 5");
+                        });
                 });
 
             modelBuilder.Entity("ElearningMvc.Models.Entities.Enrollment", b =>
@@ -313,10 +370,8 @@ namespace ElearningMvc.Migrations
                     b.Property<int>("DisplayOrder")
                         .HasColumnType("int");
 
-                    b.Property<string>("IconClass")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
+                    b.Property<int?>("FeatureIconId")
+                        .HasColumnType("int");
 
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
@@ -333,7 +388,35 @@ namespace ElearningMvc.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("FeatureIconId");
+
                     b.ToTable("FeatureCards");
+                });
+
+            modelBuilder.Entity("ElearningMvc.Models.Entities.FeatureIcon", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ImageUrl")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("FeatureIcons");
                 });
 
             modelBuilder.Entity("ElearningMvc.Models.Entities.Instructor", b =>
@@ -418,16 +501,6 @@ namespace ElearningMvc.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
 
-                    b.Property<string>("CopyrightHolder")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
-
-                    b.Property<string>("CopyrightText")
-                        .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("nvarchar(200)");
-
                     b.Property<string>("Email")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -438,11 +511,6 @@ namespace ElearningMvc.Migrations
                         .HasColumnType("nvarchar(500)");
 
                     b.Property<string>("LinkedinUrl")
-                        .HasMaxLength(500)
-                        .HasColumnType("nvarchar(500)");
-
-                    b.Property<string>("NewsletterText")
-                        .IsRequired()
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
 
@@ -690,6 +758,25 @@ namespace ElearningMvc.Migrations
                     b.Navigation("Instructor");
                 });
 
+            modelBuilder.Entity("ElearningMvc.Models.Entities.CourseReview", b =>
+                {
+                    b.HasOne("ElearningMvc.Models.Entities.AppUser", "AppUser")
+                        .WithMany()
+                        .HasForeignKey("AppUserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ElearningMvc.Models.Entities.Course", "Course")
+                        .WithMany("Reviews")
+                        .HasForeignKey("CourseId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("AppUser");
+
+                    b.Navigation("Course");
+                });
+
             modelBuilder.Entity("ElearningMvc.Models.Entities.Enrollment", b =>
                 {
                     b.HasOne("ElearningMvc.Models.Entities.AppUser", "AppUser")
@@ -707,6 +794,16 @@ namespace ElearningMvc.Migrations
                     b.Navigation("AppUser");
 
                     b.Navigation("Course");
+                });
+
+            modelBuilder.Entity("ElearningMvc.Models.Entities.FeatureCard", b =>
+                {
+                    b.HasOne("ElearningMvc.Models.Entities.FeatureIcon", "FeatureIcon")
+                        .WithMany()
+                        .HasForeignKey("FeatureIconId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("FeatureIcon");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
@@ -773,6 +870,8 @@ namespace ElearningMvc.Migrations
             modelBuilder.Entity("ElearningMvc.Models.Entities.Course", b =>
                 {
                     b.Navigation("Enrollments");
+
+                    b.Navigation("Reviews");
                 });
 
             modelBuilder.Entity("ElearningMvc.Models.Entities.Instructor", b =>

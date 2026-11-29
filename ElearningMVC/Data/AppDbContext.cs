@@ -12,10 +12,12 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<Course> Courses => Set<Course>();
     public DbSet<Testimonial> Testimonials => Set<Testimonial>();
     public DbSet<Enrollment> Enrollments => Set<Enrollment>();
+    public DbSet<CourseReview> CourseReviews => Set<CourseReview>();
     public DbSet<ContactMessage> ContactMessages => Set<ContactMessage>();
     public DbSet<SiteSetting> SiteSettings => Set<SiteSetting>();
     public DbSet<SliderItem> SliderItems => Set<SliderItem>();
     public DbSet<FeatureCard> FeatureCards => Set<FeatureCard>();
+    public DbSet<FeatureIcon> FeatureIcons => Set<FeatureIcon>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

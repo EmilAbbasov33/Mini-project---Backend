@@ -3,7 +3,8 @@ namespace ElearningMvc.Models.Entities;
 public class FeatureCard
 {
     public int Id { get; set; }
-    public string IconClass { get; set; } = string.Empty;
+    public int? FeatureIconId { get; set; }
+    public FeatureIcon? FeatureIcon { get; set; }
     public string Title { get; set; } = string.Empty;
     public string Text { get; set; } = string.Empty;
     public int DisplayOrder { get; set; } = 1;

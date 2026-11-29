@@ -11,6 +11,7 @@ public class FeatureCardService(AppDbContext context) : IFeatureCardService
     public async Task<IReadOnlyList<FeatureCard>> GetActiveAsync(CancellationToken ct = default) =>
         await context.FeatureCards
                      .AsNoTracking()
+                     .Include(f => f.FeatureIcon)
                      .Where(f => f.IsActive)
                      .OrderBy(f => f.DisplayOrder)
                      .ThenBy(f => f.Id)
@@ -19,6 +20,7 @@ public class FeatureCardService(AppDbContext context) : IFeatureCardService
     public async Task<IReadOnlyList<FeatureCard>> GetAllAsync(CancellationToken ct = default) =>
         await context.FeatureCards
                      .AsNoTracking()
+                     .Include(f => f.FeatureIcon)
                      .OrderBy(f => f.DisplayOrder)
                      .ThenBy(f => f.Id)
                      .ToListAsync(ct);
@@ -26,8 +28,15 @@ public class FeatureCardService(AppDbContext context) : IFeatureCardService
     public async Task<FeatureCard?> GetByIdAsync(int id, CancellationToken ct = default) =>
         await context.FeatureCards.AsNoTracking().FirstOrDefaultAsync(f => f.Id == id, ct);
 
+    private Task<bool> IconExistsAsync(int? id, CancellationToken ct) => context.FeatureIcons.AnyAsync(i => i.Id == id, ct);
+
     public async Task<OperationResult> CreateAsync(FeatureCardVM model, CancellationToken ct = default)
     {
+        if (!await IconExistsAsync(model.FeatureIconId, ct))
+        {
+            return OperationResult.Failure("Seçilən ikon tapılmadı.");
+        }
+
         var card = new FeatureCard();
         model.ApplyTo(card);
 
@@ -38,6 +47,11 @@ public class FeatureCardService(AppDbContext context) : IFeatureCardService
 
     public async Task<OperationResult> UpdateAsync(FeatureCardVM model, CancellationToken ct = default)
     {
+        if (!await IconExistsAsync(model.FeatureIconId, ct))
+        {
+            return OperationResult.Failure("Seçilən ikon tapılmadı.");
+        }
+
         var card = await context.FeatureCards.FindAsync([model.Id], ct);
         if (card == null)
         {

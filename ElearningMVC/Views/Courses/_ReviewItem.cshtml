@@ -1,0 +1,30 @@
+﻿@model (ReviewItemVM Review, bool Pending)
+
+<div class="d-flex mb-4">
+    @if (!string.IsNullOrEmpty(Model.Review.AuthorImageUrl))
+    {
+        <img class="rounded-circle me-3 flex-shrink-0" style="width: 56px; height: 56px; object-fit: cover;" src="~/@Model.Review.AuthorImageUrl" alt="@Model.Review.AuthorName">
+    }
+    else
+    {
+        <i class="fa fa-user-circle text-primary me-3 flex-shrink-0" style="font-size: 56px;"></i>
+    }
+    <div>
+        <h6 class="mb-0">
+            @Model.Review.AuthorName
+            <small class="text-muted fw-normal ms-2">@Model.Review.SubmittedAt.ToString("dd.MM.yyyy")</small>
+            @if (Model.Pending)
+            {
+                <span class="badge bg-warning text-dark ms-2">Pending</span>
+            }
+        </h6>
+        @if (Model.Review.OccupationText != null)
+        {
+            <small class="text-muted d-block mb-1">@Model.Review.OccupationText</small>
+        }
+        <div class="text-warning mb-1">
+            <partial name="_RatingStars" model='new RatingStarsVM(Model.Review.Rating, "i")' />
+        </div>
+        <p class="mb-0" style="white-space: pre-line;">@Model.Review.Comment</p>
+    </div>
+</div>

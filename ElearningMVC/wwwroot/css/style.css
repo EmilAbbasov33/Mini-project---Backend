@@ -271,6 +271,17 @@
     color: var(--light) !important;
 }
 
+.service-item .feature-icon {
+    width: 64px;
+    height: 64px;
+    object-fit: contain;
+}
+
+/* Uploaded icons are images: turn them white on the primary background, like the text. */
+.service-item:hover .feature-icon {
+    filter: brightness(0) invert(1);
+}
+
 
 /*** Categories & Courses ***/
 .category img,

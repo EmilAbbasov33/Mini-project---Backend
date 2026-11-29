@@ -6,6 +6,72 @@
 <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
 
 <div class="d-flex flex-column gap-4" style="max-width: 720px;">
+    @{
+        var reviewSources = ViewData["ReviewSources"] as IReadOnlyList<ReviewSourceVM>;
+    }
+    @if (Model.Id == 0 && reviewSources is { Count: > 0 })
+    {
+        <section class="admin-card admin-card-pad d-flex flex-column gap-3">
+            <h2 class="admin-section-title">Kurs rəylərindən seç</h2>
+            <input type="hidden" asp-for="SourceReviewId" id="SourceReviewId" />
+            <label class="admin-field">
+                <span>Təsdiqlənmiş kurs rəyi</span>
+                <select id="reviewSourceSelect" class="admin-select">
+                    <option value="">Rəy seçin (məcburi deyil)</option>
+                    @foreach (var source in reviewSources)
+                    {
+                        <option value="@source.Id"
+                                data-name="@source.AuthorName"
+                                data-comment="@source.Comment"
+                                data-profession="@source.ProfessionText"
+                                data-image="@(string.IsNullOrEmpty(source.AuthorImageUrl) ? "" : Url.Content("~/" + source.AuthorImageUrl))">
+                            @source.AuthorName - @source.CourseTitle (@source.Rating/5)
+                        </option>
+                    }
+                </select>
+                <span class="admin-hint">Seçdikdə ad, vəzifə, rəy mətni və şəkil sistemdən gəlir və dəyişdirilə bilməz. Dəyişmək istəyənsəniz, siyahıdan "Rəy seçin" variantını seçin.</span>
+            </label>
+        </section>
+        <script>
+            (function () {
+                var select = document.getElementById('reviewSourceSelect');
+                if (!select) return;
+                function setValue(field, value) {
+                    if (!field) return;
+                    field.value = value;
+                    field.dispatchEvent(new Event('input', { bubbles: true }));
+                }
+                select.addEventListener('change', function () {
+                    var opt = select.options[select.selectedIndex];
+                    var form = select.closest('form');
+                    document.getElementById('SourceReviewId').value = opt.value;
+                    var locked = !!opt.value;
+                    form.querySelector('[name="ClientName"]').readOnly = locked;
+                    form.querySelector('[name="Comment"]').readOnly = locked;
+                    form.querySelector('[name="Profession"]').readOnly = locked;
+                    var fileInput = form.querySelector('[name="ImageFile"]');
+                    if (fileInput) fileInput.disabled = locked;
+                    var dropzone = form.querySelector('[data-dropzone]');
+                    if (dropzone) {
+                        dropzone.style.pointerEvents = locked ? 'none' : '';
+                        dropzone.style.opacity = locked ? '0.6' : '';
+                    }
+                    if (!locked) return;
+                    setValue(form.querySelector('[name="ClientName"]'), opt.dataset.name || '');
+                    setValue(form.querySelector('[name="Comment"]'), opt.dataset.comment || '');
+                    var profession = form.querySelector('[name="Profession"]');
+                    setValue(profession, opt.dataset.profession || 'İstifadəçi');
+                    var thumb = document.getElementById('testimonialDropThumb');
+                    if (thumb && opt.dataset.image) {
+                        thumb.src = opt.dataset.image;
+                        thumb.classList.remove('d-none');
+                        var icon = thumb.parentElement.querySelector('.fa-user');
+                        if (icon) icon.classList.add('d-none');
+                    }
+                });
+            })();
+        </script>
+    }
     <section class="admin-card admin-card-pad d-flex flex-column gap-3">
         <h2 class="admin-section-title">Tələbə və rəy məlumatı</h2>
         <div class="row g-3">

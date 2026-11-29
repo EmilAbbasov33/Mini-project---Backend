@@ -7,7 +7,7 @@ namespace ElearningMvc.Areas.Admin.Controllers;
 
 [Area("Admin")]
 [Authorize(Policy = Permissions.Testimonials.Manage)]
-public class TestimonialsController(ITestimonialService testimonialService) : Controller
+public class TestimonialsController(ITestimonialService testimonialService, IReviewService reviewService) : Controller
 {
     [HttpGet]
     public async Task<IActionResult> Index(CancellationToken ct)
@@ -30,12 +30,19 @@ public class TestimonialsController(ITestimonialService testimonialService) : Co
     }
 
     [HttpGet]
-    public IActionResult Create() => View(new TestimonialVM());
+    public async Task<IActionResult> Create(CancellationToken ct)
+    {
+        await LoadReviewSourcesAsync(ct);
+        return View(new TestimonialVM());
+    }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public Task<IActionResult> Create(TestimonialVM model, CancellationToken ct) =>
-        this.SaveAsync(model, () => testimonialService.CreateTestimonialAsync(model, ct), "Rəy uğurla əlavə edildi.");
+    public async Task<IActionResult> Create(TestimonialVM model, CancellationToken ct)
+    {
+        await LoadReviewSourcesAsync(ct);
+        return await this.SaveAsync(model, () => testimonialService.CreateTestimonialAsync(model, ct), "Rəy uğurla əlavə edildi.");
+    }
 
     [HttpGet]
     public async Task<IActionResult> Edit(int id, CancellationToken ct)
@@ -48,6 +55,9 @@ public class TestimonialsController(ITestimonialService testimonialService) : Co
     [ValidateAntiForgeryToken]
     public Task<IActionResult> Edit(TestimonialVM model, CancellationToken ct) =>
         this.SaveAsync(model, () => testimonialService.UpdateTestimonialAsync(model, ct), "Rəy uğurla yeniləndi.");
+
+    private async Task LoadReviewSourcesAsync(CancellationToken ct) =>
+        ViewData["ReviewSources"] = await reviewService.GetApprovedSourcesAsync(ct);
 
     [HttpPost]
     [ValidateAntiForgeryToken]

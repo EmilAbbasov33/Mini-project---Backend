@@ -1,0 +1,60 @@
+﻿@model IReadOnlyList<FeatureIconItemVM>
+@{
+    ViewData["Title"] = "İkon kitabxanası";
+}
+
+@section PageHeader {
+    <partial name="_PageHeader" model='new PageHeaderVM(
+        Title: "İkon kitabxanası",
+        Breadcrumb: "Üstünlüklər / İkonlar",
+        Lead: "Üstünlük kartlarında istifadə olunan şəkillər. Yüklədiyiniz şəkli kart yaradanda və ya redaktə edəndə seçə bilərsiniz.",
+        PrimaryUrl: Url.Action("Index"),
+        PrimaryText: "Kartlara qayıt")' />
+}
+
+<section class="admin-card admin-card-pad">
+    <h2 class="admin-section-title">Yeni ikon yüklə</h2>
+    <form asp-action="UploadIcon" method="post" enctype="multipart/form-data" class="d-flex flex-wrap align-items-end gap-3 mt-3">
+        @Html.AntiForgeryToken()
+        <label class="admin-field" style="flex: 1 1 220px;">
+            <span>İkonun adı</span>
+            <input name="Name" class="admin-input" maxlength="100" required placeholder="Məs: Qlobus" />
+        </label>
+        <label class="admin-field" style="flex: 1 1 260px;">
+            <span>Şəkil</span>
+            <input name="ImageFile" type="file" accept="image/png,image/webp,image/jpeg,image/gif" class="admin-input admin-file" required />
+        </label>
+        <button type="submit" class="btn-admin btn-ink">Yüklə</button>
+    </form>
+    <p class="admin-hint mt-3 mb-0">PNG, WEBP, JPG və ya GIF, 2 MB-dan kiçik. Şəffaf fonlu, tək rəngli şəkillər tövsiyə olunur: kursor kartın üzərinə gələndə ikon ağ rəngə çevrilir.</p>
+</section>
+
+<section class="admin-card admin-card-pad">
+    @if (Model.Count == 0)
+    {
+        <div class="admin-empty">
+            <h2 class="admin-section-title" style="font-size: 20px;">Kitabxanada hələ ikon yoxdur</h2>
+            <p class="mb-0">Yuxarıdakı formadan ilk ikonu yükləyin.</p>
+        </div>
+    }
+    else
+    {
+        <div class="icon-library-grid">
+            @foreach (var icon in Model)
+            {
+                <div class="icon-library-item">
+                    <img src="~/@icon.ImageUrl" alt="@icon.Name" />
+                    <div class="fw-medium">@icon.Name</div>
+                    <div class="admin-hint">@(icon.UsedBy == 0 ? "İstifadə olunmur" : icon.UsedBy + " kartda istifadə olunur")</div>
+                    <form asp-action="DeleteIcon" asp-route-id="@icon.Id" method="post" class="mt-2"
+                          data-confirm-title="İkon silinsin?"
+                          data-confirm="@("“" + icon.Name + "” ikonunu kitabxanadan silmək istədiyinizə əminsiniz?")"
+                          data-confirm-btn="İkonu sil">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn-admin btn-admin-sm btn-danger-text">Sil</button>
+                    </form>
+                </div>
+            }
+        </div>
+    }
+</section>

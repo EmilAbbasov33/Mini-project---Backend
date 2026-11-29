@@ -6,7 +6,6 @@ using Microsoft.AspNetCore.Mvc;
 namespace ElearningMvc.Controllers;
 
 public class HomeController(
-    ICategoryService categoryService,
     ICourseService courseService,
     IContactService contactService,
     ISiteSettingsService siteSettingsService,
@@ -20,7 +19,6 @@ public class HomeController(
         {
             Sliders = await sliderService.GetActiveAsync(ct),
             FeatureCards = await featureCardService.GetActiveAsync(ct),
-            Categories = await categoryService.GetAllCategoriesAsync(activeOnly: true, ct),
             PopularCourses = await courseService.GetPopularCoursesAsync(count: 6, ct),
             Settings = await siteSettingsService.GetAsync(ct)
         };

@@ -163,6 +163,7 @@
             if (form && window.jQuery && jQuery.validator && jQuery.validator.unobtrusive) {
                 jQuery.validator.unobtrusive.parse(form);
             }
+            initImageDropzones(content);
         }
 
         function showError() {
@@ -252,10 +253,12 @@
     }
 
     /* ---------- 6. Image Dropzone File Preview ---------- */
-    function initImageDropzones() {
-        var zones = document.querySelectorAll('[data-dropzone]');
+    function initImageDropzones(root) {
+        var zones = (root || document).querySelectorAll('[data-dropzone]');
         zones.forEach(function (zone) {
             var input = zone.querySelector('input[type="file"]');
+            if (zone.dataset.dropzoneReady) return;
+            zone.dataset.dropzoneReady = 'true';
             var previewTargetSelector = zone.getAttribute('data-preview-target');
             var nameEl = zone.querySelector('[data-dropzone-name]');
             if (!input) return;
@@ -311,7 +314,6 @@
         var titleIn = document.getElementById('CourseTitleInput');
         var priceIn = document.getElementById('CoursePriceInput');
         var hoursIn = document.getElementById('CourseHoursInput');
-        var ratingIn = document.getElementById('CourseRatingInput');
         var instrIn = document.getElementById('CourseInstructorSelect');
         var pubIn = document.getElementById('CoursePublishedSwitch');
         var popIn = document.getElementById('CoursePopularSwitch');
@@ -319,7 +321,6 @@
         var titleOut = document.getElementById('coursePreviewTitle');
         var priceOut = document.getElementById('coursePreviewPrice');
         var hoursOut = document.getElementById('coursePreviewHours');
-        var ratingOut = document.getElementById('coursePreviewRating');
         var instrOut = document.getElementById('coursePreviewInstructor');
         var popOut = document.getElementById('coursePreviewPopular');
         var hiddenNote = document.getElementById('coursePreviewHiddenNote');
@@ -332,10 +333,6 @@
                 priceOut.textContent = (isNaN(p) ? '0.00' : p.toFixed(2)).replace('.', decimalSep);
             }
             if (hoursIn && hoursOut) hoursOut.textContent = hoursIn.value || '0';
-            if (ratingIn && ratingOut) {
-                var r = parseFloat((ratingIn.value || '').replace(',', '.'));
-                ratingOut.textContent = '(' + (isNaN(r) ? '5.0' : r.toFixed(1)).replace('.', decimalSep) + ')';
-            }
             if (instrIn && instrOut) {
                 var opt = instrIn.options[instrIn.selectedIndex];
                 instrOut.textContent = opt && opt.value ? opt.text : 'Təlimçi';
@@ -347,7 +344,7 @@
             }
         }
 
-        [titleIn, priceIn, hoursIn, ratingIn, instrIn, pubIn, popIn].forEach(function (el) {
+        [titleIn, priceIn, hoursIn, instrIn, pubIn, popIn].forEach(function (el) {
             if (!el) return;
             el.addEventListener('input', sync);
             el.addEventListener('change', sync);

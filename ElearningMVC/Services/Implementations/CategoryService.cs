@@ -6,8 +6,10 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ElearningMvc.Services.Implementations;
 
-public class CategoryService(AppDbContext context) : ICategoryService
+public class CategoryService(AppDbContext context, IFileService fileService) : ICategoryService
 {
+    private const string ImageFolder = "categories";
+
     public async Task<IReadOnlyList<CategoryListItemVM>> GetAllCategoriesAsync(bool activeOnly = false, CancellationToken ct = default)
     {
         var query = context.Categories.AsQueryable();
@@ -22,10 +24,26 @@ public class CategoryService(AppDbContext context) : ICategoryService
                 c.Id,
                 c.Name,
                 c.Description,
+                c.ImageUrl,
                 c.IsActive,
                 activeOnly ? c.Courses.Count(course => course.IsPublished) : c.Courses.Count))
             .ToListAsync(ct);
     }
+
+    public async Task<IReadOnlyList<CategoryListItemVM>> GetShowcaseCategoriesAsync(int count, CancellationToken ct = default) =>
+        await context.Categories
+            .Where(c => c.IsActive)
+            .OrderByDescending(c => c.Courses.Count(course => course.IsPublished))
+            .ThenBy(c => c.Name)
+            .Take(count)
+            .Select(c => new CategoryListItemVM(
+                c.Id,
+                c.Name,
+                c.Description,
+                c.ImageUrl,
+                c.IsActive,
+                c.Courses.Count(course => course.IsPublished)))
+            .ToListAsync(ct);
 
     public async Task<Category?> GetCategoryByIdAsync(int id, CancellationToken ct = default) =>
         await context.Categories.AsNoTracking().FirstOrDefaultAsync(c => c.Id == id, ct);
@@ -36,7 +54,10 @@ public class CategoryService(AppDbContext context) : ICategoryService
         model.ApplyTo(category);
 
         context.Categories.Add(category);
-        await context.SaveChangesAsync(ct);
+
+        await ImageReplacement.SaveWithImageAsync(
+            fileService, model.ImageFile, currentUrl: null, ImageFolder,
+            url => category.ImageUrl = url, () => context.SaveChangesAsync(ct), ct);
         return OperationResult.Success();
     }
 
@@ -47,7 +68,9 @@ public class CategoryService(AppDbContext context) : ICategoryService
 
         model.ApplyTo(category);
 
-        await context.SaveChangesAsync(ct);
+        await ImageReplacement.SaveWithImageAsync(
+            fileService, model.ImageFile, category.ImageUrl, ImageFolder,
+            url => category.ImageUrl = url, () => context.SaveChangesAsync(ct), ct);
         return OperationResult.Success();
     }
 
@@ -61,6 +84,7 @@ public class CategoryService(AppDbContext context) : ICategoryService
 
         context.Categories.Remove(category);
         await context.SaveChangesAsync(ct);
+        fileService.DeleteFile(category.ImageUrl);
         return OperationResult.Success();
     }
 }

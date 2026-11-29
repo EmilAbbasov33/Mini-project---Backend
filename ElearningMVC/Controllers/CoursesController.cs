@@ -8,7 +8,8 @@ namespace ElearningMvc.Controllers;
 public class CoursesController(
     ICourseService courseService,
     ICategoryService categoryService,
-    IEnrollmentService enrollmentService) : Controller
+    IEnrollmentService enrollmentService,
+    IReviewService reviewService) : Controller
 {
     [HttpGet]
     public async Task<IActionResult> Index(int? categoryId = null, string? search = null, int page = 1, CancellationToken ct = default)
@@ -34,12 +35,28 @@ public class CoursesController(
         }
 
         var isEnrolled = false;
+        var reviews = new CourseReviewsVM
+        {
+            Items = await reviewService.GetApprovedAsync(id, ct),
+            Form = new ReviewVM { CourseId = id }
+        };
+
         if (User.Identity?.IsAuthenticated == true)
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             if (!string.IsNullOrEmpty(userId))
             {
                 isEnrolled = await enrollmentService.IsUserEnrolledAsync(id, userId, ct);
+
+                // Pre-fill the form with the user's own review (approved or still waiting).
+                var own = await reviewService.GetByUserAsync(id, userId, ct);
+                if (own != null)
+                {
+                    reviews.HasOwnReview = true;
+                    reviews.PendingOwn = await reviewService.GetPendingOwnAsync(id, userId, ct);
+                    reviews.Form.Rating = own.Rating;
+                    reviews.Form.Comment = own.Comment;
+                }
             }
         }
 
@@ -49,7 +66,8 @@ public class CoursesController(
         {
             Course = course,
             IsUserEnrolled = isEnrolled,
-            RelatedCourses = relatedCourses
+            RelatedCourses = relatedCourses,
+            Reviews = reviews
         };
 
         return View(model);
@@ -63,7 +81,8 @@ public class CoursesController(
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
         if (string.IsNullOrEmpty(userId))
         {
-            return RedirectToAction("Login", "Account", new { returnUrl = Url.Action("Details", new { id = courseId }) });
+            ReturnUrlStore.Remember(HttpContext, Url.Action("Details", new { id = courseId }));
+            return RedirectToAction("Login", "Account");
         }
 
         var result = await enrollmentService.EnrollUserAsync(courseId, userId, ct);
@@ -77,5 +96,41 @@ public class CoursesController(
         }
 
         return RedirectToAction(nameof(Details), new { id = courseId });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [Authorize]
+    public async Task<IActionResult> Review(ReviewVM model, CancellationToken ct = default)
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (string.IsNullOrEmpty(userId))
+        {
+            ReturnUrlStore.Remember(HttpContext, Url.Action("Details", new { id = model.CourseId }) + "#reviews");
+            return RedirectToAction("Login", "Account");
+        }
+
+        if (!ModelState.IsValid)
+        {
+            this.FlashError(string.Join(" ", ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage)));
+            return RedirectToAction(nameof(Details), null, new { id = model.CourseId }, "reviews");
+        }
+
+        var result = await reviewService.SubmitAsync(userId, model, ct);
+        if (result.IsNotFound)
+        {
+            return NotFound();
+        }
+
+        if (result.Succeeded)
+        {
+            this.FlashSuccess("Rəyiniz göndərildi.");
+        }
+        else
+        {
+            this.FlashError(result.ErrorMessage);
+        }
+
+        return RedirectToAction(nameof(Details), null, new { id = model.CourseId }, "reviews");
     }
 }

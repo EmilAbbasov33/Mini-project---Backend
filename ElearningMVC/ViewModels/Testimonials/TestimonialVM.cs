@@ -24,4 +24,7 @@ public class TestimonialVM
     public IFormFile? ImageFile { get; set; }
 
     public bool IsActive { get; set; } = true;
+
+    /// <summary>Create only: the approved course review this testimonial was picked from (its author's photo is reused).</summary>
+    public int? SourceReviewId { get; set; }
 }
