@@ -244,10 +244,11 @@
             form.addEventListener('input', markDirty);
             form.addEventListener('change', markDirty);
 
-            form.addEventListener('submit', function () {
-                if (submitBtn) {
-                    submitBtn.classList.add('is-submitting');
-                }
+            form.addEventListener('submit', function (e) {
+                // Validation handlers run after this one and may cancel the submit; check once they are done.
+                setTimeout(function () {
+                    if (!e.defaultPrevented && submitBtn) submitBtn.classList.add('is-submitting');
+                }, 0);
             });
         });
     }

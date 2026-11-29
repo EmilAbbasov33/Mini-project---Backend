@@ -405,11 +405,6 @@
 
         if (firstBad) {
             e.preventDefault();
-            // admin.js starts the save-button spinner on every submit; stop it again.
-            setTimeout(function () {
-                var btn = form.querySelector('[data-savebar-submit]');
-                if (btn) btn.classList.remove('is-submitting');
-            }, 0);
             selectedKey = firstBad.key;
             renderGrid();
             fillEditor();

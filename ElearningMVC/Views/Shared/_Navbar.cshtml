@@ -10,17 +10,17 @@
     </button>
     <div class="collapse navbar-collapse" id="navbarCollapse">
         <div class="navbar-nav ms-auto p-4 p-lg-0">
-            <a asp-controller="Home" asp-action="Index" class="nav-item nav-link">Home</a>
-            <a asp-controller="Home" asp-action="About" class="nav-item nav-link">About</a>
-            <a asp-controller="Courses" asp-action="Index" class="nav-item nav-link">Courses</a>
+            <a asp-controller="Home" asp-action="Index" class="nav-item nav-link">Ana səhifə</a>
+            <a asp-controller="Home" asp-action="About" class="nav-item nav-link">Haqqımızda</a>
+            <a asp-controller="Courses" asp-action="Index" class="nav-item nav-link">Kurslar</a>
             <div class="nav-item dropdown">
-                <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">Pages</a>
+                <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">Səhifələr</a>
                 <div class="dropdown-menu fade-down m-0">
-                    <a asp-controller="Team" asp-action="Index" class="dropdown-item">Our Team</a>
-                    <a asp-controller="Testimonial" asp-action="Index" class="dropdown-item">Testimonial</a>
+                    <a asp-controller="Team" asp-action="Index" class="dropdown-item">Komandamız</a>
+                    <a asp-controller="Testimonial" asp-action="Index" class="dropdown-item">Tələbə rəyləri</a>
                 </div>
             </div>
-            <a asp-controller="Home" asp-action="Contact" class="nav-item nav-link">Contact</a>
+            <a asp-controller="Home" asp-action="Contact" class="nav-item nav-link">Əlaqə</a>
 
             @if (User.Identity?.IsAuthenticated == true)
             {
@@ -41,7 +41,7 @@
                         @if ((await AuthorizationService.AuthorizeAsync(User, Permissions.AdminPanel)).Succeeded)
                         {
                             <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index" class="dropdown-item text-danger fw-bold">
-                                <i class="fa fa-cogs me-2"></i>Admin Panel
+                                <i class="fa fa-cogs me-2"></i>Admin panel
                             </a>
                             <div class="dropdown-divider"></div>
                         }
