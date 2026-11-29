@@ -113,7 +113,7 @@ public static class ServiceCollectionExtensions
     public static IServiceCollection AddRequestLimits(this IServiceCollection services, IConfiguration configuration)
     {
         // Reject oversized uploads before they reach model binding.
-        services.Configure<FormOptions>(options => options.MultipartBodyLengthLimit = 5 * 1024 * 1024);
+        services.Configure<FormOptions>(options => options.MultipartBodyLengthLimit = 8 * 1024 * 1024);
 
         // Rate limit authentication endpoints per client IP.
         var permitPerMinute = configuration.GetValue("RateLimiting:AuthPermitPerMinute", 10);

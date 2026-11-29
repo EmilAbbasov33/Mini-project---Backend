@@ -9,7 +9,7 @@ namespace ElearningMvc.Helpers.Validation;
 /// </summary>
 public static class ImageFileValidator
 {
-    public const long MaxFileSizeBytes = 2 * 1024 * 1024;
+    public const long MaxFileSizeBytes = 5 * 1024 * 1024;
 
     // Extension -> accepted leading bytes of that format (null = any byte).
     private static readonly Dictionary<string, byte?[][]> Signatures = new(StringComparer.OrdinalIgnoreCase)

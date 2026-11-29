@@ -93,7 +93,7 @@ AI assistants should also read `AGENTS.md`.
 - Text entered in the admin panel is HTML-encoded on the site; links accept only `/path`, `http(s)://`
   or `#`.
 - Login lockout (5 attempts / 15 min), per-IP rate limiting on login/register, and security headers.
-- Uploads: 2 MB, image extensions only, content checked against the file signature. Files are only
+- Uploads: 5 MB, image extensions only, content checked against the file signature. Files are only
   ever deleted from `wwwroot/uploads`.
 
 ## Health check
