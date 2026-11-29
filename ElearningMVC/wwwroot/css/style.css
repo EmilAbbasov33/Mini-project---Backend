@@ -121,6 +121,14 @@
     font-weight: 500;
 }
 
+/* Course detail price card: stays below the navbar while scrolling.
+   Not ".sticky-top" on purpose: main.js moves every .sticky-top to top:0 and it would cover the navbar. */
+.course-sidebar {
+    position: sticky;
+    top: 100px;
+    z-index: 1;
+}
+
 .navbar-light.sticky-top {
     top: -100px;
     transition: .5s;
