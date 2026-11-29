@@ -2,7 +2,7 @@ using System.Linq.Expressions;
 
 namespace ElearningMvc.Models.Entities;
 
-public class Course : BaseEntity
+public class Course : AuditableEntity
 {
     /// <summary>The single rule for "shown on the site": published and in an active category.</summary>
     public static readonly Expression<Func<Course, bool>> IsVisible = c => c.IsPublished && c.Category!.IsActive;
@@ -22,7 +22,6 @@ public class Course : BaseEntity
     public bool IsPublished { get; set; } = true;
     public bool HasCertificate { get; set; } = true;
     public string Format { get; set; } = "Onlayn";
-    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
     public int CategoryId { get; set; }
     public Category? Category { get; set; }

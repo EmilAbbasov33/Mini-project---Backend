@@ -1,6 +1,6 @@
 namespace ElearningMvc.Models.Entities;
 
-public class SliderItem : BaseEntity
+public class SliderItem : AuditableEntity
 {
     public string Subtitle { get; set; } = string.Empty;
     public string Title { get; set; } = string.Empty;
@@ -13,5 +13,4 @@ public class SliderItem : BaseEntity
     public bool SecondaryButtonGuestsOnly { get; set; }
     public int DisplayOrder { get; set; } = 1;
     public bool IsActive { get; set; } = true;
-    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 }
