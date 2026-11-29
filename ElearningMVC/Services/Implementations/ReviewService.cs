@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using ElearningMvc.Data;
 using ElearningMvc.Models.Entities;
 using ElearningMvc.Services.Interfaces;
@@ -10,6 +11,9 @@ public class ReviewService(AppDbContext context) : IReviewService
     /// <summary>The course page shows at most this many reviews.</summary>
     private const int MaxPublicReviews = 50;
 
+    private static readonly Expression<Func<CourseReview, ReviewItemVM>> ToItem = r =>
+        new ReviewItemVM(r.Id, r.AppUser!.FullName, r.AppUser.ProfilePictureUrl, r.Rating, r.Comment, r.SubmittedAt, r.AppUser.Occupation, r.AppUser.JobTitle, r.IsApproved);
+
     /// <summary>Approved reviews of a course, newest first.</summary>
     private async Task<IReadOnlyList<ReviewItemVM>> GetApprovedAsync(int courseId, CancellationToken ct) =>
         await context.CourseReviews
@@ -18,7 +22,7 @@ public class ReviewService(AppDbContext context) : IReviewService
             .OrderByDescending(r => r.SubmittedAt)
             .ThenByDescending(r => r.Id)
             .Take(MaxPublicReviews)
-            .Select(r => new ReviewItemVM(r.Id, r.AppUser!.FullName, r.AppUser.ProfilePictureUrl, r.Rating, r.Comment, r.SubmittedAt, r.AppUser.Occupation, r.AppUser.JobTitle))
+            .Select(ToItem)
             .ToListAsync(ct);
 
     public async Task<IReadOnlyList<ReviewSourceVM>> GetApprovedSourcesAsync(CancellationToken ct = default) =>
@@ -43,20 +47,15 @@ public class ReviewService(AppDbContext context) : IReviewService
 
         // One query for the user's own review: it pre-fills the form, and while it is pending only they see it.
         var own = await context.CourseReviews
+            .AsNoTracking()
             .Where(r => r.CourseId == courseId && r.AppUserId == userId)
-            .Select(r => new
-            {
-                r.Rating,
-                r.Comment,
-                r.IsApproved,
-                Item = new ReviewItemVM(r.Id, r.AppUser!.FullName, r.AppUser.ProfilePictureUrl, r.Rating, r.Comment, r.SubmittedAt, r.AppUser.Occupation, r.AppUser.JobTitle)
-            })
+            .Select(ToItem)
             .FirstOrDefaultAsync(ct);
 
         if (own != null)
         {
             reviews.HasOwnReview = true;
-            reviews.PendingOwn = own.IsApproved ? null : own.Item;
+            reviews.PendingOwn = own.IsApproved ? null : own;
             reviews.Form.Rating = own.Rating;
             reviews.Form.Comment = own.Comment;
         }
