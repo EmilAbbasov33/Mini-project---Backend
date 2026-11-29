@@ -105,20 +105,12 @@ public class AccountService(
             return null;
         }
 
-        var enrollments = await context.Enrollments
+        var courses = await context.Enrollments
             .AsNoTracking()
             .Where(Enrollment.IsNotCancelled)
             .Where(e => e.AppUserId == userId)
             .OrderByDescending(e => e.EnrolledAt)
-            .Select(e => new
-            {
-                e.CourseId,
-                e.Course!.Title,
-                Instructors = e.Course.Instructors.OrderBy(i => i.Id).Select(i => i.FullName).ToList(),
-                e.EnrolledAt,
-                e.Status
-            })
-            .ToListAsync();
+            .ToProfileCoursesAsync();
 
         var requests = await context.ContactMessages
             .AsNoTracking()
@@ -139,9 +131,7 @@ public class AccountService(
             BirthDate = user.BirthDate,
             Gender = user.Gender,
             Requests = requests,
-            Courses = enrollments
-                .Select(e => new ProfileCourseVM(e.CourseId, e.Title, string.Join(", ", e.Instructors), e.EnrolledAt, e.Status))
-                .ToList()
+            Courses = courses
         };
     }
 

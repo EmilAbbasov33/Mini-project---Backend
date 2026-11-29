@@ -116,19 +116,11 @@ public class UserManagementService(
         var (state, until) = RestrictionRules.Resolve(active, user.LockoutEnd, now);
         var last = restrictions.FirstOrDefault();
 
-        var enrollments = await context.Enrollments
+        var courses = await context.Enrollments
             .AsNoTracking()
             .Where(e => e.AppUserId == userId)
             .OrderByDescending(e => e.EnrolledAt)
-            .Select(e => new
-            {
-                e.CourseId,
-                e.Course!.Title,
-                Instructors = e.Course.Instructors.OrderBy(i => i.Id).Select(i => i.FullName).ToList(),
-                e.EnrolledAt,
-                e.Status
-            })
-            .ToListAsync();
+            .ToProfileCoursesAsync();
 
         return new UserDetailsVM
         {
@@ -148,9 +140,7 @@ public class UserManagementService(
                 ? null
                 : new RestrictionHistoryItemVM(
                     last.Type, last.Reason, last.CreatedAt, last.Until, last.CreatedByName, last.LiftedAt, last.LiftedByName, last == active),
-            Courses = enrollments
-                .Select(e => new ProfileCourseVM(e.CourseId, e.Title, string.Join(", ", e.Instructors), e.EnrolledAt, e.Status))
-                .ToList()
+            Courses = courses
         };
     }
 
