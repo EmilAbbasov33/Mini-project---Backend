@@ -54,6 +54,7 @@ public static class Permissions
     public static class Enrollments
     {
         public const string View = "Permissions.Enrollments.View";
+        public const string Edit = "Permissions.Enrollments.Edit";
     }
 
     /// <summary>The reviews students write on course pages.</summary>
@@ -122,7 +123,7 @@ public static class Permissions
         ]),
         new("Tələbələr",
         [
-            new("Qeydiyyatlar", "Kursa yazılmalar", Enrollments.View),
+            new("Qeydiyyatlar", "Kursa yazılmalar və statusu", Enrollments.View, Edit: Enrollments.Edit),
             new("Kurs rəyləri", "Kurs səhifələrindəki rəylər", Reviews.View, Delete: Reviews.Delete, Special: Reviews.Approve, SpecialLabel: "Təsdiq"),
             new("Müraciətlər", "Əlaqə və profil müraciətləri", Messages.View, Delete: Messages.Delete)
         ]),

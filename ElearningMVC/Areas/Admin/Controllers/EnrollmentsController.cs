@@ -1,4 +1,5 @@
 using ElearningMvc.Data;
+using ElearningMvc.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -7,7 +8,7 @@ namespace ElearningMvc.Areas.Admin.Controllers;
 
 [Area("Admin")]
 [Authorize(Policy = Permissions.Enrollments.View)]
-public class EnrollmentsController(AppDbContext context) : Controller
+public class EnrollmentsController(AppDbContext context, IEnrollmentService enrollmentService) : Controller
 {
     [HttpGet]
     public async Task<IActionResult> Index(
@@ -81,5 +82,19 @@ public class EnrollmentsController(AppDbContext context) : Controller
             }));
 
         return View(vm);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [Authorize(Policy = Permissions.Enrollments.Edit)]
+    public async Task<IActionResult> SetStatus(int id, EnrollmentStatus status, EnrollmentStatus? filter, int? courseId, int page = 1, CancellationToken ct = default)
+    {
+        var result = await enrollmentService.SetStatusAsync(id, status, ct);
+        if (result.Succeeded)
+            this.FlashSuccess("Qeydiyyatın statusu yeniləndi.");
+        else
+            this.FlashError(result.ErrorMessage);
+
+        return RedirectToAction(nameof(Index), new { status = filter, courseId, page });
     }
 }

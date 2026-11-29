@@ -1,7 +1,18 @@
+@using Microsoft.AspNetCore.Authorization
 @model AdminEnrollmentListVM
+@inject IAuthorizationService AuthorizationService
 @{
     ViewData["Title"] = "Kursa yazılmalar";
     string[] avColors = ["#C3EFF3", "#FBE3B4", "#DCE3F5"];
+    var canEdit = (await AuthorizationService.AuthorizeAsync(User, Permissions.Enrollments.Edit)).Succeeded;
+
+    (EnrollmentStatus To, string Label, string Css)[] StatusActions(EnrollmentStatus st) => st switch
+    {
+        EnrollmentStatus.Active => [(EnrollmentStatus.Completed, "Tamamla", "btn-ink"), (EnrollmentStatus.Cancelled, "Ləğv et", "btn-line")],
+        EnrollmentStatus.Completed => [(EnrollmentStatus.Active, "Aktivə qaytar", "btn-line"), (EnrollmentStatus.Cancelled, "Ləğv et", "btn-line")],
+        EnrollmentStatus.Cancelled => [(EnrollmentStatus.Active, "Bərpa et", "btn-ink")],
+        _ => []
+    };
 
     (string Label, string Css) StatusInfo(EnrollmentStatus st) => st switch
     {
@@ -79,6 +90,10 @@
                         <th style="text-align: right;">Qiymət</th>
                         <th>Tarix</th>
                         <th>Status</th>
+                        @if (canEdit)
+                        {
+                            <th style="text-align: right;">Əməliyyat</th>
+                        }
                     </tr>
                 </thead>
                 <tbody>
@@ -106,7 +121,23 @@
                             <td style="color: var(--muted); white-space: nowrap;">@en.EnrolledAt.ToString("dd.MM.yyyy HH:mm")</td>
                             <td>
                                 <span class="chip @css"><span class="chip-dot"></span>@label</span>
-                            </td>
+                            </td>                            @if (canEdit)
+                            {
+                                <td style="text-align: right; white-space: nowrap;">
+                                    @foreach (var (to, actionLabel, actionCss) in StatusActions(en.Status))
+                                    {
+                                        <form asp-action="SetStatus" asp-route-id="@en.Id" asp-route-filter="@Model.Status" asp-route-courseId="@Model.CourseId" asp-route-page="@Model.Enrollments.Page"
+                                              method="post" class="d-inline"
+                                              data-confirm-title="@(to == EnrollmentStatus.Cancelled ? "Qeydiyyat ləğv edilsin?" : null)"
+                                              data-confirm="@(to == EnrollmentStatus.Cancelled ? studentName + " adlı tələbənin qeydiyyatı ləğv ediləcək və kursun tələbə sayı azalacaq." : null)"
+                                              data-confirm-btn="@(to == EnrollmentStatus.Cancelled ? "Ləğv et" : null)">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="status" value="@to" />
+                                            <button type="submit" class="btn-admin btn-admin-sm @actionCss">@actionLabel</button>
+                                        </form>
+                                    }
+                                </td>
+                            }
                         </tr>
                     }
                 </tbody>

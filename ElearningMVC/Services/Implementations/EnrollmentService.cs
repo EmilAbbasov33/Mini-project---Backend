@@ -20,10 +20,7 @@ public class EnrollmentService(AppDbContext context) : IEnrollmentService
             return OperationResult.Failure(AlreadyEnrolledMessage);
         }
 
-        // Atomic increment in SQL, so concurrent enrollments never lose an update.
-        await context.Courses
-            .Where(c => c.Id == courseId)
-            .ExecuteUpdateAsync(s => s.SetProperty(c => c.StudentCount, c => c.StudentCount + 1), ct);
+        await AddToStudentCountAsync(courseId, 1, ct);
 
         await transaction.CommitAsync(ct);
         return OperationResult.Success();
@@ -86,6 +83,39 @@ public class EnrollmentService(AppDbContext context) : IEnrollmentService
             throw;
         }
     }
+    public async Task<OperationResult> SetStatusAsync(int id, EnrollmentStatus status, CancellationToken ct = default)
+    {
+        if (!Enum.IsDefined(status))
+            return OperationResult.Failure("Yanlış status seçilib.");
+
+        var enrollment = await context.Enrollments.FirstOrDefaultAsync(e => e.Id == id, ct);
+        if (enrollment == null)
+            return OperationResult.NotFound("Qeydiyyat tapılmadı.");
+
+        // StudentCount holds everyone who is not cancelled, so only crossing that line changes it.
+        var wasCounted = enrollment.Status != EnrollmentStatus.Cancelled;
+        var isCounted = status != EnrollmentStatus.Cancelled;
+        if (enrollment.Status == status)
+            return OperationResult.Success();
+
+        await using var transaction = await context.Database.BeginTransactionAsync(ct);
+        enrollment.Status = status;
+        await context.SaveChangesAsync(ct);
+
+        if (wasCounted != isCounted)
+        {
+            await AddToStudentCountAsync(enrollment.CourseId, isCounted ? 1 : -1, ct);
+        }
+
+        await transaction.CommitAsync(ct);
+        return OperationResult.Success();
+    }
+
+    /// <summary>Atomic change in SQL, so concurrent enrollments never lose an update.</summary>
+    private Task<int> AddToStudentCountAsync(int courseId, int delta, CancellationToken ct) =>
+        context.Courses
+            .Where(c => c.Id == courseId)
+            .ExecuteUpdateAsync(s => s.SetProperty(c => c.StudentCount, c => c.StudentCount + delta), ct);
     public Task<bool> IsUserEnrolledAsync(int courseId, string userId, CancellationToken ct = default) =>
         context.Enrollments.Where(Enrollment.IsNotCancelled).AnyAsync(e => e.CourseId == courseId && e.AppUserId == userId, ct);
 }
