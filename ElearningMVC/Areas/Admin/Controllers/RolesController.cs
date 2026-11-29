@@ -11,7 +11,7 @@ public class RolesController(IRoleService roleService) : Controller
     [HttpGet]
     public async Task<IActionResult> Index(string? id = null)
     {
-        var roles = (await roleService.GetAllRolesAsync()).ToList();
+        var roles = await roleService.GetAllRolesAsync();
         var selected = !string.IsNullOrEmpty(id)
             ? roles.FirstOrDefault(r => r.Id == id) ?? roles.FirstOrDefault()
             : roles.FirstOrDefault();

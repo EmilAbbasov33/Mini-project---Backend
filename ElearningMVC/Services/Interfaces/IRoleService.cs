@@ -4,7 +4,7 @@ namespace ElearningMvc.Services.Interfaces;
 
 public interface IRoleService
 {
-    Task<IEnumerable<RoleListItemVM>> GetAllRolesAsync();
+    Task<IReadOnlyList<RoleListItemVM>> GetAllRolesAsync();
     Task<RoleListItemVM?> GetRoleByIdAsync(string roleId);
     Task<OperationResult> CreateRoleAsync(RoleVM model);
     Task<OperationResult> UpdateRoleAsync(RoleVM model, ClaimsPrincipal actor);

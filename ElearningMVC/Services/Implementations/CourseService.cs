@@ -39,7 +39,7 @@ public class CourseService(AppDbContext context, IFileService fileService) : ICo
             .ToPagedResultAsync(page, pageSize, ct);
     }
 
-    public async Task<IEnumerable<Course>> GetPopularCoursesAsync(int count = 6, CancellationToken ct = default) =>
+    public async Task<IReadOnlyList<Course>> GetPopularCoursesAsync(int count = 6, CancellationToken ct = default) =>
         await Courses(publishedOnly: true).Where(c => c.IsPopular).OrderByDescending(c => c.Rating).Take(count).ToListAsync(ct);
 
     public Task<Course?> GetCourseByIdAsync(int id, CancellationToken ct = default) =>
@@ -88,7 +88,7 @@ public class CourseService(AppDbContext context, IFileService fileService) : ICo
         ImageReplacement.DeleteWithImageAsync<Course>(
             context, fileService, id, c => c.ImageUrl, "Kurs tapılmadı.", ct);
 
-    public async Task<IEnumerable<Course>> GetRelatedCoursesAsync(int courseId, int categoryId, int count = 3, CancellationToken ct = default) =>
+    public async Task<IReadOnlyList<Course>> GetRelatedCoursesAsync(int courseId, int categoryId, int count = 3, CancellationToken ct = default) =>
         await Courses(publishedOnly: true)
             .Where(c => c.Id != courseId && c.CategoryId == categoryId)
             .OrderByDescending(c => c.Rating)

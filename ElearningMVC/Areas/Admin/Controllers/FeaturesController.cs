@@ -11,7 +11,7 @@ public class FeaturesController(IFeatureCardService featureService, IFeatureIcon
     [HttpGet]
     public async Task<IActionResult> Index(CancellationToken ct)
     {
-        var items = (await featureService.GetAllAsync(ct)).ToList();
+        var items = await featureService.GetAllAsync(ct);
         var activeCount = items.Count(f => f.IsActive);
         ViewData["FeatureIcons"] = await iconService.GetAllAsync(ct);
 

@@ -16,7 +16,7 @@ public class CategoriesController(
     [HttpGet]
     public async Task<IActionResult> Index(CancellationToken ct)
     {
-        var list = (await categoryService.GetAllCategoriesAsync(activeOnly: false, ct)).ToList();
+        var list = await categoryService.GetAllCategoriesAsync(activeOnly: false, ct);
         var emptyCount = list.Count(c => c.CourseCount == 0);
         var canCreateCourse = emptyCount > 0 &&
             (await authorizationService.AuthorizeAsync(User, Permissions.Courses.Create)).Succeeded;

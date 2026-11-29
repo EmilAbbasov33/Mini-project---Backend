@@ -12,7 +12,7 @@ public class RoleService(
     RoleManager<AppRole> roleManager,
     UserManager<AppUser> userManager) : IRoleService
 {
-    public async Task<IEnumerable<RoleListItemVM>> GetAllRolesAsync()
+    public async Task<IReadOnlyList<RoleListItemVM>> GetAllRolesAsync()
     {
         var roles = await roleManager.Roles.AsNoTracking().ToListAsync();
 

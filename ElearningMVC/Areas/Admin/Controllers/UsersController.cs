@@ -16,7 +16,7 @@ public class UsersController(
     public async Task<IActionResult> Index(string? search = null, string? status = null, CancellationToken ct = default)
     {
         var vm = await userService.GetUserListAsync(search, status, ct);
-        var roles = (await roleService.GetAllRolesAsync()).ToList();
+        var roles = await roleService.GetAllRolesAsync();
         vm = vm with
         {
             AvailableRoles = roles,

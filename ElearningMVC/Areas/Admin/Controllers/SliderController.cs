@@ -12,7 +12,7 @@ public class SliderController(ISliderService sliderService) : Controller
     [HttpGet]
     public async Task<IActionResult> Index(CancellationToken ct)
     {
-        var items = (await sliderService.GetAllAsync(ct)).ToList();
+        var items = await sliderService.GetAllAsync(ct);
         var activeCount = items.Count(s => s.IsActive);
         var inactiveCount = items.Count - activeCount;
 

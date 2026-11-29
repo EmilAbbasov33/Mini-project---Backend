@@ -12,7 +12,7 @@ public class InstructorsController(IInstructorService instructorService) : Contr
     [HttpGet]
     public async Task<IActionResult> Index(CancellationToken ct)
     {
-        var list = (await instructorService.GetInstructorListAsync(ct)).ToList();
+        var list = await instructorService.GetInstructorListAsync(ct);
         var homeCount = list.Count(i => i.ShowOnHomePage);
         var noCourseCount = list.Count(i => i.CourseCount == 0);
 
