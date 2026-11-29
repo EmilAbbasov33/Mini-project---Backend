@@ -2,15 +2,6 @@
 @{
     ViewData["Title"] = "İstifadəçilər";
 
-    string Initials(string? name)
-    {
-        var safe = string.IsNullOrWhiteSpace(name) ? "İS" : name.Trim();
-        var parts = safe.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-        return parts.Length >= 2
-            ? $"{char.ToUpperInvariant(parts[0][0])}{char.ToUpperInvariant(parts[1][0])}"
-            : (safe.Length >= 2 ? safe[..2].ToUpperInvariant() : safe.ToUpperInvariant());
-    }
-
     string RoleChipClass(string roleName) => roleName switch
     {
         nameof(Roles.SuperAdmin) => "chip-ink",
@@ -100,9 +91,7 @@
                         <tr>
                             <td>
                                 <div class="d-flex gap-3 align-items-center">
-                                    <span style="width: 36px; height: 36px; border-radius: 18px; background: @(isSelf ? "var(--teal)" : "var(--line)"); color: var(--ink); display: grid; place-items: center; font-size: 12px; font-weight: 600; flex: none;">
-                                        @Initials(u.FullName)
-                                    </span>
+                                    <partial name="_UserAvatar" model='new UserAvatarVM(u.FullName, u.ProfilePictureUrl, 36, isSelf ? "var(--teal)" : "var(--line)")' />
                                     <span style="line-height: 1.35;">
                                         <span style="display: block; font-weight: 500;">@u.FullName</span>
                                         <a href="mailto:@u.Email" style="display: block; font-size: 13px; color: var(--muted);">@u.Email</a>
@@ -134,6 +123,9 @@
                             <td style="color: var(--muted); white-space: nowrap;">@u.CreatedAt.ToString("dd.MM.yyyy")</td>
                             <td>@(courseCount > 0 ? courseCount.ToString() : "—")</td>
                             <td style="text-align: right; white-space: nowrap;">
+                                <a asp-action="Details" asp-route-id="@u.Id" class="btn-admin btn-admin-sm btn-line">
+                                    <i class="fa fa-eye" aria-hidden="true"></i> Bax
+                                </a>
                                 <button type="button" class="btn-admin btn-admin-sm btn-line"
                                         data-role-drawer-open
                                         data-user-id="@u.Id"
@@ -154,7 +146,7 @@
                                             @Html.AntiForgeryToken()
                                             <button type="submit" class="btn-admin btn-admin-sm btn-line">Aktivləşdir</button>
                                         </form>
-                                        <a asp-action="Restrict" asp-route-id="@u.Id" class="btn-admin btn-admin-sm btn-line">Ətraflı</a>
+                                        <a asp-action="Restrict" asp-route-id="@u.Id" class="btn-admin btn-admin-sm btn-line">Vəziyyət</a>
                                     }
                                     else
                                     {

@@ -34,13 +34,6 @@
         : Math.Clamp((int)Math.Ceiling(count * 4.0 / maxDayCount), 1, 4);
     string[] avatarColors = ["#C3EFF3", "#FBE3B4", "#DCE3F5"];
 
-    string Initials(string? name)
-    {
-        var parts = (name ?? "İS").Split(' ', StringSplitOptions.RemoveEmptyEntries);
-        return parts.Length >= 2
-            ? $"{char.ToUpperInvariant(parts[0][0])}{char.ToUpperInvariant(parts[1][0])}"
-            : ((name ?? "İS").Length >= 2 ? (name ?? "İS")[..2].ToUpperInvariant() : "İS");
-    }
 
     string RelativeDate(DateTime utc)
     {
@@ -199,7 +192,7 @@
                 var studentName = en.AppUser?.FullName ?? en.AppUser?.Email ?? "İstifadəçi";
                 var bg = avatarColors[idx % avatarColors.Length];
                 <div class="d-flex gap-3 align-items-center py-2" style="border-top: @(idx == 0 ? "0" : "1px solid var(--line-soft)"); padding-top: 11px !important; padding-bottom: 11px !important;">
-                    <span style="width: 34px; height: 34px; border-radius: 17px; background: @bg; color: var(--ink); display: grid; place-items: center; font-size: 12px; font-weight: 600; flex: none;">@Initials(studentName)</span>
+                    <partial name="_UserAvatar" model='new UserAvatarVM(studentName, en.AppUser?.ProfilePictureUrl, 34, bg)' />
                     <span style="flex: 1; min-width: 0; line-height: 1.35;">
                         <span style="display: block; font-size: 14px; font-weight: 500;">@studentName</span>
                         <span style="display: block; font-size: 13px; color: var(--muted); overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">@(en.Course?.Title ?? "Kurs")</span>

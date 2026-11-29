@@ -1,0 +1,177 @@
+﻿@model UserDetailsVM
+@{
+    ViewData["Title"] = $"{Model.FullName} — İstifadəçi";
+
+    string RoleChipClass(string roleName) => roleName switch
+    {
+        nameof(Roles.SuperAdmin) => "chip-ink",
+        nameof(Roles.Instructor) => "chip-amber",
+        nameof(Roles.Member) => "chip-muted",
+        _ => "chip-teal"
+    };
+
+    (string Label, string Css) StateChip(AccountState state) => state switch
+    {
+        AccountState.Frozen => ("Dondurulub", "chip-amber"),
+        AccountState.Banned => ("Banlı", "chip-danger"),
+        AccountState.AutoLocked => ("Şifrə bloku", "chip-muted"),
+        _ => ("Aktiv", "chip-success")
+    };
+
+    (string Label, string Css) EnrollmentChip(EnrollmentStatus status) => status switch
+    {
+        EnrollmentStatus.Completed => ("Tamamlanıb", "chip-success"),
+        EnrollmentStatus.Cancelled => ("Ləğv edilib", "chip-muted"),
+        _ => ("Davam edir", "chip-teal")
+    };
+
+    var chip = StateChip(Model.State);
+    var gender = Model.Gender switch { Gender.Male => "Kişi", Gender.Female => "Qadın", _ => "Qeyd olunmayıb" };
+    var occupation = Model.Occupation switch { OccupationStatus.Student => "Tələbə", OccupationStatus.Working => "İşləyir", _ => "Qeyd olunmayıb" };
+    var restricted = Model.State != AccountState.Active;
+    var last = Model.LastRestriction;
+}
+
+<div class="admin-breadcrumb mb-3">
+    <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index">Ümumi baxış</a> /
+    <a asp-action="Index">İstifadəçilər</a> / @Model.FullName
+</div>
+
+<div class="ud-stack">
+    <section class="admin-card admin-card-pad ud-head">
+        <partial name="_UserAvatar" model='new UserAvatarVM(Model.FullName, Model.ProfilePictureUrl, 72, "var(--teal-wash)")' />
+        <div class="ud-head-body">
+            <h1 class="ud-name">@Model.FullName</h1>
+            <a href="mailto:@Model.Email" class="admin-hint">@Model.Email</a>
+            <div class="d-flex flex-wrap gap-1 mt-2">
+                @if (Model.Roles.Count == 0)
+                {
+                    <span class="chip chip-muted">Rolsuz</span>
+                }
+                else
+                {
+                    @foreach (var r in Model.Roles)
+                    {
+                        <span class="chip @RoleChipClass(r)">@r</span>
+                    }
+                }
+                <span class="chip @chip.Css">@chip.Label</span>
+            </div>
+        </div>
+        <div class="ud-actions">
+            <a asp-action="Index" class="btn-admin btn-line">← Siyahıya qayıt</a>
+            @if (!Model.IsSelf)
+            {
+                <a asp-action="ManageRoles" asp-route-id="@Model.Id" class="btn-admin btn-line">Rolları dəyiş</a>
+            }
+            @if (Model.CanRestrict)
+            {
+                <a asp-action="Restrict" asp-route-id="@Model.Id" class="btn-admin @(restricted ? "btn-line" : "btn-danger-line")">@(restricted ? "Vəziyyət" : "Dondur / Banla")</a>
+            }
+        </div>
+    </section>
+
+    <div class="ud-stats">
+        <div class="admin-card admin-card-pad"><div class="ud-stat-label">Kurslar</div><div class="ud-stat-value">@Model.CourseCount</div></div>
+        <div class="admin-card admin-card-pad"><div class="ud-stat-label">Davam edir</div><div class="ud-stat-value">@Model.ActiveCourses</div></div>
+        <div class="admin-card admin-card-pad"><div class="ud-stat-label">Tamamlanıb</div><div class="ud-stat-value">@Model.CompletedCourses</div></div>
+        <div class="admin-card admin-card-pad"><div class="ud-stat-label">Qeydiyyat tarixi</div><div class="ud-stat-value is-date">@Model.CreatedAt.ToString("dd.MM.yyyy")</div></div>
+    </div>
+
+    <div class="ud-cols">
+        <section class="admin-card admin-card-pad" aria-labelledby="personalTitle">
+            <h2 id="personalTitle" class="admin-section-title mb-3" style="font-size: 18px;">Şəxsi məlumatlar</h2>
+            <dl class="ud-dl">
+                <div><dt>Ad və Soyad</dt><dd>@Model.FullName</dd></div>
+                <div><dt>Email</dt><dd>@Model.Email</dd></div>
+                <div>
+                    <dt>Doğum tarixi</dt>
+                    <dd>@(Model.BirthDate.HasValue ? $"{Model.BirthDate.Value:dd.MM.yyyy} · {Model.Age} yaş" : "Qeyd olunmayıb")</dd>
+                </div>
+                <div><dt>Cins</dt><dd>@gender</dd></div>
+                <div><dt>Məşğuliyyət</dt><dd>@occupation</dd></div>
+                <div><dt>Vəzifə</dt><dd>@(string.IsNullOrWhiteSpace(Model.JobTitle) ? "—" : Model.JobTitle)</dd></div>
+                <div><dt>Profil şəkli</dt><dd>@(string.IsNullOrEmpty(Model.ProfilePictureUrl) ? "Yüklənməyib" : "Yüklənib")</dd></div>
+            </dl>
+        </section>
+
+        <section class="admin-card admin-card-pad" aria-labelledby="accountTitle">
+            <h2 id="accountTitle" class="admin-section-title mb-3" style="font-size: 18px;">Hesab və məhdudiyyətlər</h2>
+            <dl class="ud-dl is-one">
+                <div>
+                    <dt>Status</dt>
+                    <dd>
+                        <span class="chip @chip.Css">@chip.Label</span>
+                        @if (Model.State == AccountState.Frozen && Model.RestrictedUntil.HasValue)
+                        {
+                            <span class="admin-hint ms-1">@Model.RestrictedUntil.Value.ToString("dd.MM.yyyy")-dək</span>
+                        }
+                    </dd>
+                </div>
+                <div>
+                    <dt>Son məhdudiyyət</dt>
+                    <dd>
+                        @if (last is null)
+                        {
+                            <span class="admin-hint">Bu hesab heç vaxt məhdudlaşdırılmayıb.</span>
+                        }
+                        else
+                        {
+                            <span>
+                                @(last.Type == RestrictionType.Ban ? "Banlanıb" : "Dondurulub")
+                                @last.CreatedAt.ToString("dd.MM.yyyy")@(last.Until.HasValue ? $" – {last.Until.Value:dd.MM.yyyy}" : "")
+                                @if (last.LiftedAt.HasValue)
+                                {
+                                    <span class="admin-hint">(açılıb: @last.LiftedAt.Value.ToString("dd.MM.yyyy"))</span>
+                                }
+                            </span>
+                            @if (!string.IsNullOrWhiteSpace(last.Reason))
+                            {
+                                <span class="d-block admin-hint mt-1">Səbəb: @last.Reason</span>
+                            }
+                        }
+                    </dd>
+                </div>
+            </dl>
+            @if (Model.CanSeeRestrictions)
+            {
+                <a asp-action="Restrict" asp-route-id="@Model.Id" class="btn-admin btn-admin-sm btn-line mt-3">Bütün tarixçə →</a>
+            }
+        </section>
+    </div>
+
+    <section class="admin-card admin-card-pad" aria-labelledby="coursesTitle">
+        <h2 id="coursesTitle" class="admin-section-title mb-3" style="font-size: 18px;">Yazıldığı kurslar</h2>
+        @if (Model.Courses.Count == 0)
+        {
+            <p class="admin-hint mb-0">Hələ heç bir kursa yazılmayıb.</p>
+        }
+        else
+        {
+            <div class="admin-table-wrap">
+                <table class="admin-table" style="min-width: 620px;">
+                    <thead>
+                        <tr>
+                            <th>Kurs</th>
+                            <th>Müəllim</th>
+                            <th>Qeydiyyat</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var c in Model.Courses)
+                        {
+                            var ec = EnrollmentChip(c.Status);
+                            <tr>
+                                <td style="font-weight: 500;">@c.Title</td>
+                                <td>@(string.IsNullOrEmpty(c.Instructors) ? "—" : c.Instructors)</td>
+                                <td style="color: var(--muted); white-space: nowrap;">@c.EnrolledAt.ToString("dd.MM.yyyy")</td>
+                                <td><span class="chip @ec.Css">@ec.Label</span></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+</div>

@@ -1,0 +1,11 @@
+﻿@model UserAvatarVM
+@if (!string.IsNullOrEmpty(Model.ImageUrl))
+{
+    <img src="@Url.Content("~/" + Model.ImageUrl)" alt="" width="@Model.Size" height="@Model.Size" loading="lazy"
+         style="width: @(Model.Size)px; height: @(Model.Size)px; border-radius: 50%; object-fit: cover; flex: none; background: var(--line);" />
+}
+else
+{
+    <span aria-hidden="true"
+          style="width: @(Model.Size)px; height: @(Model.Size)px; border-radius: 50%; background: @Model.Background; color: var(--ink); display: grid; place-items: center; font-size: @(Model.Size >= 60 ? 24 : 12)px; font-weight: 600; flex: none;">@Model.Initials</span>
+}

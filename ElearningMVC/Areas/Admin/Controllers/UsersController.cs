@@ -98,6 +98,23 @@ public class UsersController(
     }
 
     [HttpGet]
+    public async Task<IActionResult> Details(string id)
+    {
+        var model = await userService.GetUserDetailsAsync(id);
+        if (model is null) return NotFound();
+
+        var isSelf = model.Id == User.FindFirstValue(ClaimTypes.NameIdentifier);
+        var mayRestrict = (await authorization.AuthorizeAsync(User, Permissions.Users.Restrict)).Succeeded;
+
+        model.IsSelf = isSelf;
+        model.CanSeeRestrictions = mayRestrict;
+        model.CanRestrict = mayRestrict && !isSelf
+            && (User.IsInRole(nameof(Roles.SuperAdmin)) || !model.Roles.Contains(nameof(Roles.SuperAdmin)));
+
+        return View(model);
+    }
+
+    [HttpGet]
     [Authorize(Policy = Permissions.Users.Restrict)]
     public async Task<IActionResult> Restrict(string id)
     {

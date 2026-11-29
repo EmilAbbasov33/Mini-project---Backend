@@ -185,7 +185,14 @@
 
             <div class="admin-sidebar-footer">
                 <div class="admin-user-row">
-                    <span class="admin-user-avatar">@initials</span>
+                    @if (User.FindFirstValue(global::ElearningMvc.Helpers.Security.AppClaimTypes.ProfilePicture) is { Length: > 0 } picture)
+                    {
+                        <img class="admin-user-avatar" src="@Url.Content("~/" + picture)" alt="" width="32" height="32" />
+                    }
+                    else
+                    {
+                        <span class="admin-user-avatar">@initials</span>
+                    }
                     <span class="admin-user-meta">
                         <span class="admin-user-name">@userName</span>
                         <span class="admin-user-email">@userEmail</span>

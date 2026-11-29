@@ -3,15 +3,6 @@
     ViewData["Title"] = "Kursa yazılmalar";
     string[] avColors = ["#C3EFF3", "#FBE3B4", "#DCE3F5"];
 
-    string Initials(string? name)
-    {
-        var safe = string.IsNullOrWhiteSpace(name) ? "İS" : name.Trim();
-        var parts = safe.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-        return parts.Length >= 2
-            ? $"{char.ToUpperInvariant(parts[0][0])}{char.ToUpperInvariant(parts[1][0])}"
-            : (safe.Length >= 2 ? safe[..2].ToUpperInvariant() : safe.ToUpperInvariant());
-    }
-
     (string Label, string Css) StatusInfo(EnrollmentStatus st) => st switch
     {
         EnrollmentStatus.Active => ("Aktiv", "chip-success"),
@@ -101,9 +92,7 @@
                         <tr>
                             <td>
                                 <div class="d-flex gap-3 align-items-center">
-                                    <span style="width: 34px; height: 34px; border-radius: 17px; background: @avBg; color: var(--ink); display: grid; place-items: center; font-size: 12px; font-weight: 600; flex: none;">
-                                        @Initials(studentName)
-                                    </span>
+                                    <partial name="_UserAvatar" model='new UserAvatarVM(studentName, en.AppUser?.ProfilePictureUrl, 34, avBg)' />
                                     <span style="line-height: 1.35;">
                                         <span style="display: block; font-weight: 500;">@studentName</span>
                                         <a href="mailto:@studentEmail" style="display: block; font-size: 13px; color: var(--muted);">@studentEmail</a>

@@ -42,6 +42,7 @@ public class UserManagementService(
                 Id = user.Id,
                 FullName = user.FullName,
                 Email = user.Email ?? string.Empty,
+                ProfilePictureUrl = user.ProfilePictureUrl,
                 CreatedAt = user.CreatedAt,
                 Roles = userRolesDict.GetValueOrDefault(user.Id, new List<string>()),
                 State = state,
@@ -49,6 +50,61 @@ public class UserManagementService(
                 RestrictionReason = restriction?.Reason
             };
         }).ToList();
+    }
+
+    public async Task<UserDetailsVM?> GetUserDetailsAsync(string userId)
+    {
+        var user = await userManager.FindByIdAsync(userId);
+        if (user == null) return null;
+
+        var now = DateTime.UtcNow;
+        var restrictions = await context.AccountRestrictions
+            .AsNoTracking()
+            .Where(r => r.UserId == userId)
+            .OrderByDescending(r => r.CreatedAt)
+            .ThenByDescending(r => r.Id)
+            .ToListAsync();
+
+        var active = restrictions.FirstOrDefault(r => RestrictionRules.IsActive(r, now));
+        var (state, until) = RestrictionRules.Resolve(active, user.LockoutEnd, now);
+        var last = restrictions.FirstOrDefault();
+
+        var enrollments = await context.Enrollments
+            .AsNoTracking()
+            .Where(e => e.AppUserId == userId)
+            .OrderByDescending(e => e.EnrolledAt)
+            .Select(e => new
+            {
+                e.CourseId,
+                e.Course!.Title,
+                Instructors = e.Course.Instructors.OrderBy(i => i.Id).Select(i => i.FullName).ToList(),
+                e.EnrolledAt,
+                e.Status
+            })
+            .ToListAsync();
+
+        return new UserDetailsVM
+        {
+            Id = user.Id,
+            FullName = user.FullName,
+            Email = user.Email ?? string.Empty,
+            ProfilePictureUrl = user.ProfilePictureUrl,
+            CreatedAt = user.CreatedAt,
+            BirthDate = user.BirthDate,
+            Gender = user.Gender,
+            Occupation = user.Occupation,
+            JobTitle = user.JobTitle,
+            Roles = (await userManager.GetRolesAsync(user)).ToList(),
+            State = state,
+            RestrictedUntil = until,
+            LastRestriction = last == null
+                ? null
+                : new RestrictionHistoryItemVM(
+                    last.Type, last.Reason, last.CreatedAt, last.Until, last.CreatedByName, last.LiftedAt, last.LiftedByName, last == active),
+            Courses = enrollments
+                .Select(e => new ProfileCourseVM(e.CourseId, e.Title, string.Join(", ", e.Instructors), e.EnrolledAt, e.Status))
+                .ToList()
+        };
     }
 
     public async Task<RestrictUserPageVM?> GetRestrictionPageAsync(string userId)

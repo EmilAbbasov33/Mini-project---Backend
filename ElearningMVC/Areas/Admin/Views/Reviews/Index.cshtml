@@ -75,8 +75,13 @@
                     {
                         <tr>
                             <td>
-                                <span style="display: block; font-weight: 500;">@(review.AppUser?.FullName ?? "İstifadəçi")</span>
-                                <span style="display: block; font-size: 13px; color: var(--muted);">@review.AppUser?.Email</span>
+                                <div class="d-flex gap-3 align-items-center">
+                                    <partial name="_UserAvatar" model='new UserAvatarVM(review.AppUser?.FullName, review.AppUser?.ProfilePictureUrl, 34)' />
+                                    <span style="line-height: 1.35;">
+                                        <span style="display: block; font-weight: 500;">@(review.AppUser?.FullName ?? "İstifadəçi")</span>
+                                        <span style="display: block; font-size: 13px; color: var(--muted);">@review.AppUser?.Email</span>
+                                    </span>
+                                </div>
                             </td>
                             <td style="color: #2A3350;">@(review.Course?.Title ?? "Kurs")</td>
                             <td style="white-space: nowrap; color: #F5B400;">
