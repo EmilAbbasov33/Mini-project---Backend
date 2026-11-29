@@ -1833,6 +1833,22 @@ textarea:focus-visible,
     filter: brightness(0) invert(1);
 }
 
+.restrict-choice {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: #fff;
+    cursor: pointer;
+}
+
+.restrict-choice:has(input:checked) {
+    border-color: var(--teal-deep);
+    background: var(--teal-wash);
+}
+
 .points-row {
     display: flex;
     align-items: center;

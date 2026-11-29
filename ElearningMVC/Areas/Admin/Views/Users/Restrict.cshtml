@@ -1,0 +1,199 @@
+﻿@model RestrictUserPageVM
+@{
+    ViewData["Title"] = $"{Model.FullName} — Hesabın vəziyyəti";
+    var form = Model.Form;
+    var isRestricted = Model.State != AccountState.Active;
+
+    (string Label, string Css) StateChip(AccountState state) => state switch
+    {
+        AccountState.Frozen => ("Dondurulub", "chip-amber"),
+        AccountState.Banned => ("Banlı", "chip-danger"),
+        AccountState.AutoLocked => ("Şifrə bloku", "chip-muted"),
+        _ => ("Aktiv", "chip-success")
+    };
+    var chip = StateChip(Model.State);
+}
+
+<header class="admin-page-header">
+    <div>
+        <div class="admin-breadcrumb">
+            <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index">Ümumi baxış</a> /
+            <a asp-action="Index">İstifadəçilər</a> / Hesabın vəziyyəti
+        </div>
+        <h1 class="admin-page-title">@Model.FullName</h1>
+        <p class="admin-lead">@Model.Email</p>
+    </div>
+</header>
+
+<div class="d-flex flex-column gap-4">
+    <section class="admin-card admin-card-pad d-flex flex-wrap justify-content-between align-items-center gap-3" style="max-width: 720px;">
+        <div>
+            <div class="d-flex align-items-center gap-2 mb-1">
+                <span class="fw-medium">Hazırkı vəziyyət:</span>
+                <span class="chip @chip.Css">@chip.Label</span>
+            </div>
+            @switch (Model.State)
+            {
+                case AccountState.Frozen:
+                    <div class="admin-hint">@(Model.Until?.ToString("dd.MM.yyyy")) tarixinədək dondurulub, sonra özü açılacaq.</div>
+                    break;
+                case AccountState.Banned:
+                    <div class="admin-hint">Daimi banlanıb, yalnız admin aça bilər.</div>
+                    break;
+                case AccountState.AutoLocked:
+                    <div class="admin-hint">Şifrəni çox səhv yazdığı üçün müvəqqəti bloklanıb (@(Model.Until?.ToString("dd.MM.yyyy HH:mm")) UTC-yə qədər).</div>
+                    break;
+                default:
+                    <div class="admin-hint">Hesab normal işləyir.</div>
+                    break;
+            }
+            @if (!string.IsNullOrWhiteSpace(Model.Reason))
+            {
+                <div class="admin-hint mt-1">Səbəb: @Model.Reason</div>
+            }
+        </div>
+
+        @if (isRestricted)
+        {
+            <form asp-action="Lift" asp-route-id="@Model.UserId" method="post"
+                  data-confirm-title="Hesab aktivləşdirilsin?"
+                  data-confirm="@("“" + Model.FullName + "” hesabının məhdudiyyəti götürülsün və istifadəçi yenidən daxil ola bilsin?")"
+                  data-confirm-btn="Aktivləşdir">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn-admin btn-ink">Aktivləşdir</button>
+            </form>
+        }
+    </section>
+
+    <form asp-action="Restrict" method="post" id="restrictForm" class="admin-card admin-card-pad d-flex flex-column gap-3" style="max-width: 720px;">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="UserId" value="@Model.UserId" />
+        <h2 class="admin-section-title" style="font-size: 20px;">@(isRestricted ? "Məhdudiyyəti dəyiş" : "Hesabı məhdudlaşdır")</h2>
+
+        @Html.ValidationSummary(true, "", new { @class = "alert alert-danger", role = "alert" })
+
+        <div class="d-flex flex-column gap-2" role="radiogroup" aria-label="Növ">
+            <label class="restrict-choice">
+                <input type="radio" name="Type" value="Freeze" class="form-check-input mt-1" checked="@(form.Type == RestrictionType.Freeze ? "checked" : null)" />
+                <span>
+                    <span class="d-block fw-medium">Müvəqqəti dondur</span>
+                    <span class="d-block admin-hint">Müddət bitəndə hesab özü yenidən açılır.</span>
+                </span>
+            </label>
+            <label class="restrict-choice">
+                <input type="radio" name="Type" value="Ban" class="form-check-input mt-1" checked="@(form.Type == RestrictionType.Ban ? "checked" : null)" />
+                <span>
+                    <span class="d-block fw-medium">Banla</span>
+                    <span class="d-block admin-hint">Daimi bloklanır, yalnız admin aktivləşdirə bilər.</span>
+                </span>
+            </label>
+        </div>
+
+        <div data-freeze-only class="d-flex flex-column gap-2">
+            <label class="admin-field">
+                <span>Müddət</span>
+                <select name="DurationDays" id="restrictDuration" class="admin-select">
+                    <option value="1" selected="@(form.DurationDays == 1 ? "selected" : null)">1 gün</option>
+                    <option value="7" selected="@(form.DurationDays == 7 ? "selected" : null)">7 gün</option>
+                    <option value="30" selected="@(form.DurationDays == 30 ? "selected" : null)">30 gün</option>
+                    <option value="0" selected="@(form.DurationDays == 0 ? "selected" : null)">Tarix seçin</option>
+                </select>
+                @Html.ValidationMessage("DurationDays", new { @class = "admin-val-msg" })
+            </label>
+            <label class="admin-field" data-custom-date>
+                <span>Bu tarixə qədər</span>
+                <input type="date" name="Until" class="admin-input" min="@DateTime.UtcNow.AddDays(1).ToString("yyyy-MM-dd")" value="@(form.Until?.ToString("yyyy-MM-dd"))" />
+                @Html.ValidationMessage("Until", new { @class = "admin-val-msg" })
+            </label>
+        </div>
+
+        <label class="admin-field">
+            <span>Səbəb</span>
+            <textarea name="Reason" class="admin-textarea" rows="3" maxlength="300" required placeholder="Admin üçün qeyd, istifadəçi də giriş cəhdində görəcək.">@form.Reason</textarea>
+            @Html.ValidationMessage("Reason", new { @class = "admin-val-msg" })
+        </label>
+
+        <p class="admin-hint mb-0">İstifadəçi ən geci 1 dəqiqə ərzində açıq olan sessiyasından çıxarılır və yenidən daxil ola bilmir. Hesab, kurs qeydiyyatları və rəyləri silinmir.</p>
+
+        <div class="d-flex justify-content-end gap-2">
+            <a asp-action="Index" class="btn-admin btn-line">Ləğv et</a>
+            <button type="submit" class="btn-admin btn-ink" id="restrictSubmit">Dondur</button>
+        </div>
+    </form>
+
+    <section class="admin-card admin-card-pad">
+        <h2 class="admin-section-title" style="font-size: 20px;">Tarixçə</h2>
+        @if (!Model.History.Any())
+        {
+            <p class="admin-hint mt-2 mb-0">Bu hesab üçün hələ dondurma və ya ban qeydi yoxdur.</p>
+        }
+        else
+        {
+            <div class="admin-table-wrap mt-3">
+                <table class="admin-table" style="min-width: 760px;">
+                    <thead>
+                        <tr>
+                            <th>Növ</th>
+                            <th>Səbəb</th>
+                            <th>Başladı</th>
+                            <th>Bitir</th>
+                            <th>Kim tərəfindən</th>
+                            <th>Vəziyyət</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var h in Model.History)
+                        {
+                            <tr>
+                                <td><span class="chip @(h.Type == RestrictionType.Ban ? "chip-danger" : "chip-amber")">@(h.Type == RestrictionType.Ban ? "Ban" : "Dondurma")</span></td>
+                                <td>@(string.IsNullOrWhiteSpace(h.Reason) ? "—" : h.Reason)</td>
+                                <td style="white-space: nowrap;">@h.CreatedAt.ToString("dd.MM.yyyy HH:mm")</td>
+                                <td style="white-space: nowrap;">@(h.Until.HasValue ? h.Until.Value.ToString("dd.MM.yyyy") : "Daimi")</td>
+                                <td>@h.CreatedByName</td>
+                                <td>
+                                    @if (h.IsActive)
+                                    {
+                                        <span class="chip chip-success">Qüvvədədir</span>
+                                    }
+                                    else if (h.LiftedAt.HasValue)
+                                    {
+                                        <span class="admin-hint">Açılıb: @h.LiftedAt.Value.ToString("dd.MM.yyyy") (@h.LiftedByName)</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="admin-hint">Müddəti bitib</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            var form = document.getElementById('restrictForm');
+            if (!form) return;
+
+            var freezeOnly = form.querySelector('[data-freeze-only]');
+            var customDate = form.querySelector('[data-custom-date]');
+            var duration = document.getElementById('restrictDuration');
+            var submit = document.getElementById('restrictSubmit');
+
+            function sync() {
+                var ban = form.querySelector('input[name="Type"]:checked').value === 'Ban';
+                freezeOnly.classList.toggle('d-none', ban);
+                customDate.classList.toggle('d-none', duration.value !== '0');
+                submit.textContent = ban ? 'Banla' : 'Dondur';
+            }
+
+            form.querySelectorAll('input[name="Type"]').forEach(function (r) { r.addEventListener('change', sync); });
+            duration.addEventListener('change', sync);
+            sync();
+        })();
+    </script>
+}

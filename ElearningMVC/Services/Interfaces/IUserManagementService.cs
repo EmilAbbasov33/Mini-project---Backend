@@ -7,4 +7,8 @@ public interface IUserManagementService
     Task<IEnumerable<UserListItemVM>> GetAllUsersWithRolesAsync();
     Task<ManageUserRolesVM?> GetUserRolesForManagementAsync(string userId);
     Task<OperationResult> UpdateUserRolesAsync(string userId, IReadOnlyCollection<string> selectedRoles, ClaimsPrincipal actor);
+
+    Task<RestrictUserPageVM?> GetRestrictionPageAsync(string userId);
+    Task<OperationResult> RestrictAsync(RestrictUserVM model, ClaimsPrincipal actor);
+    Task<OperationResult> LiftRestrictionAsync(string userId, ClaimsPrincipal actor);
 }

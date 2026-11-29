@@ -18,6 +18,14 @@
         nameof(Roles.Member) => "chip-muted",
         _ => "chip-teal"
     };
+
+    (string Label, string Css) StateChip(AccountState state) => state switch
+    {
+        AccountState.Frozen => ("Dondurulub", "chip-amber"),
+        AccountState.Banned => ("Banlı", "chip-danger"),
+        AccountState.AutoLocked => ("Şifrə bloku", "chip-muted"),
+        _ => ("Aktiv", "chip-success")
+    };
 }
 
 @section PageHeader {
@@ -39,6 +47,25 @@
     </header>
 }
 
+<div class="seg-tabs mb-3" role="tablist" aria-label="Status">
+    <a asp-action="Index" asp-route-search="@Model.Search"
+       class="seg-tab @(Model.Status is null ? "is-active" : "")" role="tab" aria-selected="@(Model.Status is null ? "true" : "false")">
+        Hamısı <span class="seg-tab-count">@Model.AllCount</span>
+    </a>
+    <a asp-action="Index" asp-route-status="active" asp-route-search="@Model.Search"
+       class="seg-tab @(Model.Status == "active" ? "is-active" : "")" role="tab" aria-selected="@(Model.Status == "active" ? "true" : "false")">
+        Aktiv <span class="seg-tab-count">@Model.ActiveCount</span>
+    </a>
+    <a asp-action="Index" asp-route-status="frozen" asp-route-search="@Model.Search"
+       class="seg-tab @(Model.Status == "frozen" ? "is-active" : "")" role="tab" aria-selected="@(Model.Status == "frozen" ? "true" : "false")">
+        Dondurulub <span class="seg-tab-count">@Model.FrozenCount</span>
+    </a>
+    <a asp-action="Index" asp-route-status="banned" asp-route-search="@Model.Search"
+       class="seg-tab @(Model.Status == "banned" ? "is-active" : "")" role="tab" aria-selected="@(Model.Status == "banned" ? "true" : "false")">
+        Banlı <span class="seg-tab-count">@Model.BannedCount</span>
+    </a>
+</div>
+
 <section class="admin-table-card">
     @if (!Model.Users.Any())
     {
@@ -50,11 +77,12 @@
     else
     {
         <div class="admin-table-wrap">
-            <table class="admin-table" style="min-width: 800px;">
+            <table class="admin-table" style="min-width: 960px;">
                 <thead>
                     <tr>
                         <th>İstifadəçi</th>
                         <th>Rollar</th>
+                        <th>Status</th>
                         <th>Qeydiyyat</th>
                         <th>Kurslar</th>
                         <th></th>
@@ -66,6 +94,9 @@
                         var isSelf = u.Id == Model.CurrentUserId;
                         var courseCount = Model.EnrollmentCounts.GetValueOrDefault(u.Id, 0);
                         var rolesAttr = string.Join(",", u.Roles);
+                        var chip = StateChip(u.State);
+                        var isRestricted = u.State != AccountState.Active;
+                        var canAct = Model.CanRestrict && !isSelf && (Model.IsActorSuperAdmin || !u.Roles.Contains(nameof(Roles.SuperAdmin)));
                         <tr>
                             <td>
                                 <div class="d-flex gap-3 align-items-center">
@@ -93,6 +124,13 @@
                                     }
                                 </div>
                             </td>
+                            <td style="white-space: nowrap;">
+                                <span class="chip @chip.Css" title="@u.RestrictionReason">@chip.Label</span>
+                                @if (u.State == AccountState.Frozen && u.RestrictedUntil.HasValue)
+                                {
+                                    <span class="d-block admin-hint mt-1">@u.RestrictedUntil.Value.ToString("dd.MM.yyyy")-dək</span>
+                                }
+                            </td>
                             <td style="color: var(--muted); white-space: nowrap;">@u.CreatedAt.ToString("dd.MM.yyyy")</td>
                             <td>@(courseCount > 0 ? courseCount.ToString() : "—")</td>
                             <td style="text-align: right; white-space: nowrap;">
@@ -105,6 +143,24 @@
                                         data-is-self="@(isSelf ? "true" : "false")">
                                     Rolları dəyiş
                                 </button>
+                                @if (canAct)
+                                {
+                                    @if (isRestricted)
+                                    {
+                                        <form asp-action="Lift" asp-route-id="@u.Id" method="post" class="d-inline"
+                                              data-confirm-title="Hesab aktivləşdirilsin?"
+                                              data-confirm="@("“" + u.FullName + "” hesabının məhdudiyyəti götürülsün və istifadəçi yenidən daxil ola bilsin?")"
+                                              data-confirm-btn="Aktivləşdir">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn-admin btn-admin-sm btn-line">Aktivləşdir</button>
+                                        </form>
+                                        <a asp-action="Restrict" asp-route-id="@u.Id" class="btn-admin btn-admin-sm btn-line">Ətraflı</a>
+                                    }
+                                    else
+                                    {
+                                        <a asp-action="Restrict" asp-route-id="@u.Id" class="btn-admin btn-admin-sm btn-line">Dondur / Banla</a>
+                                    }
+                                }
                             </td>
                         </tr>
                     }

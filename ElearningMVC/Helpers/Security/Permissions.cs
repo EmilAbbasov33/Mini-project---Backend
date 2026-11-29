@@ -51,6 +51,9 @@ public static class Permissions
     public static class Users
     {
         public const string Manage = "Permissions.Users.Manage";
+
+        /// <summary>Freeze, ban and re-activate accounts.</summary>
+        public const string Restrict = "Permissions.Users.Restrict";
     }
 
     public static class Settings
@@ -77,7 +80,7 @@ public static class Permissions
             ["Kurs rəyləri"] = [Reviews.Manage],
             ["Qeydiyyatlar"] = [Enrollments.View],
             ["Rollar"] = [Roles.Manage],
-            ["İstifadəçilər"] = [Users.Manage],
+            ["İstifadəçilər"] = [Users.Manage, Users.Restrict],
             ["Sayt ayarları"] = [Settings.Manage],
             ["Ana səhifə məzmunu"] = [Content.Manage]
         };

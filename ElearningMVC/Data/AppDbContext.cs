@@ -18,6 +18,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<SliderItem> SliderItems => Set<SliderItem>();
     public DbSet<FeatureCard> FeatureCards => Set<FeatureCard>();
     public DbSet<FeatureIcon> FeatureIcons => Set<FeatureIcon>();
+    public DbSet<AccountRestriction> AccountRestrictions => Set<AccountRestriction>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

@@ -27,14 +27,193 @@ public class UserManagementService(
             .GroupBy(x => x.UserId)
             .ToDictionary(g => g.Key, g => (IList<string>)g.Select(x => x.RoleName!).ToList());
 
-        return users.Select(user => new UserListItemVM
+        var now = DateTime.UtcNow;
+        var activeByUser = (await context.AccountRestrictions.AsNoTracking().Where(r => r.LiftedAt == null).ToListAsync())
+            .Where(r => RestrictionRules.IsActive(r, now))
+            .GroupBy(r => r.UserId)
+            .ToDictionary(g => g.Key, g => g.OrderByDescending(r => r.CreatedAt).First());
+
+        return users.Select(user =>
         {
-            Id = user.Id,
+            var restriction = activeByUser.GetValueOrDefault(user.Id);
+            var (state, until) = RestrictionRules.Resolve(restriction, user.LockoutEnd, now);
+            return new UserListItemVM
+            {
+                Id = user.Id,
+                FullName = user.FullName,
+                Email = user.Email ?? string.Empty,
+                CreatedAt = user.CreatedAt,
+                Roles = userRolesDict.GetValueOrDefault(user.Id, new List<string>()),
+                State = state,
+                RestrictedUntil = until,
+                RestrictionReason = restriction?.Reason
+            };
+        }).ToList();
+    }
+
+    public async Task<RestrictUserPageVM?> GetRestrictionPageAsync(string userId)
+    {
+        var user = await userManager.FindByIdAsync(userId);
+        if (user == null) return null;
+
+        var now = DateTime.UtcNow;
+        var rows = await context.AccountRestrictions
+            .AsNoTracking()
+            .Where(r => r.UserId == userId)
+            .OrderByDescending(r => r.CreatedAt)
+            .ThenByDescending(r => r.Id)
+            .ToListAsync();
+
+        var active = rows.FirstOrDefault(r => RestrictionRules.IsActive(r, now));
+        var (state, until) = RestrictionRules.Resolve(active, user.LockoutEnd, now);
+
+        return new RestrictUserPageVM
+        {
+            UserId = user.Id,
             FullName = user.FullName,
             Email = user.Email ?? string.Empty,
-            CreatedAt = user.CreatedAt,
-            Roles = userRolesDict.GetValueOrDefault(user.Id, new List<string>())
-        }).ToList();
+            Roles = (await userManager.GetRolesAsync(user)).ToList(),
+            State = state,
+            Until = until,
+            Reason = active?.Reason,
+            Form = new RestrictUserVM { UserId = user.Id },
+            History = rows
+                .Select(r => new RestrictionHistoryItemVM(
+                    r.Type, r.Reason, r.CreatedAt, r.Until, r.CreatedByName, r.LiftedAt, r.LiftedByName, r == active))
+                .ToList()
+        };
+    }
+
+    public async Task<OperationResult> RestrictAsync(RestrictUserVM model, ClaimsPrincipal actor)
+    {
+        var user = await userManager.FindByIdAsync(model.UserId);
+        if (user == null) return OperationResult.NotFound("İstifadəçi tapılmadı.");
+
+        var guard = await ValidateRestrictionAllowedAsync(user, actor);
+        if (!guard.Succeeded) return guard;
+
+        // The last active SuperAdmin must stay usable, otherwise nobody could manage the system.
+        if (await userManager.IsInRoleAsync(user, nameof(Roles.SuperAdmin)))
+        {
+            var now0 = DateTime.UtcNow;
+            var others = await userManager.GetUsersInRoleAsync(nameof(Roles.SuperAdmin));
+            if (!others.Any(u => u.Id != user.Id && (u.LockoutEnd == null || u.LockoutEnd <= now0)))
+                return OperationResult.Failure("Sistemdə ən azı bir aktiv SuperAdmin qalmalıdır.");
+        }
+
+        var now = DateTime.UtcNow;
+        DateTime? until = null;
+        if (model.Type == RestrictionType.Freeze)
+        {
+            until = model.DurationDays > 0
+                ? now.AddDays(model.DurationDays)
+                : DateTime.SpecifyKind(model.Until!.Value.Date, DateTimeKind.Utc);
+
+            if (until <= now) return OperationResult.Failure("Dondurma tarixi gələcəkdə olmalıdır.");
+        }
+
+        var actorName = await GetActorNameAsync(actor);
+        await using var transaction = await context.Database.BeginTransactionAsync();
+
+        await CloseActiveRestrictionsAsync(user.Id, actorName, now);
+        context.AccountRestrictions.Add(new AccountRestriction
+        {
+            UserId = user.Id,
+            Type = model.Type,
+            Reason = model.Reason!.Trim(),
+            CreatedAt = now,
+            Until = until,
+            CreatedByName = actorName
+        });
+        await context.SaveChangesAsync();
+
+        // Identity refuses sign-in while LockoutEnd is in the future; a ban never runs out.
+        var lockoutEnd = until.HasValue ? new DateTimeOffset(until.Value) : DateTimeOffset.MaxValue;
+        foreach (var result in new[]
+        {
+            await userManager.SetLockoutEnabledAsync(user, true),
+            await userManager.SetLockoutEndDateAsync(user, lockoutEnd),
+            // Ends the user's open sessions within a minute (the cookie is re-validated that often).
+            await userManager.UpdateSecurityStampAsync(user)
+        })
+        {
+            if (!result.Succeeded) return result.ToOperationResult();
+        }
+
+        await transaction.CommitAsync();
+        return OperationResult.Success();
+    }
+
+    public async Task<OperationResult> LiftRestrictionAsync(string userId, ClaimsPrincipal actor)
+    {
+        var user = await userManager.FindByIdAsync(userId);
+        if (user == null) return OperationResult.NotFound("İstifadəçi tapılmadı.");
+
+        var guard = await ValidateRestrictionAllowedAsync(user, actor);
+        if (!guard.Succeeded) return guard;
+
+        var now = DateTime.UtcNow;
+        var isLocked = user.LockoutEnd.HasValue && user.LockoutEnd.Value > now;
+        var hasActive = await context.AccountRestrictions
+            .AnyAsync(r => r.UserId == user.Id && r.LiftedAt == null && (r.Type == RestrictionType.Ban || r.Until > now));
+        if (!isLocked && !hasActive) return OperationResult.Failure("Bu hesab hazırda məhdudlaşdırılmayıb.");
+
+        var actorName = await GetActorNameAsync(actor);
+        await using var transaction = await context.Database.BeginTransactionAsync();
+
+        await CloseActiveRestrictionsAsync(user.Id, actorName, now);
+        await context.SaveChangesAsync();
+
+        foreach (var result in new[]
+        {
+            await userManager.SetLockoutEndDateAsync(user, null),
+            await userManager.ResetAccessFailedCountAsync(user)
+        })
+        {
+            if (!result.Succeeded) return result.ToOperationResult();
+        }
+
+        await transaction.CommitAsync();
+        return OperationResult.Success();
+    }
+
+    /// <summary>Same anti-escalation rules as role changes: not yourself, SuperAdmin only by SuperAdmin, nobody above your own permissions.</summary>
+    private async Task<OperationResult> ValidateRestrictionAllowedAsync(AppUser target, ClaimsPrincipal actor)
+    {
+        if (userManager.GetUserId(actor) == target.Id)
+            return OperationResult.Failure("Öz hesabınızı dondura və ya banlaya bilməzsiniz.");
+
+        if (await userManager.IsInRoleAsync(target, nameof(Roles.SuperAdmin)) && !actor.IsInRole(nameof(Roles.SuperAdmin)))
+            return OperationResult.Failure("SuperAdmin hesabını yalnız SuperAdmin dondura, banlaya və ya aça bilər.");
+
+        var targetPermissions = await context.UserRoles
+            .Where(ur => ur.UserId == target.Id)
+            .Join(context.RoleClaims.Where(c => c.ClaimType == AppClaimTypes.Permission),
+                ur => ur.RoleId, c => c.RoleId, (ur, c) => c.ClaimValue!)
+            .Distinct()
+            .ToListAsync();
+        if (!actor.CanDelegate(targetPermissions))
+            return OperationResult.Failure("Sizdə olmayan icazələri daşıyan istifadəçinin hesabına toxuna bilməzsiniz.");
+
+        return OperationResult.Success();
+    }
+
+    /// <summary>Marks the restrictions that are still in force as lifted (expired freezes are left as they are).</summary>
+    private async Task CloseActiveRestrictionsAsync(string userId, string actorName, DateTime now)
+    {
+        var open = await context.AccountRestrictions.Where(r => r.UserId == userId && r.LiftedAt == null).ToListAsync();
+        foreach (var restriction in open.Where(r => RestrictionRules.IsActive(r, now)))
+        {
+            restriction.LiftedAt = now;
+            restriction.LiftedByName = actorName;
+        }
+    }
+
+    private async Task<string> GetActorNameAsync(ClaimsPrincipal actor)
+    {
+        var user = await userManager.GetUserAsync(actor);
+        var name = !string.IsNullOrWhiteSpace(user?.FullName) ? user.FullName : user?.Email ?? actor.Identity?.Name;
+        return string.IsNullOrWhiteSpace(name) ? "Admin" : name;
     }
 
     public async Task<ManageUserRolesVM?> GetUserRolesForManagementAsync(string userId)

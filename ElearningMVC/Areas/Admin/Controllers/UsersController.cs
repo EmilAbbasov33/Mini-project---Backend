@@ -12,10 +12,11 @@ namespace ElearningMvc.Areas.Admin.Controllers;
 public class UsersController(
     IUserManagementService userService,
     IRoleService roleService,
-    AppDbContext context) : Controller
+    AppDbContext context,
+    IAuthorizationService authorization) : Controller
 {
     [HttpGet]
-    public async Task<IActionResult> Index(string? search = null, CancellationToken ct = default)
+    public async Task<IActionResult> Index(string? search = null, string? status = null, CancellationToken ct = default)
     {
         var allUsers = (await userService.GetAllUsersWithRolesAsync()).ToList();
         var roles = (await roleService.GetAllRolesAsync()).ToList();
@@ -48,6 +49,12 @@ public class UsersController(
                 ActiveUserRolesCount = activeRolesCount
             }));
 
+        // Tab counts always describe everybody, whatever the search or the selected tab.
+        var activeCount = allUsers.Count(u => u.State is AccountState.Active or AccountState.AutoLocked);
+        var frozenCount = allUsers.Count(u => u.State == AccountState.Frozen);
+        var bannedCount = allUsers.Count(u => u.State == AccountState.Banned);
+        var normalizedStatus = status is "active" or "frozen" or "banned" ? status : null;
+
         if (!string.IsNullOrWhiteSpace(search))
         {
             var s = search.Trim();
@@ -57,6 +64,14 @@ public class UsersController(
                     u.Email.Contains(s, StringComparison.OrdinalIgnoreCase))
                 .ToList();
         }
+
+        allUsers = normalizedStatus switch
+        {
+            "active" => allUsers.Where(u => u.State is AccountState.Active or AccountState.AutoLocked).ToList(),
+            "frozen" => allUsers.Where(u => u.State == AccountState.Frozen).ToList(),
+            "banned" => allUsers.Where(u => u.State == AccountState.Banned).ToList(),
+            _ => allUsers
+        };
 
         var enrollmentCounts = await context.Enrollments
             .GroupBy(e => e.AppUserId)
@@ -70,10 +85,62 @@ public class UsersController(
             EnrollmentCounts = enrollmentCounts,
             Search = search,
             CurrentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier),
-            IsActorSuperAdmin = User.IsInRole(nameof(Roles.SuperAdmin))
+            IsActorSuperAdmin = User.IsInRole(nameof(Roles.SuperAdmin)),
+            CanRestrict = (await authorization.AuthorizeAsync(User, Permissions.Users.Restrict)).Succeeded,
+            Status = normalizedStatus,
+            AllCount = totalUsersCount,
+            ActiveCount = activeCount,
+            FrozenCount = frozenCount,
+            BannedCount = bannedCount
         };
 
         return View(vm);
+    }
+
+    [HttpGet]
+    [Authorize(Policy = Permissions.Users.Restrict)]
+    public async Task<IActionResult> Restrict(string id)
+    {
+        var page = await userService.GetRestrictionPageAsync(id);
+        return page is null ? NotFound() : View(page);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [Authorize(Policy = Permissions.Users.Restrict)]
+    public async Task<IActionResult> Restrict(RestrictUserVM model)
+    {
+        if (ModelState.IsValid)
+        {
+            var result = await userService.RestrictAsync(model, User);
+            if (result.Succeeded)
+            {
+                this.FlashSuccess(model.Type == RestrictionType.Ban ? "Hesab banlandı." : "Hesab donduruldu.");
+                return RedirectToAction(nameof(Index));
+            }
+
+            ModelState.AddModelError(string.Empty, result.ErrorMessage);
+        }
+
+        var page = await userService.GetRestrictionPageAsync(model.UserId);
+        if (page is null) return NotFound();
+
+        page.Form = model;
+        return View(page);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [Authorize(Policy = Permissions.Users.Restrict)]
+    public async Task<IActionResult> Lift(string id)
+    {
+        var result = await userService.LiftRestrictionAsync(id, User);
+        if (result.Succeeded)
+            this.FlashSuccess("Hesab yenidən aktivləşdirildi.");
+        else
+            this.FlashError(result.ErrorMessage);
+
+        return RedirectToAction(nameof(Index));
     }
 
     [HttpGet]

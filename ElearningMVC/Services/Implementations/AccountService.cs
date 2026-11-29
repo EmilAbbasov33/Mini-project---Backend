@@ -1,10 +1,13 @@
+using ElearningMvc.Data;
 using ElearningMvc.Models.Entities;
 using ElearningMvc.Services.Interfaces;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 
 namespace ElearningMvc.Services.Implementations;
 
 public class AccountService(
+    AppDbContext context,
     UserManager<AppUser> userManager,
     SignInManager<AppUser> signInManager,
     IFileService fileService) : IAccountService
@@ -62,8 +65,34 @@ public class AccountService(
         }
 
         return OperationResult.Failure(result.IsLockedOut
-            ? "Hesabınız müvəqqəti olaraq bloklanmışdır."
+            ? await GetLockedOutMessageAsync(user, model.Password)
             : InvalidCredentialsMessage);
+    }
+
+    /// <summary>
+    /// Explains an admin freeze or ban (date, reason), but only to someone who typed the right password;
+    /// everybody else gets the usual message so the account status is not leaked.
+    /// </summary>
+    private async Task<string> GetLockedOutMessageAsync(AppUser user, string password)
+    {
+        var now = DateTime.UtcNow;
+        var active = (await context.AccountRestrictions
+                .AsNoTracking()
+                .Where(r => r.UserId == user.Id && r.LiftedAt == null)
+                .ToListAsync())
+            .Where(r => RestrictionRules.IsActive(r, now))
+            .OrderByDescending(r => r.CreatedAt)
+            .FirstOrDefault();
+
+        // No admin restriction: Identity locked it after too many wrong passwords.
+        if (active == null) return "Hesabınız müvəqqəti olaraq bloklanmışdır.";
+
+        if (!await userManager.CheckPasswordAsync(user, password)) return InvalidCredentialsMessage;
+
+        var reason = string.IsNullOrWhiteSpace(active.Reason) ? string.Empty : $" Səbəb: {active.Reason}";
+        return active.Type == RestrictionType.Ban
+            ? $"Hesabınız daimi olaraq bloklanıb.{reason}"
+            : $"Hesabınız {active.Until:dd.MM.yyyy} tarixinədək dondurulub.{reason}";
     }
 
     public async Task<ProfileVM?> GetProfileAsync(string userId)
