@@ -1,8 +1,7 @@
 namespace ElearningMvc.Models.Entities;
 
-public class Instructor
+public class Instructor : BaseEntity
 {
-    public int Id { get; set; }
     public string FullName { get; set; } = string.Empty;
     public string Designation { get; set; } = string.Empty;
     public string? ImageUrl { get; set; }

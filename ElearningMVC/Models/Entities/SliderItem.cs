@@ -1,8 +1,7 @@
 namespace ElearningMvc.Models.Entities;
 
-public class SliderItem
+public class SliderItem : BaseEntity
 {
-    public int Id { get; set; }
     public string Subtitle { get; set; } = string.Empty;
     public string Title { get; set; } = string.Empty;
     public string Text { get; set; } = string.Empty;

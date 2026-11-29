@@ -1,10 +1,8 @@
 ﻿namespace ElearningMvc.Models.Entities;
 
 /// <summary>One freeze or ban of a user account; kept after it ends as the account's history.</summary>
-public class AccountRestriction
+public class AccountRestriction : BaseEntity
 {
-    public int Id { get; set; }
-
     public string UserId { get; set; } = string.Empty;
     public AppUser? User { get; set; }
 

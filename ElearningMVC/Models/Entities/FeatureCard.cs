@@ -1,8 +1,7 @@
 namespace ElearningMvc.Models.Entities;
 
-public class FeatureCard
+public class FeatureCard : BaseEntity
 {
-    public int Id { get; set; }
     public int? FeatureIconId { get; set; }
     public FeatureIcon? FeatureIcon { get; set; }
     public string Title { get; set; } = string.Empty;

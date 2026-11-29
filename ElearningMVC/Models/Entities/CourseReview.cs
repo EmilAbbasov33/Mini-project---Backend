@@ -1,9 +1,7 @@
 namespace ElearningMvc.Models.Entities;
 
-public class CourseReview
+public class CourseReview : BaseEntity
 {
-    public int Id { get; set; }
-
     /// <summary>1 to 5 stars (also enforced by a check constraint).</summary>
     public int Rating { get; set; }
 
