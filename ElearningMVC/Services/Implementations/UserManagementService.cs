@@ -101,20 +101,8 @@ public class UserManagementService(
 
     public async Task<UserDetailsVM?> GetUserDetailsAsync(string userId)
     {
-        var user = await userManager.FindByIdAsync(userId);
-        if (user == null) return null;
-
-        var now = DateTime.UtcNow;
-        var restrictions = await context.AccountRestrictions
-            .AsNoTracking()
-            .Where(r => r.UserId == userId)
-            .OrderByDescending(r => r.CreatedAt)
-            .ThenByDescending(r => r.Id)
-            .ToListAsync();
-
-        var active = restrictions.FirstOrDefault(r => RestrictionRules.IsActive(r, now));
-        var (state, until) = RestrictionRules.Resolve(active, user.LockoutEnd, now);
-        var last = restrictions.FirstOrDefault();
+        if (await LoadRestrictionStateAsync(userId) is not var (user, rows, active, state, until)) return null;
+        var last = rows.FirstOrDefault();
 
         var courses = await context.Enrollments
             .AsNoTracking()
@@ -146,19 +134,7 @@ public class UserManagementService(
 
     public async Task<RestrictUserPageVM?> GetRestrictionPageAsync(string userId)
     {
-        var user = await userManager.FindByIdAsync(userId);
-        if (user == null) return null;
-
-        var now = DateTime.UtcNow;
-        var rows = await context.AccountRestrictions
-            .AsNoTracking()
-            .Where(r => r.UserId == userId)
-            .OrderByDescending(r => r.CreatedAt)
-            .ThenByDescending(r => r.Id)
-            .ToListAsync();
-
-        var active = rows.FirstOrDefault(r => RestrictionRules.IsActive(r, now));
-        var (state, until) = RestrictionRules.Resolve(active, user.LockoutEnd, now);
+        if (await LoadRestrictionStateAsync(userId) is not var (user, rows, active, state, until)) return null;
 
         return new RestrictUserPageVM
         {
@@ -185,16 +161,16 @@ public class UserManagementService(
         var guard = await ValidateRestrictionAllowedAsync(user, actor);
         if (!guard.Succeeded) return guard;
 
+        var now = DateTime.UtcNow;
+
         // The last active SuperAdmin must stay usable, otherwise nobody could manage the system.
         if (await userManager.IsInRoleAsync(user, nameof(Roles.SuperAdmin)))
         {
-            var now0 = DateTime.UtcNow;
             var others = await userManager.GetUsersInRoleAsync(nameof(Roles.SuperAdmin));
-            if (!others.Any(u => u.Id != user.Id && (u.LockoutEnd == null || u.LockoutEnd <= now0)))
+            if (!others.Any(u => u.Id != user.Id && (u.LockoutEnd == null || u.LockoutEnd <= now)))
                 return OperationResult.Failure("Sistemdə ən azı bir aktiv SuperAdmin qalmalıdır.");
         }
 
-        var now = DateTime.UtcNow;
         DateTime? until = null;
         if (model.Type == RestrictionType.Freeze)
         {
@@ -304,6 +280,25 @@ public class UserManagementService(
             return OperationResult.Failure("Sizdə olmayan icazələri daşıyan istifadəçinin hesabına toxuna bilməzsiniz.");
 
         return OperationResult.Success();
+    }
+
+    private async Task<(AppUser User, List<AccountRestriction> Rows, AccountRestriction? Active, AccountState State, DateTime? Until)?>
+        LoadRestrictionStateAsync(string userId)
+    {
+        var user = await userManager.FindByIdAsync(userId);
+        if (user == null) return null;
+
+        var now = DateTime.UtcNow;
+        var rows = await context.AccountRestrictions
+            .AsNoTracking()
+            .Where(r => r.UserId == userId)
+            .OrderByDescending(r => r.CreatedAt)
+            .ThenByDescending(r => r.Id)
+            .ToListAsync();
+
+        var active = rows.FirstOrDefault(r => RestrictionRules.IsActive(r, now));
+        var (state, until) = RestrictionRules.Resolve(active, user.LockoutEnd, now);
+        return (user, rows, active, state, until);
     }
 
     /// <summary>Marks the restrictions that are still in force as lifted (expired freezes are left as they are).</summary>
