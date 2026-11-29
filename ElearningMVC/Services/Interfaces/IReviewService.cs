@@ -16,6 +16,9 @@ public interface IReviewService
     /// <summary>The user's own review of a course, approved or not.</summary>
     Task<CourseReview?> GetByUserAsync(int courseId, string userId, CancellationToken ct = default);
 
+    /// <summary>Only students with a running or finished enrollment (not a cancelled one) may review a course.</summary>
+    Task<bool> CanReviewAsync(int courseId, string userId, CancellationToken ct = default);
+
     /// <summary>Creates the user's review or edits it; either way it waits for approval again.</summary>
     Task<OperationResult> SubmitAsync(string userId, ReviewVM model, CancellationToken ct = default);
 

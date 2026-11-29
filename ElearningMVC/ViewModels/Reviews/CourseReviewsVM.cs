@@ -10,6 +10,9 @@ public class CourseReviewsVM
 
     public bool HasOwnReview { get; set; }
 
+    /// <summary>True when the signed-in user is enrolled in the course and so may write a review.</summary>
+    public bool CanReview { get; set; }
+
     /// <summary>The signed-in user's own review while it is not approved yet; only they see it.</summary>
     public ReviewItemVM? PendingOwn { get; set; }
 }

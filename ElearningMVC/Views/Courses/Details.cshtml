@@ -100,11 +100,22 @@
                     }
 
                     <hr class="my-4" />
-                    <h5 class="mb-3">@(Model.Reviews.HasOwnReview ? "Rəyinizi yeniləyin" : "Rəy yazın və qiymətləndirin")</h5>
 
-                    @if (User.Identity?.IsAuthenticated == true)
+                    @if (User.Identity?.IsAuthenticated != true)
                     {
-
+                        <p class="mb-0 text-muted">Rəy yazmaq üçün <a asp-controller="Account" asp-action="Login" class="text-primary fw-bold">daxil olun</a>.</p>
+                    }
+                    else if (!Model.Reviews.CanReview)
+                    {
+                        <p class="mb-0 text-muted">
+                            @(Model.IsUserEnrolled
+                                ? "Bu kursa yazılmanız ləğv edilib, ona görə rəy yaza bilməzsiniz."
+                                : "Rəyi yalnız bu kursa yazılmış tələbələr yaza bilər. Kursa yazılmaq üçün sağdakı düyməni istifadə edin.")
+                        </p>
+                    }
+                    else
+                    {
+                        <h5 class="mb-3">@(Model.Reviews.HasOwnReview ? "Rəyinizi yeniləyin" : "Rəy yazın və qiymətləndirin")</h5>
                         <form asp-controller="Courses" asp-action="Review" method="post">
                             <input type="hidden" name="CourseId" value="@Model.Course.Id" />
                             <div class="mb-3">
@@ -123,10 +134,6 @@
                             </div>
                             <button type="submit" class="btn btn-primary rounded-pill px-4 py-2 fw-bold">@(Model.Reviews.HasOwnReview ? "Rəyi yenilə" : "Rəyi göndər")</button>
                         </form>
-                    }
-                    else
-                    {
-                        <p class="mb-0 text-muted">Rəy yazmaq üçün <a asp-controller="Account" asp-action="Login" class="text-primary fw-bold">daxil olun</a>.</p>
                     }
                 </div>
             </div>
@@ -176,13 +183,9 @@
                     }
                     else if (User.Identity?.IsAuthenticated == true)
                     {
-                        <form asp-controller="Courses" asp-action="Enroll" method="post">
-                            @Html.AntiForgeryToken()
-                            <input type="hidden" name="courseId" value="@Model.Course.Id" />
-                            <button type="submit" class="btn btn-primary w-100 py-3 rounded-pill fw-bold">
-                                Kursa Yazıl (Qoşul) <i class="fa fa-arrow-right ms-2"></i>
-                            </button>
-                        </form>
+                        <button type="button" class="btn btn-primary w-100 py-3 rounded-pill fw-bold" data-bs-toggle="modal" data-bs-target="#enrollModal">
+                            Kursa Yazıl (Qoşul) <i class="fa fa-arrow-right ms-2"></i>
+                        </button>
                     }
                     else
                     {
@@ -221,3 +224,44 @@
         }
     </div>
 </div>
+
+@if (User.Identity?.IsAuthenticated == true && !Model.IsUserEnrolled)
+{
+    var priceText = Model.Course.Price > 0 ? "₼" + Model.Course.Price.ToString("0.00") + " qiymətli" : "pulsuz";
+    <div class="modal fade" id="enrollModal" tabindex="-1" aria-labelledby="enrollModalTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 rounded-3">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title" id="enrollModalTitle">Kursa yazılmaq istəyirsiniz?</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Bağla"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="mb-2 fw-bold">@Model.Course.Title</p>
+                    <p class="mb-2">Siz <strong>@priceText</strong> kursa yazılırsınız.</p>
+                    @if (Model.Course.Price > 0)
+                    {
+                        <p class="small text-muted mb-0">Ödəniş hələ tətbiq olunmur: qiymət yalnız məlumat üçündür.</p>
+                    }
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Vaz keç</button>
+                    <form asp-controller="Courses" asp-action="Enroll" method="post" id="enrollForm" class="m-0">
+                        <input type="hidden" name="courseId" value="@Model.Course.Id" />
+                        <button type="submit" class="btn btn-primary rounded-pill px-4 fw-bold" id="enrollSubmit">Bəli, yazıl</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @section Scripts {
+        <script>
+            // One click is enough: lock the button so a double click cannot send the request twice.
+            document.getElementById('enrollForm').addEventListener('submit', function () {
+                var btn = document.getElementById('enrollSubmit');
+                btn.disabled = true;
+                btn.textContent = 'Yazılır…';
+            });
+        </script>
+    }
+}

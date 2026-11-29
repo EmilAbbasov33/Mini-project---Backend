@@ -39,6 +39,10 @@ public class ReviewService(AppDbContext context) : IReviewService
     public Task<CourseReview?> GetByUserAsync(int courseId, string userId, CancellationToken ct = default) =>
         context.CourseReviews.AsNoTracking().FirstOrDefaultAsync(r => r.CourseId == courseId && r.AppUserId == userId, ct);
 
+    public Task<bool> CanReviewAsync(int courseId, string userId, CancellationToken ct = default) =>
+        context.Enrollments.AnyAsync(
+            e => e.CourseId == courseId && e.AppUserId == userId && e.Status != EnrollmentStatus.Cancelled, ct);
+
     public async Task<OperationResult> SubmitAsync(string userId, ReviewVM model, CancellationToken ct = default)
     {
         // Same visibility rule as the public course page.
@@ -46,6 +50,11 @@ public class ReviewService(AppDbContext context) : IReviewService
         if (!courseVisible)
         {
             return OperationResult.NotFound("Kurs tapılmadı.");
+        }
+
+        if (!await CanReviewAsync(model.CourseId, userId, ct))
+        {
+            return OperationResult.Failure("Rəy yazmaq üçün əvvəlcə bu kursa yazılmalısınız.");
         }
 
         var review = await context.CourseReviews.FirstOrDefaultAsync(r => r.CourseId == model.CourseId && r.AppUserId == userId, ct);

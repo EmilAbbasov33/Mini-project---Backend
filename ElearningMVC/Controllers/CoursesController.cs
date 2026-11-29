@@ -47,6 +47,7 @@ public class CoursesController(
             if (!string.IsNullOrEmpty(userId))
             {
                 isEnrolled = await enrollmentService.IsUserEnrolledAsync(id, userId, ct);
+                reviews.CanReview = await reviewService.CanReviewAsync(id, userId, ct);
 
                 // Pre-fill the form with the user's own review (approved or still waiting).
                 var own = await reviewService.GetByUserAsync(id, userId, ct);
