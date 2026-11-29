@@ -12,7 +12,8 @@
     var canCreate = (await AuthorizationService.AuthorizeAsync(User, Permissions.Roles.Create)).Succeeded;
     var canEdit = (await AuthorizationService.AuthorizeAsync(User, Permissions.Roles.Edit)).Succeeded;
     var canDelete = (await AuthorizationService.AuthorizeAsync(User, Permissions.Roles.Delete)).Succeeded;
-    var canChange = canEdit && !isSuper;
+    var mayTouchRole = cur is not null && User.CanEditRole(cur.Name);
+    var canChange = canEdit && !isSuper && mayTouchRole;
 
     var selectedSet = perms?.GroupedPermissions.Values
         .SelectMany(x => x)
@@ -72,7 +73,7 @@
                         <h2 class="admin-section-title" style="font-size: 22px;">@cur.Name icazələri</h2>
                         <span class="admin-hint"><span id="permGranted">@grantedCount</span> / @totalPerms icazə</span>
                     </div>
-                    @if (!isSuper && (canEdit || (canDelete && !isProtected)))
+                    @if (!isSuper && mayTouchRole && (canEdit || (canDelete && !isProtected)))
                     {
                         <div class="d-flex align-items-center gap-2">
                             @if (canEdit)

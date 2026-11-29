@@ -118,6 +118,8 @@ public class UsersController(
     [Authorize(Policy = Permissions.Users.Restrict)]
     public async Task<IActionResult> Restrict(string id)
     {
+        if (!await MayTargetAsync(id)) return Forbid();
+
         var page = await userService.GetRestrictionPageAsync(id);
         return page is null ? NotFound() : View(page);
     }
@@ -164,6 +166,8 @@ public class UsersController(
     [Authorize(Policy = Permissions.Users.Edit)]
     public async Task<IActionResult> ManageRoles(string id)
     {
+        if (!await MayTargetAsync(id)) return Forbid();
+
         var model = await userService.GetUserRolesForManagementAsync(id);
         return model is null ? NotFound() : View(model);
     }
@@ -182,5 +186,16 @@ public class UsersController(
 
         this.FlashSuccess("İstifadəçi rolları uğurla yeniləndi.");
         return RedirectToAction(nameof(Index));
+    }
+
+    /// <summary>Same rule the POST actions enforce: not yourself, and only SuperAdmin may touch a SuperAdmin.</summary>
+    private async Task<bool> MayTargetAsync(string id)
+    {
+        if (id == User.FindFirstValue(ClaimTypes.NameIdentifier)) return false;
+
+        var target = await userService.GetUserDetailsAsync(id);
+        return target is null
+            || User.IsInRole(nameof(Roles.SuperAdmin))
+            || !target.Roles.Contains(nameof(Roles.SuperAdmin));
     }
 }

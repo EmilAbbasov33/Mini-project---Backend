@@ -76,22 +76,23 @@ public class RolesController(IRoleService roleService) : Controller
     public async Task<IActionResult> Edit(string id)
     {
         var role = await roleService.GetRoleByIdAsync(id);
-        return role is null
-            ? NotFound()
-            : View(new RoleVM { Id = role.Id, Name = role.Name, Description = role.Description });
+        if (role is null) return NotFound();
+        if (!User.CanEditRole(role.Name)) return Forbid();
+
+        return View(new RoleVM { Id = role.Id, Name = role.Name, Description = role.Description });
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
     [Authorize(Policy = ElearningMvc.Helpers.Security.Permissions.Roles.Edit)]
     public Task<IActionResult> Edit(RoleVM model) =>
-        this.SaveAsync(model, () => roleService.UpdateRoleAsync(model), "Rol uğurla yeniləndi.");
+        this.SaveAsync(model, () => roleService.UpdateRoleAsync(model, User), "Rol uğurla yeniləndi.");
 
     [HttpPost]
     [ValidateAntiForgeryToken]
     [Authorize(Policy = ElearningMvc.Helpers.Security.Permissions.Roles.Delete)]
     public Task<IActionResult> Delete(string id) =>
-        this.DeleteAsync(() => roleService.DeleteRoleAsync(id), "Rol uğurla silindi.");
+        this.DeleteAsync(() => roleService.DeleteRoleAsync(id, User), "Rol uğurla silindi.");
 
     [HttpPost]
     [ValidateAntiForgeryToken]

@@ -67,10 +67,13 @@ public class RoleService(
         return result.ToOperationResult();
     }
 
-    public async Task<OperationResult> UpdateRoleAsync(RoleVM model)
+    public async Task<OperationResult> UpdateRoleAsync(RoleVM model, ClaimsPrincipal actor)
     {
         var role = await roleManager.FindByIdAsync(model.Id!);
         if (role == null) return OperationResult.NotFound("Rol tapılmadı.");
+
+        if (!actor.CanEditRole(role.Name))
+            return OperationResult.Failure("Bu rolu dəyişdirmək üçün icazəniz yoxdur.");
 
         if (role.Name.IsProtectedRole() && model.Name != role.Name)
         {
@@ -84,10 +87,19 @@ public class RoleService(
         return result.ToOperationResult();
     }
 
-    public async Task<OperationResult> DeleteRoleAsync(string roleId)
+    public async Task<OperationResult> DeleteRoleAsync(string roleId, ClaimsPrincipal actor)
     {
         var role = await roleManager.FindByIdAsync(roleId);
         if (role == null) return OperationResult.NotFound("Rol tapılmadı.");
+
+        if (!actor.CanEditRole(role.Name))
+            return OperationResult.Failure("Bu rolu silmək üçün icazəniz yoxdur.");
+
+        var rolePermissions = (await roleManager.GetClaimsAsync(role))
+            .Where(c => c.Type == AppClaimTypes.Permission)
+            .Select(c => c.Value);
+        if (!actor.CanDelegate(rolePermissions))
+            return OperationResult.Failure("Özünüzdə olmayan icazələri daşıyan rolu silə bilməzsiniz.");
 
         if (role.Name.IsProtectedRole())
         {
