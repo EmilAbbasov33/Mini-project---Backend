@@ -1,6 +1,7 @@
 namespace ElearningMvc.ViewModels.Dashboard;
 
-public sealed class AdminDashboardVM
+/// <summary>A record, so the controller can add the attention items with a <c>with</c> expression.</summary>
+public sealed record AdminDashboardVM
 {
     public DashboardVM Stats { get; init; } = new();
     public int PublishedCourses { get; init; }
@@ -12,4 +13,11 @@ public sealed class AdminDashboardVM
     public IReadOnlyList<HeatmapDayVM> Days { get; init; } = [];
     public IReadOnlyList<HeatmapRowVM> HeatmapRows { get; init; } = [];
     public IReadOnlyList<DashboardAttentionItemVM> AttentionItems { get; init; } = [];
+
+    // Inputs for the attention items and the aside card.
+    public IReadOnlyList<string> EmptyCategoryNames { get; init; } = [];
+    public IReadOnlyList<(int Id, string FullName)> IdleInstructors { get; init; } = [];
+    public IReadOnlyList<int> CalendarLevels { get; init; } = [];
+    public int CalendarTodayCell { get; init; }
+    public (DateTime Day, int Count)? BusiestDay { get; init; }
 }
