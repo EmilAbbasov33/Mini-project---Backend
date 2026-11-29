@@ -272,7 +272,12 @@ namespace ElearningMvc.Migrations
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)");
 
+                    b.Property<string>("UserId")
+                        .HasColumnType("nvarchar(450)");
+
                     b.HasKey("Id");
+
+                    b.HasIndex("UserId");
 
                     b.ToTable("ContactMessages");
                 });
@@ -825,6 +830,16 @@ namespace ElearningMvc.Migrations
                         .IsRequired();
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("ElearningMvc.Models.Entities.ContactMessage", b =>
+                {
+                    b.HasOne("ElearningMvc.Models.Entities.AppUser", "AppUser")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("AppUser");
                 });
 
             modelBuilder.Entity("ElearningMvc.Models.Entities.Course", b =>

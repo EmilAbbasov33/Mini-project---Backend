@@ -12,5 +12,11 @@ public class ContactMessageConfiguration : IEntityTypeConfiguration<ContactMessa
         entity.Property(m => m.Email).HasMaxLength(256);
         entity.Property(m => m.Subject).HasMaxLength(150);
         entity.Property(m => m.Message).HasMaxLength(Lengths.LongText);
+
+        entity.HasOne(m => m.AppUser)
+            .WithMany()
+            .HasForeignKey(m => m.UserId)
+            .OnDelete(DeleteBehavior.SetNull);
+        entity.HasIndex(m => m.UserId);
     }
 }

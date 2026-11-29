@@ -114,6 +114,7 @@ public class AccountController(IAccountService accountService) : Controller
         model.Email = current.Email;
         model.ExistingImageUrl = current.ExistingImageUrl;
         model.Courses = current.Courses;
+        model.Requests = current.Requests;
 
         if (!ModelState.IsValid)
         {
@@ -170,7 +171,42 @@ public class AccountController(IAccountService accountService) : Controller
         return View(nameof(Profile), current);
     }
 
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [Authorize]
+    public async Task<IActionResult> SendRequest(SupportRequestVM model)
+    {
+        var current = await accountService.GetProfileAsync(CurrentUserId);
+        if (current == null)
+        {
+            return NotFound();
+        }
+
+        if (ModelState.IsValid)
+        {
+            var result = await accountService.SendRequestAsync(CurrentUserId, model);
+            if (result.IsNotFound)
+            {
+                return NotFound();
+            }
+
+            if (result.Succeeded)
+            {
+                this.FlashSuccess("Müraciətiniz göndərildi. Admin ən qısa zamanda baxacaq.");
+                return RedirectToAction(nameof(Profile), controllerName: null, fragment: "requests");
+            }
+
+            ModelState.AddModelError(RequestErrorKey, result.ErrorMessage);
+        }
+
+        // Show the profile again with the request panel open, keeping what the user typed.
+        ViewData["RequestOpen"] = true;
+        ViewData["SupportRequest"] = model;
+        return View(nameof(Profile), current);
+    }
+
     private const string PasswordErrorKey = "ChangePassword";
+    private const string RequestErrorKey = "SupportRequest";
 
     private string CurrentUserId => User.FindFirstValue(ClaimTypes.NameIdentifier)
         ?? throw new InvalidOperationException("The signed-in user has no identifier claim.");

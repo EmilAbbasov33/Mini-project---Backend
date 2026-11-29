@@ -534,3 +534,9 @@
 @media (prefers-reduced-motion: reduce) {
     .pf-meter > span { transition: none; }
 }
+
+.pf-pills-wrap { flex-wrap: wrap; }
+.pf-pills-wrap .pf-pill { flex: 0 1 auto; }
+.pf-pills-wrap .pf-pill > span { padding: 0 14px; }
+.pf-textarea { height: auto; min-height: 110px; padding: 10px 12px; resize: vertical; font-family: inherit; line-height: 1.5; }
+.pf-push { margin-left: auto; }

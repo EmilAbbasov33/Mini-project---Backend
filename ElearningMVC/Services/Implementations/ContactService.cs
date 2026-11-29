@@ -8,9 +8,10 @@ namespace ElearningMvc.Services.Implementations;
 
 public class ContactService(AppDbContext context) : IContactService
 {
-    public async Task<int> SendMessageAsync(ContactVM model, CancellationToken ct = default)
+    public async Task<int> SendMessageAsync(ContactVM model, string? userId = null, CancellationToken ct = default)
     {
         var message = model.ToEntity();
+        message.UserId = userId;
 
         context.ContactMessages.Add(message);
         await context.SaveChangesAsync(ct);
@@ -18,7 +19,7 @@ public class ContactService(AppDbContext context) : IContactService
     }
 
     public Task<ContactMessage?> GetMessageByIdAsync(int id, CancellationToken ct = default) =>
-        context.ContactMessages.AsNoTracking().FirstOrDefaultAsync(m => m.Id == id, ct);
+        context.ContactMessages.AsNoTracking().Include(m => m.AppUser).FirstOrDefaultAsync(m => m.Id == id, ct);
 
     public async Task<bool> MarkAsReadAsync(int id, CancellationToken ct = default) =>
         await context.ContactMessages

@@ -7,5 +7,6 @@ public interface IAccountService
     Task<ProfileVM?> GetProfileAsync(string userId);
     Task<OperationResult> UpdateProfileAsync(string userId, ProfileVM model);
     Task<OperationResult> ChangePasswordAsync(string userId, ChangePasswordVM model);
+    Task<OperationResult> SendRequestAsync(string userId, SupportRequestVM model);
     Task LogoutAsync();
 }

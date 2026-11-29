@@ -3,6 +3,8 @@
     ViewData["Title"] = "Profilim";
     var hasImage = !string.IsNullOrEmpty(Model.ExistingImageUrl);
     var passwordOpen = ViewData["PasswordOpen"] is true;
+    var requestOpen = ViewData["RequestOpen"] is true;
+    var requestForm = ViewData["SupportRequest"] as SupportRequestVM ?? new SupportRequestVM();
     var nameParts = (Model.FullName ?? string.Empty).Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
     var initials = string.Concat(nameParts.Take(2).Select(p => char.ToUpperInvariant(p[0])));
     if (initials.Length == 0) { initials = "?"; }
@@ -180,6 +182,74 @@
                         <button type="submit" id="pwSave" class="pf-btn"><span>Şifrəni yenilə</span></button>
                     </div>
                 </form>
+            </section>
+
+            <section class="pf-card pf-wide" id="requests" aria-labelledby="requestsTitle">
+                <div class="pf-sec-head">
+                    <div class="pf-sec-info">
+                        <div class="pf-icon" aria-hidden="true"><i class="fa fa-comments"></i></div>
+                        <div>
+                            <h2 id="requestsTitle" class="pf-h3">Müraciətlər</h2>
+                            <p class="pf-sub">Sualınız və ya probleminiz varsa, adminlərə yazın.</p>
+                        </div>
+                    </div>
+                    <button type="button" id="reqToggle" class="pf-btn pf-btn-outline" aria-expanded="@(requestOpen ? "true" : "false")" aria-controls="reqPanel">@(requestOpen ? "Bağla" : "Müraciət et")</button>
+                </div>
+
+                <form id="reqPanel" asp-controller="Account" asp-action="SendRequest" method="post" class="pf-pw @(requestOpen ? "" : "d-none")">
+                    @Html.ValidationMessage("SupportRequest", new { @class = "text-danger small" })
+                    <fieldset class="pf-fieldset">
+                        <legend>Mövzu</legend>
+                        <div class="pf-pills pf-pills-wrap">
+                            @foreach (var topic in SupportTopics.Presets)
+                            {
+                                <label class="pf-pill">
+                                    <input type="radio" name="Topic" value="@topic" class="visually-hidden" checked="@(requestForm.Topic == topic)" required />
+                                    <span>@topic</span>
+                                </label>
+                            }
+                            <label class="pf-pill">
+                                <input type="radio" name="Topic" value="@SupportTopics.Other" class="visually-hidden" checked="@(requestForm.Topic == SupportTopics.Other)" required />
+                                <span>Digər (öz başlığımı yazım)</span>
+                            </label>
+                        </div>
+                        @Html.ValidationMessage("Topic", new { @class = "text-danger small" })
+                    </fieldset>
+
+                    <div id="customSubjectBlock" class="pf-field @(requestForm.Topic == SupportTopics.Other ? "" : "d-none")">
+                        <label for="CustomSubject" class="pf-label">Başlığınız</label>
+                        <input id="CustomSubject" name="CustomSubject" class="pf-input" maxlength="150" value="@requestForm.CustomSubject" placeholder="məs. Sertifikatda ad səhvi…" autocomplete="off" />
+                        @Html.ValidationMessage("CustomSubject", new { @class = "text-danger small" })
+                    </div>
+
+                    <div class="pf-field">
+                        <label for="RequestMessage" class="pf-label">Mesajınız</label>
+                        <textarea id="RequestMessage" name="Message" class="pf-input pf-textarea" rows="4" minlength="5" maxlength="2000" required placeholder="Sualınızı və ya probleminizi ətraflı yazın…">@requestForm.Message</textarea>
+                        @Html.ValidationMessage("Message", new { @class = "text-danger small" })
+                    </div>
+
+                    <div class="pf-pw-foot">
+                        <span class="pf-hint">Cavab <strong>@Model.Email</strong> ünvanına göndəriləcək.</span>
+                        <button type="submit" id="reqSave" class="pf-btn pf-push"><i class="fa fa-paper-plane" aria-hidden="true"></i><span>Göndər</span></button>
+                    </div>
+                </form>
+
+                @if (Model.Requests.Count > 0)
+                {
+                    <ul class="pf-courses" aria-label="Göndərdiyiniz müraciətlər">
+                        @foreach (var request in Model.Requests)
+                        {
+                            <li class="pf-course">
+                                <div class="pf-icon" aria-hidden="true"><i class="fa fa-envelope"></i></div>
+                                <div class="pf-course-body">
+                                    <p class="pf-course-title">@request.Subject</p>
+                                    <p class="pf-course-meta">@request.CreatedAt.ToString("dd.MM.yyyy")</p>
+                                </div>
+                                <span class="pf-chip @(request.IsRead ? "pf-chip-done" : "")">@(request.IsRead ? "Baxılıb" : "Gözləyir")</span>
+                            </li>
+                        }
+                    </ul>
+                }
             </section>
 
             <section class="pf-card pf-wide" aria-labelledby="coursesTitle">

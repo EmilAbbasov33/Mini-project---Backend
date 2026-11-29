@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using System.Diagnostics;
 using ElearningMvc.Models;
 using ElearningMvc.Services.Interfaces;
@@ -44,7 +45,7 @@ public class HomeController(
             return View(model);
         }
 
-        await contactService.SendMessageAsync(model, ct);
+        await contactService.SendMessageAsync(model, User.FindFirstValue(ClaimTypes.NameIdentifier), ct);
         this.FlashSuccess("Mesajınız uğurla göndərildi! Ən qısa zamanda sizinlə əlaqə saxlayacağıq.");
         return RedirectToAction(nameof(Contact));
     }

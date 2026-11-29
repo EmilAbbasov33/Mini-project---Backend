@@ -44,6 +44,10 @@ public class ProfileVM : IValidatableObject
     [BindNever]
     public IReadOnlyList<ProfileCourseVM> Courses { get; set; } = [];
 
+    /// <summary>Requests sent to the admins; always reloaded from the account, never taken from the form.</summary>
+    [BindNever]
+    public IReadOnlyList<ProfileRequestVM> Requests { get; set; } = [];
+
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
         // One day of slack so a birthday "today" is accepted in every time zone.

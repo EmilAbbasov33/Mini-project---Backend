@@ -110,6 +110,39 @@
 
     lockOnSubmit(document.getElementById('profileForm'), document.getElementById('profileSave'), 'Saxlanılır…');
 
+    // ---- request panel ----
+    var reqToggle = document.getElementById('reqToggle');
+    var reqPanel = document.getElementById('reqPanel');
+    if (reqToggle && reqPanel) {
+        var customBlock = document.getElementById('customSubjectBlock');
+        var customInput = document.getElementById('CustomSubject');
+
+        reqToggle.addEventListener('click', function () {
+            var open = reqPanel.classList.contains('d-none');
+            reqPanel.classList.toggle('d-none', !open);
+            reqToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+            reqToggle.textContent = open ? 'Bağla' : 'Müraciət et';
+        });
+
+        reqPanel.querySelectorAll('input[name="Topic"]').forEach(function (radio) {
+            radio.addEventListener('change', function () {
+                if (!radio.checked) return;
+                var own = radio.value === '__other';
+                customBlock.classList.toggle('d-none', !own);
+                if (customInput) {
+                    customInput.required = own;
+                    if (own) customInput.focus();
+                }
+            });
+        });
+        if (customInput && customBlock && !customBlock.classList.contains('d-none')) customInput.required = true;
+
+        // After a failed send the panel is rendered open: bring it into view.
+        if (!reqPanel.classList.contains('d-none')) reqPanel.scrollIntoView({ block: 'center' });
+
+        lockOnSubmit(reqPanel, document.getElementById('reqSave'), 'Göndərilir…');
+    }
+
     // ---- password panel ----
     var toggle = document.getElementById('pwToggle');
     var panel = document.getElementById('pwPanel');

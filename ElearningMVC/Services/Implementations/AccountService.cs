@@ -14,6 +14,9 @@ public class AccountService(
 {
     private const string ImageFolder = "users";
 
+    // Stops one account from flooding the admin inbox while earlier requests are still unread.
+    private const int MaxPendingRequests = 5;
+
     // Same message for unknown email and wrong password, so accounts cannot be enumerated.
     private const string InvalidCredentialsMessage = "Email və ya şifrə yalnışdır.";
 
@@ -117,6 +120,15 @@ public class AccountService(
             })
             .ToListAsync();
 
+        var requests = await context.ContactMessages
+            .AsNoTracking()
+            .Where(m => m.UserId == userId)
+            .OrderByDescending(m => m.CreatedAt)
+            .ThenByDescending(m => m.Id)
+            .Take(10)
+            .Select(m => new ProfileRequestVM(m.Id, m.Subject, m.CreatedAt, m.IsRead))
+            .ToListAsync();
+
         return new ProfileVM
         {
             FullName = user.FullName,
@@ -126,6 +138,7 @@ public class AccountService(
             JobTitle = user.JobTitle,
             BirthDate = user.BirthDate,
             Gender = user.Gender,
+            Requests = requests,
             Courses = enrollments
                 .Select(e => new ProfileCourseVM(e.CourseId, e.Title, string.Join(", ", e.Instructors), e.EnrolledAt, e.Status))
                 .ToList()
@@ -175,6 +188,33 @@ public class AccountService(
 
         // Rebuild the sign-in cookie so the navbar shows the new picture right away.
         await signInManager.RefreshSignInAsync(user);
+        return OperationResult.Success();
+    }
+
+    public async Task<OperationResult> SendRequestAsync(string userId, SupportRequestVM model)
+    {
+        var user = await userManager.FindByIdAsync(userId);
+        if (user == null)
+        {
+            return OperationResult.NotFound("İstifadəçi tapılmadı.");
+        }
+
+        var pending = await context.ContactMessages.CountAsync(m => m.UserId == userId && !m.IsRead);
+        if (pending >= MaxPendingRequests)
+        {
+            return OperationResult.Failure(
+                $"Cavab gözləyən {MaxPendingRequests} müraciətiniz var. Onlara baxılandan sonra yenisini göndərə bilərsiniz.");
+        }
+
+        context.ContactMessages.Add(new ContactMessage
+        {
+            Name = user.FullName,
+            Email = user.Email ?? string.Empty,
+            Subject = model.Subject,
+            Message = model.Message.Trim(),
+            UserId = userId
+        });
+        await context.SaveChangesAsync();
         return OperationResult.Success();
     }
 
