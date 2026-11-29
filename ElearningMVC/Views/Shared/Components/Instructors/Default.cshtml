@@ -1,29 +1,59 @@
 @model IEnumerable<Instructor>
 @{
+    var instructors = Model.ToList();
     var showBio = ViewData["ShowBio"] is true;
+    var showEmptyState = ViewData["ShowEmptyState"] is true;
+    var subtitle = ViewData["SectionSubtitle"] as string ?? "Müəllimlərimiz";
+    var heading = ViewData["SectionTitle"] as string ?? "Təcrübəli Təlimçilər";
 }
-@foreach (var ins in Model)
+@if (instructors.Count > 0 || showEmptyState)
 {
-    <div class="col-lg-3 col-md-6 wow fadeInUp" data-wow-delay="0.1s">
-        <div class="team-item bg-light shadow-sm rounded-3 overflow-hidden text-center">
-            <div class="overflow-hidden" style="height: 260px;">
-                <img class="img-fluid w-100 h-100" style="object-fit: cover;" src="~/@ins.ImageUrl.ImageOrDefault("img/team-1.jpg")" alt="@ins.FullName">
+    <!-- Team Start -->
+    <div class="container-xxl py-5">
+        <div class="container">
+            <div class="text-center wow fadeInUp" data-wow-delay="0.1s">
+                <h6 class="section-title bg-white text-center text-primary px-3">@subtitle</h6>
+                <h1 class="mb-5">@heading</h1>
             </div>
-            <div class="position-relative d-flex justify-content-center" style="margin-top: -23px;">
-                <div class="bg-light d-flex justify-content-center pt-2 px-1 rounded-pill shadow-sm">
-                    <a class="btn btn-sm-square btn-primary mx-1" href="@(ins.FacebookUrl ?? "#")"><i class="fab fa-facebook-f"></i></a>
-                    <a class="btn btn-sm-square btn-primary mx-1" href="@(ins.TwitterUrl ?? "#")"><i class="fab fa-twitter"></i></a>
-                    <a class="btn btn-sm-square btn-primary mx-1" href="@(ins.InstagramUrl ?? "#")"><i class="fab fa-instagram"></i></a>
+            @if (instructors.Count == 0)
+            {
+                <div class="text-center py-5">
+                    <i class="fa fa-chalkboard-teacher fa-3x text-muted mb-3" aria-hidden="true"></i>
+                    <h4>Hələ təlimçi əlavə olunmayıb</h4>
+                    <p class="text-muted mb-0">Tezliklə təlimçilərimiz burada görünəcək.</p>
                 </div>
-            </div>
-            <div class="text-center p-4">
-                <h5 class="mb-0">@ins.FullName</h5>
-                <small class="text-primary font-weight-bold">@ins.Designation</small>
-                @if (showBio && !string.IsNullOrEmpty(ins.Bio))
-                {
-                    <p class="text-muted small mt-2 mb-0">@ins.Bio</p>
-                }
-            </div>
+            }
+            else
+            {
+                <div class="row g-4">
+                    @foreach (var ins in instructors)
+                    {
+                        <div class="col-lg-3 col-md-6 wow fadeInUp" data-wow-delay="0.1s">
+                            <div class="team-item bg-light shadow-sm rounded-3 overflow-hidden text-center">
+                                <div class="overflow-hidden" style="height: 260px;">
+                                    <img class="img-fluid w-100 h-100" style="object-fit: cover;" src="~/@ins.ImageUrl.ImageOrDefault("img/team-1.jpg")" alt="@ins.FullName">
+                                </div>
+                                <div class="position-relative d-flex justify-content-center" style="margin-top: -23px;">
+                                    <div class="bg-light d-flex justify-content-center pt-2 px-1 rounded-pill shadow-sm">
+                                        <a class="btn btn-sm-square btn-primary mx-1" href="@(ins.FacebookUrl ?? "#")"><i class="fab fa-facebook-f"></i></a>
+                                        <a class="btn btn-sm-square btn-primary mx-1" href="@(ins.TwitterUrl ?? "#")"><i class="fab fa-twitter"></i></a>
+                                        <a class="btn btn-sm-square btn-primary mx-1" href="@(ins.InstagramUrl ?? "#")"><i class="fab fa-instagram"></i></a>
+                                    </div>
+                                </div>
+                                <div class="text-center p-4">
+                                    <h5 class="mb-0">@ins.FullName</h5>
+                                    <small class="text-primary font-weight-bold">@ins.Designation</small>
+                                    @if (showBio && !string.IsNullOrEmpty(ins.Bio))
+                                    {
+                                        <p class="text-muted small mt-2 mb-0">@ins.Bio</p>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
         </div>
     </div>
+    <!-- Team End -->
 }

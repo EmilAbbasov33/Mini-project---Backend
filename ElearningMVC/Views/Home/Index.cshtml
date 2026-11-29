@@ -98,52 +98,31 @@
 
 <vc:categories />
 
-<!-- Courses Start -->
-<div class="container-xxl py-5">
-    <div class="container">
-        <div class="text-center wow fadeInUp" data-wow-delay="0.1s">
-            <h6 class="section-title bg-white text-center text-primary px-3">Kurslar</h6>
-            <h1 class="mb-5">Populyar Kurslarımız</h1>
-        </div>
-        <div class="row g-4 justify-content-center">
-            @foreach (var course in Model.PopularCourses)
-            {
-                <div class="col-lg-4 col-md-6 wow fadeInUp" data-wow-delay="0.1s">
-                    <partial name="_CourseCard" model="course" />
-                </div>
-            }
-        </div>
-        <div class="text-center mt-5">
-            <a asp-controller="Courses" asp-action="Index" class="btn btn-primary py-3 px-5 rounded-pill">Bütün Kurslara Bax <i class="fa fa-arrow-right ms-2"></i></a>
+@if (Model.PopularCourses.Any())
+{
+    <!-- Courses Start -->
+    <div class="container-xxl py-5">
+        <div class="container">
+            <div class="text-center wow fadeInUp" data-wow-delay="0.1s">
+                <h6 class="section-title bg-white text-center text-primary px-3">Kurslar</h6>
+                <h1 class="mb-5">Populyar Kurslarımız</h1>
+            </div>
+            <div class="row g-4 justify-content-center">
+                @foreach (var course in Model.PopularCourses)
+                {
+                    <div class="col-lg-4 col-md-6 wow fadeInUp" data-wow-delay="0.1s">
+                        <partial name="_CourseCard" model="course" />
+                    </div>
+                }
+            </div>
+            <div class="text-center mt-5">
+                <a asp-controller="Courses" asp-action="Index" class="btn btn-primary py-3 px-5 rounded-pill">Bütün Kurslara Bax <i class="fa fa-arrow-right ms-2"></i></a>
+            </div>
         </div>
     </div>
-</div>
-<!-- Courses End -->
+    <!-- Courses End -->
+}
 
-<!-- Team Start -->
-<div class="container-xxl py-5">
-    <div class="container">
-        <div class="text-center wow fadeInUp" data-wow-delay="0.1s">
-            <h6 class="section-title bg-white text-center text-primary px-3">Müəllimlərimiz</h6>
-            <h1 class="mb-5">Təcrübəli Təlimçilər</h1>
-        </div>
-        <div class="row g-4">
-            <vc:instructors home-page-only="true" />
-        </div>
-    </div>
-</div>
-<!-- Team End -->
+<vc:instructors home-page-only="true" />
 
-<!-- Testimonial Start -->
-<div class="container-xxl py-5 wow fadeInUp" data-wow-delay="0.1s">
-    <div class="container">
-        <div class="text-center">
-            <h6 class="section-title bg-white text-center text-primary px-3">Rəylər</h6>
-            <h1 class="mb-5">Tələbələrimiz Nə Deyir?</h1>
-        </div>
-        <div class="owl-carousel testimonial-carousel position-relative">
-            <vc:testimonials />
-        </div>
-    </div>
-</div>
-<!-- Testimonial End -->
+<vc:testimonials />

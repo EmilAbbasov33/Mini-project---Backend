@@ -1,13 +1,44 @@
 @model IEnumerable<Testimonial>
-@* Same markup as the template's testimonial carousel items; the wrapper (.owl-carousel.testimonial-carousel) is in the page. *@
-@foreach (var test in Model)
+@* Same markup as the template's testimonial carousel items; hides the whole block when there are no active testimonials unless empty state is requested. *@
+@{
+    var testimonials = Model.ToList();
+    var showEmptyState = ViewData["ShowEmptyState"] is true;
+    var heading = ViewData["SectionTitle"] as string ?? "Tələbələrimiz Nə Deyir?";
+}
+@if (testimonials.Count > 0 || showEmptyState)
 {
-    <div class="testimonial-item text-center">
-        <img class="border rounded-circle p-2 mx-auto mb-3" src="~/@test.ImageUrl.ImageOrDefault("img/testimonial-1.jpg")" style="width: 80px; height: 80px; object-fit: cover;" alt="@test.ClientName">
-        <h5 class="mb-0">@test.ClientName</h5>
-        <p>@test.Profession</p>
-        <div class="testimonial-text bg-light text-center p-4">
-            <p class="mb-0">@test.Comment</p>
+    <!-- Testimonial Start -->
+    <div class="container-xxl py-5 wow fadeInUp" data-wow-delay="0.1s">
+        <div class="container">
+            <div class="text-center">
+                <h6 class="section-title bg-white text-center text-primary px-3">Rəylər</h6>
+                <h1 class="mb-5">@heading</h1>
+            </div>
+            @if (testimonials.Count == 0)
+            {
+                <div class="text-center py-5">
+                    <i class="fa fa-comments fa-3x text-muted mb-3" aria-hidden="true"></i>
+                    <h4>Hələ tələbə rəyi yoxdur</h4>
+                    <p class="text-muted mb-0">Tezliklə məzunlarımızın rəyləri burada görünəcək.</p>
+                </div>
+            }
+            else
+            {
+                <div class="owl-carousel testimonial-carousel position-relative">
+                    @foreach (var test in testimonials)
+                    {
+                        <div class="testimonial-item text-center">
+                            <img class="border rounded-circle p-2 mx-auto mb-3" src="~/@test.ImageUrl.ImageOrDefault("img/testimonial-1.jpg")" style="width: 80px; height: 80px; object-fit: cover;" alt="@test.ClientName">
+                            <h5 class="mb-0">@test.ClientName</h5>
+                            <p>@test.Profession</p>
+                            <div class="testimonial-text bg-light text-center p-4">
+                                <p class="mb-0">@test.Comment</p>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
         </div>
     </div>
+    <!-- Testimonial End -->
 }
