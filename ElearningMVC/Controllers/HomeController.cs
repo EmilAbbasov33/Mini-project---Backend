@@ -51,8 +51,17 @@ public class HomeController(
     }
 
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
-    public IActionResult Error()
+    public IActionResult Error() => View(CreateErrorModel());
+
+    /// <summary>Re-executed by the status code middleware for empty 4xx/5xx responses (the original status is kept).</summary>
+    [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
+    public IActionResult Status(int code) => code switch
     {
-        return View(new ErrorVM { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
-    }
+        404 => View("NotFound"),
+        403 => View("~/Views/Account/AccessDenied.cshtml"),
+        _ => View("Error", CreateErrorModel())
+    };
+
+    private ErrorVM CreateErrorModel() =>
+        new() { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier };
 }

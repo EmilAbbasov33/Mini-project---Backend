@@ -214,6 +214,7 @@ public class AccountController(IAccountService accountService) : Controller
     [HttpGet]
     public IActionResult AccessDenied()
     {
+        Response.StatusCode = StatusCodes.Status403Forbidden;
         return View();
     }
 }

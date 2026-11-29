@@ -1,0 +1,35 @@
+@model StatusPageVM
+
+<div class="container-fluid bg-primary py-5 mb-5 page-header">
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-10 text-center">
+                <h1 class="display-3 text-white animated slideInDown">@Model.Code - @Model.Heading</h1>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb justify-content-center">
+                        <li class="breadcrumb-item"><a class="text-white" asp-controller="Home" asp-action="Index">Əsas səhifə</a></li>
+                        <li class="breadcrumb-item text-white active" aria-current="page">@Model.Code</li>
+                    </ol>
+                </nav>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container-xxl py-5">
+    <div class="container text-center">
+        <div class="row justify-content-center">
+            <div class="col-lg-6">
+                <i class="bi bi-exclamation-triangle display-1 text-primary" aria-hidden="true"></i>
+                <h1 class="display-1">@Model.Code</h1>
+                <h2 class="mb-4">@Model.Heading</h2>
+                <p class="mb-4">@Model.Message</p>
+                @if (!string.IsNullOrEmpty(Model.Detail))
+                {
+                    <p class="mb-4"><small>@Model.Detail</small></p>
+                }
+                <a class="btn btn-primary rounded-pill py-3 px-5" asp-controller="Home" asp-action="Index">Əsas səhifəyə qayıt</a>
+            </div>
+        </div>
+    </div>
+</div>
