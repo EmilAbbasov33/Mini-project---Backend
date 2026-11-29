@@ -102,6 +102,61 @@ public class CourseService(AppDbContext context, IFileService fileService) : ICo
             .Take(count)
             .ToListAsync(ct);
 
+    public async Task<AdminCourseListVM> GetAdminListAsync(
+        string? visibility, string? search, int? categoryId, int page, CancellationToken ct = default)
+    {
+        var normalizedVis = visibility is "published" or "hidden" ? visibility : "all";
+        var query = Courses(publishedOnly: false);
+        query = normalizedVis switch
+        {
+            "published" => query.Where(c => c.IsPublished),
+            "hidden" => query.Where(c => !c.IsPublished),
+            _ => query
+        };
+
+        if (categoryId is > 0)
+            query = query.Where(c => c.CategoryId == categoryId.Value);
+
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var s = search.Trim();
+            query = query.Where(c =>
+                c.Title.Contains(s) ||
+                c.Description.Contains(s) ||
+                c.Instructors.Any(i => i.FullName.Contains(s)));
+        }
+
+        var allCount = await context.Courses.CountAsync(ct);
+        var publishedCount = await context.Courses.CountAsync(c => c.IsPublished, ct);
+
+        // The course with the most students also gives the scale of the student bars.
+        var top = await context.Courses
+            .OrderByDescending(c => c.StudentCount)
+            .ThenBy(c => c.Id)
+            .Select(c => new { c.Title, c.StudentCount })
+            .FirstOrDefaultAsync(ct);
+
+        return new AdminCourseListVM
+        {
+            Courses = await query
+                .OrderByDescending(c => c.CreatedAt)
+                .ThenByDescending(c => c.Id)
+                .ToPagedResultAsync(page, pageSize: 20, ct),
+            Visibility = normalizedVis,
+            Search = search,
+            CategoryId = categoryId,
+            AllCount = allCount,
+            PublishedCount = publishedCount,
+            HiddenCount = allCount - publishedCount,
+            MaxStudents = Math.Max(top?.StudentCount ?? 0, 1),
+            TopCourse = top is null ? null : (top.Title, top.StudentCount)
+        };
+    }
+
+    public async Task<(int Enrollments, int Students)> GetEnrollmentStatsAsync(int courseId, CancellationToken ct = default) =>
+        (await context.Enrollments.CountAsync(e => e.CourseId == courseId, ct),
+         await context.Courses.Where(c => c.Id == courseId).Select(c => c.StudentCount).FirstOrDefaultAsync(ct));
+
     /// <summary>Checks the category and loads the chosen instructors (all of them must exist).</summary>
     private async Task<(string? Error, List<Instructor> Instructors)> ResolveReferencesAsync(CourseVM model, CancellationToken ct)
     {

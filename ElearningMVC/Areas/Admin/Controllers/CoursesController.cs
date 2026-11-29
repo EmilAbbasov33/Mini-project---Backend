@@ -1,10 +1,8 @@
-using ElearningMvc.Data;
 using ElearningMvc.Models.Mapping;
 using ElearningMvc.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
-using Microsoft.EntityFrameworkCore;
 
 namespace ElearningMvc.Areas.Admin.Controllers;
 
@@ -14,7 +12,6 @@ public class CoursesController(
     ICourseService courseService,
     ICategoryService categoryService,
     IInstructorService instructorService,
-    AppDbContext context,
     IAuthorizationService authorizationService) : Controller
 {
     [HttpGet]
@@ -26,67 +23,12 @@ public class CoursesController(
         int page = 1,
         CancellationToken ct = default)
     {
-        var normalizedVis = visibility is "published" or "hidden" ? visibility : "all";
-
-        var allCount = await context.Courses.CountAsync(ct);
-        var publishedCount = await context.Courses.CountAsync(c => c.IsPublished, ct);
-        var maxStudents = await context.Courses.MaxAsync(c => (int?)c.StudentCount, ct) ?? 0;
-
-        var query = context.Courses
-            .Include(c => c.Category)
-            .Include(c => c.Instructors)
-            .AsNoTracking();
-
-        if (normalizedVis == "published")
-            query = query.Where(c => c.IsPublished);
-        else if (normalizedVis == "hidden")
-            query = query.Where(c => !c.IsPublished);
-
-        if (categoryId is > 0)
-            query = query.Where(c => c.CategoryId == categoryId.Value);
-
-        if (!string.IsNullOrWhiteSpace(search))
-        {
-            var s = search.Trim();
-            query = query.Where(c =>
-                c.Title.Contains(s) ||
-                c.Description.Contains(s) ||
-                c.Instructors.Any(i => i.FullName.Contains(s)));
-        }
-
-        var courses = await query
-            .OrderByDescending(c => c.CreatedAt)
-            .ThenByDescending(c => c.Id)
-            .ToPagedResultAsync(page, pageSize: 20, ct);
-
-        var categories = await categoryService.GetAllCategoriesAsync(activeOnly: false, ct);
-
-        var hiddenCount = allCount - publishedCount;
-        var topCourse = allCount > 0
-            ? await context.Courses
-                .AsNoTracking()
-                .OrderByDescending(c => c.StudentCount)
-                .ThenBy(c => c.Id)
-                .Select(c => new { c.Title, c.StudentCount })
-                .FirstOrDefaultAsync(ct)
-            : null;
+        var vm = await courseService.GetAdminListAsync(visibility, search, categoryId, page, ct);
+        vm = vm with { Categories = await categoryService.GetAllCategoriesAsync(activeOnly: false, ct) };
         var canCreate = (await authorizationService.AuthorizeAsync(User, Permissions.Courses.Create)).Succeeded;
 
-        var vm = new AdminCourseListVM
-        {
-            Courses = courses,
-            Categories = categories,
-            Visibility = normalizedVis,
-            Search = search,
-            CategoryId = categoryId,
-            AllCount = allCount,
-            PublishedCount = publishedCount,
-            HiddenCount = hiddenCount,
-            MaxStudents = Math.Max(maxStudents, 1)
-        };
-
-        var courseAsideSummary = topCourse is not null
-            ? $"Ən çox tələbəsi olan kurs: {topCourse.Title} ({topCourse.StudentCount} tələbə)."
+        var courseAsideSummary = vm.TopCourse is (var topTitle, var topStudents)
+            ? $"Ən çox tələbəsi olan kurs: {topTitle} ({topStudents} tələbə)."
             : "Hələ kurs əlavə olunmayıb.";
 
         this.SetAside(new AsideCardVM(
@@ -95,17 +37,17 @@ public class CoursesController(
             Summary: courseAsideSummary,
             Stats:
             [
-                new("Kurs", allCount.ToString()),
-                new("Saytda", publishedCount.ToString()),
-                new("Gizli", hiddenCount.ToString())
+                new("Kurs", vm.AllCount.ToString()),
+                new("Saytda", vm.PublishedCount.ToString()),
+                new("Gizli", vm.HiddenCount.ToString())
             ],
             ActionText: canCreate ? "Yeni kurs" : null,
             ActionUrl: canCreate ? Url.Action("Create") : null,
             SceneName: "Courses",
             SceneData: new VitrinSceneDataVM
             {
-                VisibleCourses = publishedCount,
-                HiddenCourses = hiddenCount
+                VisibleCourses = vm.PublishedCount,
+                HiddenCourses = vm.HiddenCount
             }));
 
         return View(vm);
@@ -168,11 +110,7 @@ public class CoursesController(
 
         if (model.Id > 0)
         {
-            ViewBag.EnrollmentCount = await context.Enrollments.CountAsync(e => e.CourseId == model.Id, ct);
-            ViewBag.StudentCount = await context.Courses
-                .Where(c => c.Id == model.Id)
-                .Select(c => c.StudentCount)
-                .FirstOrDefaultAsync(ct);
+            (ViewBag.EnrollmentCount, ViewBag.StudentCount) = await courseService.GetEnrollmentStatsAsync(model.Id, ct);
         }
     }
 }
