@@ -71,7 +71,7 @@ public class ReviewService(AppDbContext context) : IReviewService
     public async Task<OperationResult> SubmitAsync(string userId, ReviewVM model, CancellationToken ct = default)
     {
         // Same visibility rule as the public course page.
-        var courseVisible = await context.Courses.AnyAsync(c => c.Id == model.CourseId && c.IsPublished && c.Category!.IsActive, ct);
+        var courseVisible = await context.Courses.Where(Course.IsVisible).AnyAsync(c => c.Id == model.CourseId, ct);
         if (!courseVisible)
         {
             return OperationResult.NotFound("Kurs tapılmadı.");

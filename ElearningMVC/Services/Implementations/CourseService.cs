@@ -14,7 +14,7 @@ public class CourseService(AppDbContext context, IFileService fileService) : ICo
     private IQueryable<Course> Courses(bool publishedOnly)
     {
         var query = context.Courses.Include(c => c.Category).Include(c => c.Instructors).AsNoTracking();
-        return publishedOnly ? query.Where(c => c.IsPublished && c.Category!.IsActive) : query;
+        return publishedOnly ? query.Where(Course.IsVisible) : query;
     }
 
     public async Task<PagedResult<Course>> GetCoursesPageAsync(

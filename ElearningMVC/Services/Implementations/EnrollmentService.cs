@@ -11,7 +11,7 @@ public class EnrollmentService(AppDbContext context) : IEnrollmentService
 
     public async Task<OperationResult> EnrollUserAsync(int courseId, string userId, CancellationToken ct = default)
     {
-        var validation = await ValidateEnrollmentAsync(courseId, userId, ct);
+        var validation = await ValidateEnrollmentAsync(courseId, ct);
         if (!validation.Succeeded) return validation;
 
         await using var transaction = await context.Database.BeginTransactionAsync(ct);
@@ -26,17 +26,14 @@ public class EnrollmentService(AppDbContext context) : IEnrollmentService
         return OperationResult.Success();
     }
 
-    private async Task<OperationResult> ValidateEnrollmentAsync(int courseId, string userId, CancellationToken ct)
+    private async Task<OperationResult> ValidateEnrollmentAsync(int courseId, CancellationToken ct)
     {
-        var course = await context.Courses
-            .Include(c => c.Category)
-            .AsNoTracking()
-            .FirstOrDefaultAsync(c => c.Id == courseId, ct);
+        var course = context.Courses.Where(c => c.Id == courseId);
 
-        if (course == null)
+        if (!await course.AnyAsync(ct))
             return OperationResult.NotFound("Kurs tapılmadı.");
 
-        if (!course.IsPublished || (course.Category != null && !course.Category.IsActive))
+        if (!await course.AnyAsync(Course.IsVisible, ct))
             return OperationResult.Failure("Bu kurs hazırda qeydiyyat üçün açıq deyil.");
 
         return OperationResult.Success();

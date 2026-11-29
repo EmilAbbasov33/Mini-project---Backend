@@ -1,7 +1,12 @@
+using System.Linq.Expressions;
+
 namespace ElearningMvc.Models.Entities;
 
 public class Course : BaseEntity
 {
+    /// <summary>The single rule for "shown on the site": published and in an active category.</summary>
+    public static readonly Expression<Func<Course, bool>> IsVisible = c => c.IsPublished && c.Category!.IsActive;
+
     public string Title { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;
     public decimal Price { get; set; }
