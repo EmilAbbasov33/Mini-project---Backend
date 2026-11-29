@@ -5,19 +5,21 @@
     var canEdit = (await AuthorizationService.AuthorizeAsync(User, Permissions.Settings.Edit)).Succeeded;
     ViewData["Title"] = "Sayt ayarları";
     var hasAboutImg = !string.IsNullOrEmpty(Model.ExistingAboutImageUrl);
+    var hasLogoImg = !string.IsNullOrEmpty(Model.ExistingLogoUrl);
 }
 
 @section PageHeader {
     <partial name="_PageHeader" model='new PageHeaderVM(
         Title: "Sayt ayarları",
         Breadcrumb: "Sayt ayarları",
-        Lead: "Saytın footeri, əlaqə məlumatları və ana səhifədəki Haqqımızda bölməsi.")' />
+        Lead: "Saytın adı, loqosu, footeri, əlaqə məlumatları və ana səhifədəki Haqqımızda bölməsi.")' />
 }
 
 <form asp-action="Edit" method="post" enctype="multipart/form-data" data-savebar>
     @Html.AntiForgeryToken()
     <input type="hidden" asp-for="Id" />
     <input type="hidden" asp-for="ExistingAboutImageUrl" />
+    <input type="hidden" asp-for="ExistingLogoUrl" />
     <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
     @if (!canEdit)
     {
@@ -26,7 +28,11 @@
 
     <div class="settings-layout">
         <nav class="settings-nav" aria-label="Ayar bölmələri">
-            <button type="button" class="settings-tab-btn is-active" data-settings-tab="contact" aria-current="page">
+            <button type="button" class="settings-tab-btn is-active" data-settings-tab="brand" aria-current="page">
+                Sayt adı və loqo
+                <span class="d-block admin-hint" style="font-size: 12px; margin-top: 2px;">Navbar, başlıq və copyright</span>
+            </button>
+            <button type="button" class="settings-tab-btn" data-settings-tab="contact" aria-current="false">
                 Əlaqə
                 <span class="d-block admin-hint" style="font-size: 12px; margin-top: 2px;">Telefon, e-poçt və ünvan</span>
             </button>
@@ -41,8 +47,45 @@
         </nav>
 
         <section class="admin-card admin-card-pad flex-grow-1" style="flex-basis: 480px; min-width: 0;">
+            <!-- Pane 0: Sayt adı və loqo -->
+            <div data-settings-pane="brand" class="d-flex flex-column gap-3">
+                <h2 class="admin-section-title" style="font-size: 22px;">Sayt adı və loqo</h2>
+
+                <label class="admin-field" asp-for="SiteName">
+                    <span>Sayt adı</span>
+                    <input asp-for="SiteName" class="admin-input" maxlength="100" />
+                    <span class="admin-hint">Səhifə başlığında, footer-də və loqo şəkli olmayanda menyuda göstərilir.</span>
+                    <span asp-validation-for="SiteName" class="admin-val-msg"></span>
+                </label>
+
+                <div class="d-flex flex-column gap-2">
+                    <span class="fw-medium" style="font-size: 14px;">Sayt loqosu</span>
+                    <label class="admin-dropzone" data-dropzone data-preview-target="#logoDropThumb">
+                        <span class="admin-dropzone-icon" style="width: 112px; height: 56px;">
+                            <img id="logoDropThumb" src="@(hasLogoImg ? Url.Content("~/" + Model.ExistingLogoUrl) : "")" alt="Sayt loqosu" class="@(hasLogoImg ? "" : "d-none")" style="object-fit: contain;" />
+                            <i class="fa fa-image @(hasLogoImg ? "d-none" : "")" aria-hidden="true"></i>
+                        </span>
+                        <span>
+                            <span class="d-block fw-semibold" style="color: var(--teal-ink);" data-dropzone-name>
+                                @(hasLogoImg ? "Yeni loqo seçmək üçün klikləyin" : "Loqo şəkli seçin (isteğe bağlı)")
+                            </span>
+                            <span class="d-block admin-hint mt-1">JPG, PNG, GIF və ya WEBP, 5 MB-dan kiçik. Şəkil olmazsa sayt adı göstərilir.</span>
+                        </span>
+                        <input asp-for="LogoFile" type="file" accept="image/*" />
+                    </label>
+                    <span asp-validation-for="LogoFile" class="admin-val-msg"></span>
+                    @if (hasLogoImg)
+                    {
+                        <label class="d-inline-flex align-items-center gap-2 mt-1" style="cursor: pointer; font-size: 14px;">
+                            <input asp-for="RemoveLogo" class="form-check-input mt-0" />
+                            <span>Mövcud loqonu sil və yalnız sayt adını göstər</span>
+                        </label>
+                    }
+                </div>
+            </div>
+
             <!-- Pane 1: Əlaqə -->
-            <div data-settings-pane="contact" class="d-flex flex-column gap-3">
+            <div data-settings-pane="contact" class="d-flex flex-column gap-3 d-none">
                 <h2 class="admin-section-title" style="font-size: 22px;">Əlaqə məlumatları</h2>
                 <div class="row g-3">
                     <div class="col-md-6">

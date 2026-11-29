@@ -32,6 +32,13 @@ public static class DbSeeder
         await SeedRolePermissionsAsync(roleManager);
         await SeedAdminUserAsync(userManager, configuration, logger);
         await SeedMemberUsersAsync(userManager, configuration, logger);
+
+        var env = scope.ServiceProvider.GetService<IHostEnvironment>();
+        if (env?.IsDevelopment() == true || configuration?.GetValue<bool>("Seed:DemoAccounts") == true)
+        {
+            await SeedDemoAccountsAsync(userManager, configuration, logger);
+        }
+
         await SeedCatalogAsync(context);
         await SeedReviewsAsync(context);
         await SeedReviewerEnrollmentsAsync(context);
@@ -122,24 +129,13 @@ public static class DbSeeder
         }
         else if (await userManager.FindByEmailAsync(adminEmail) == null)
         {
-            var adminUser = new AppUser
-            {
-                UserName = adminEmail,
-                Email = adminEmail,
-                FullName = "Sistem Admini",
-                EmailConfirmed = true
-            };
-
-            var createResult = await userManager.CreateAsync(adminUser, adminPassword);
-            if (createResult.Succeeded)
-            {
-                await userManager.AddToRoleAsync(adminUser, nameof(Roles.SuperAdmin));
-            }
-            else
-            {
-                logger.LogError("Default SuperAdmin could not be created: {Errors}",
-                    string.Join(", ", createResult.Errors.Select(e => e.Description)));
-            }
+            await EnsureUserWithRoleAsync(
+                userManager, logger,
+                userName: adminEmail,
+                email: adminEmail,
+                fullName: "Sistem Admini",
+                role: nameof(Roles.SuperAdmin),
+                password: adminPassword);
         }
     }
 
@@ -166,29 +162,82 @@ public static class DbSeeder
 
         foreach (var (fullName, email, picture, jobTitle) in students)
         {
-            if (await userManager.FindByEmailAsync(email) != null) continue;
+            await EnsureUserWithRoleAsync(
+                userManager, logger,
+                userName: email,
+                email: email,
+                fullName: fullName,
+                role: nameof(Roles.Member),
+                password: password,
+                pictureUrl: picture,
+                occupation: OccupationStatus.Working,
+                jobTitle: jobTitle);
+        }
+    }
 
-            var student = new AppUser
-            {
-                UserName = email,
-                Email = email,
-                FullName = fullName,
-                ProfilePictureUrl = picture,
-                Occupation = OccupationStatus.Working,
-                JobTitle = jobTitle,
-                EmailConfirmed = true
-            };
+    /// <summary>
+    /// Role-specific demo accounts (Development or Seed:DemoAccounts=true only).
+    /// Password is read from Seed:DemoPassword (user-secrets / environment).
+    /// </summary>
+    private static async Task SeedDemoAccountsAsync(UserManager<AppUser> userManager, IConfiguration? configuration, ILogger logger)
+    {
+        var password = configuration?["Seed:DemoPassword"];
+        if (string.IsNullOrWhiteSpace(password))
+        {
+            logger.LogWarning("Seed:DemoPassword is not configured; the demo role accounts were not created.");
+            return;
+        }
 
-            var result = await userManager.CreateAsync(student, password);
-            if (result.Succeeded)
-            {
-                await userManager.AddToRoleAsync(student, nameof(Roles.Member));
-            }
-            else
-            {
-                logger.LogError("Demo student {Email} could not be created: {Errors}", email,
-                    string.Join(", ", result.Errors.Select(e => e.Description)));
-            }
+        (string UserName, string Email, string FullName, string Role)[] demos =
+        [
+            ("superadmin-demo", "superadmin-demo@elearning.test", "Demo SuperAdmin", nameof(Roles.SuperAdmin)),
+            ("instructor-demo", "instructor-demo@elearning.test", "Demo Təlimçi", nameof(Roles.Instructor)),
+            ("member-demo", "member-demo@elearning.test", "Demo Tələbə", nameof(Roles.Member))
+        ];
+
+        foreach (var (userName, email, fullName, role) in demos)
+        {
+            await EnsureUserWithRoleAsync(userManager, logger, userName, email, fullName, role, password);
+        }
+    }
+
+    private static async Task EnsureUserWithRoleAsync(
+        UserManager<AppUser> userManager,
+        ILogger logger,
+        string userName,
+        string email,
+        string fullName,
+        string role,
+        string password,
+        string? pictureUrl = null,
+        OccupationStatus occupation = OccupationStatus.NotSpecified,
+        string? jobTitle = null)
+    {
+        if (await userManager.FindByEmailAsync(email) != null || await userManager.FindByNameAsync(userName) != null)
+        {
+            return;
+        }
+
+        var user = new AppUser
+        {
+            UserName = userName,
+            Email = email,
+            FullName = fullName,
+            ProfilePictureUrl = pictureUrl,
+            Occupation = occupation,
+            JobTitle = jobTitle,
+            EmailConfirmed = true
+        };
+
+        var result = await userManager.CreateAsync(user, password);
+        if (result.Succeeded)
+        {
+            await userManager.AddToRoleAsync(user, role);
+        }
+        else
+        {
+            logger.LogError("Seeded account {Email} could not be created: {Errors}", email,
+                string.Join(", ", result.Errors.Select(e => e.Description)));
         }
     }
 

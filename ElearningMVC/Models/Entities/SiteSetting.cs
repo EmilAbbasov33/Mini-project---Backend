@@ -2,9 +2,10 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace ElearningMvc.Models.Entities;
 
-public class SiteSetting
+public class SiteSetting : BaseEntity
 {
-    public int Id { get; set; }
+    public string SiteName { get; set; } = "eLEARNING";
+    public string? LogoUrl { get; set; }
     public string Address { get; set; } = "Bakı şəhəri, Azərbaycan";
     public string Phone { get; set; } = "+994 12 345 67 89";
     public string Email { get; set; } = "info@elearning.az";

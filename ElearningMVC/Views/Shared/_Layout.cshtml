@@ -1,8 +1,13 @@
-﻿<!DOCTYPE html>
+﻿@inject ElearningMvc.Services.Interfaces.ISiteSettingsService SiteSettingsService
+@{
+    var siteSettings = await SiteSettingsService.GetAsync(Context.RequestAborted);
+    var siteName = siteSettings.SiteName;
+}
+<!DOCTYPE html>
 <html lang="az">
 <head>
     <meta charset="utf-8">
-    <title>@(ViewData["Title"] != null ? $"{ViewData["Title"]} - eLEARNING" : "eLEARNING - Onlayn Təhsil Platforması")</title>
+    <title>@(ViewData["Title"] != null ? $"{ViewData["Title"]} - {siteName}" : $"{siteName} - Onlayn Təhsil Platforması")</title>
     <meta content="width=device-width, initial-scale=1.0" name="viewport">
     <meta content="eLearning, kurslar, onlayn təhsil" name="keywords">
     <meta content="Müasir e-təhsil platforması" name="description">
@@ -33,7 +38,7 @@
 
 <body>
     <partial name="_Spinner" />
-    <partial name="_Navbar" />
+    <partial name="_Navbar" model="siteSettings" />
     <partial name="_AlertsPartial" />
 
     <main role="main">

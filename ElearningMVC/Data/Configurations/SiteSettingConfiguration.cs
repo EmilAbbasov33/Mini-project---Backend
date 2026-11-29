@@ -8,6 +8,8 @@ public class SiteSettingConfiguration : IEntityTypeConfiguration<SiteSetting>
 {
     public void Configure(EntityTypeBuilder<SiteSetting> entity)
     {
+        entity.Property(s => s.SiteName).HasMaxLength(Lengths.Name);
+        entity.Property(s => s.LogoUrl).HasMaxLength(Lengths.Url);
         entity.Property(s => s.Address).HasMaxLength(Lengths.Title);
         entity.Property(s => s.Phone).HasMaxLength(50);
         entity.Property(s => s.Email).HasMaxLength(Lengths.Name);

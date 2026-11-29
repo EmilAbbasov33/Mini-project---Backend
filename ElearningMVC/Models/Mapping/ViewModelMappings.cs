@@ -108,6 +108,8 @@ public static class ViewModelMappings
     public static SiteSettingVM ToViewModel(this SiteSetting s) => new()
     {
         Id = s.Id,
+        SiteName = s.SiteName,
+        ExistingLogoUrl = s.LogoUrl,
         Address = s.Address,
         Phone = s.Phone,
         Email = s.Email,
@@ -123,6 +125,7 @@ public static class ViewModelMappings
 
     public static void ApplyTo(this SiteSettingVM model, SiteSetting s)
     {
+        s.SiteName = model.SiteName.Trim();
         s.Address = model.Address.Trim();
         s.Phone = model.Phone.Trim();
         s.Email = model.Email.Trim();

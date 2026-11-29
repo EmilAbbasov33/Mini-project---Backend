@@ -14,6 +14,7 @@ public class SiteSettingsService(
 {
     private const string CacheKey = "site-settings";
     private const string ImageFolder = "about";
+    private const string LogoFolder = "logo";
 
     public async Task<SiteSetting> GetAsync(CancellationToken ct = default)
     {
@@ -39,10 +40,21 @@ public class SiteSettingsService(
         }
 
         model.ApplyTo(setting);
-        await ImageReplacement.SaveWithImageAsync(
-            fileService, model.AboutImageFile, setting.AboutImageUrl, ImageFolder,
-            url => setting.AboutImageUrl = url ?? setting.AboutImageUrl, () => context.SaveChangesAsync(ct), ct);
 
+        // "Remove" without a new file clears the logo; the file itself is deleted only after a successful save.
+        var removedLogoUrl = model.RemoveLogo && model.LogoFile == null ? setting.LogoUrl : null;
+        if (removedLogoUrl != null)
+            setting.LogoUrl = null;
+
+        // Nested so both images and the row are saved together; each step cleans up its own upload on failure.
+        await ImageReplacement.SaveWithImageAsync(
+            fileService, model.LogoFile, setting.LogoUrl, LogoFolder, url => setting.LogoUrl = url,
+            () => ImageReplacement.SaveWithImageAsync(
+                fileService, model.AboutImageFile, setting.AboutImageUrl, ImageFolder,
+                url => setting.AboutImageUrl = url ?? setting.AboutImageUrl, () => context.SaveChangesAsync(ct), ct),
+            ct);
+
+        fileService.DeleteFile(removedLogoUrl);
         cache.Remove(CacheKey);
         return OperationResult.Success();
     }

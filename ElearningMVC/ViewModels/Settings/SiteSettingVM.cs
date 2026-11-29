@@ -7,6 +7,17 @@ public class SiteSettingVM
 {
     public int Id { get; set; }
 
+    [Required(ErrorMessage = "Sayt adı mütləqdir.")]
+    [StringLength(100, ErrorMessage = "Sayt adı 100 simvoldan çox ola bilməz.")]
+    public string SiteName { get; set; } = string.Empty;
+
+    public string? ExistingLogoUrl { get; set; }
+
+    [AllowedImage]
+    public IFormFile? LogoFile { get; set; }
+
+    public bool RemoveLogo { get; set; }
+
     [Required(ErrorMessage = "Ünvan mütləqdir.")]
     [StringLength(200, ErrorMessage = "Ünvan 200 simvoldan çox ola bilməz.")]
     public string Address { get; set; } = string.Empty;
