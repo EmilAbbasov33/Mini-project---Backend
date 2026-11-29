@@ -137,7 +137,7 @@
                                     </div>
                                 </div>
                             </td>
-                            <td style="color: #2A3350;">@(course.Instructor?.FullName ?? "-")</td>
+                            <td style="color: #2A3350;">@(course.Instructors.Count > 0 ? course.InstructorNames() : "-")</td>
                             <td style="text-align: right;" class="font-condensed">
                                 <span style="font-weight: 600; font-size: 17px;">@course.Price.ToPriceText()</span>
                             </td>

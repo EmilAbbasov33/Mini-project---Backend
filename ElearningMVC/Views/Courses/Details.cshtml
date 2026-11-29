@@ -49,18 +49,21 @@
                 </div>
 
                 <!-- Instructor Info -->
-                @if (Model.Course.Instructor != null)
+                @if (Model.Course.Instructors.Count > 0)
                 {
                     <div class="card border-0 shadow-sm p-4 rounded-3 mb-5">
-                        <h4 class="mb-4">Təlimçi</h4>
-                        <div class="d-flex align-items-center">
-                            <img class="rounded-circle me-4 shadow-sm" style="width: 100px; height: 100px; object-fit: cover;" src="~/@Model.Course.Instructor.ImageUrl.ImageOrDefault("img/team-1.jpg")" alt="@Model.Course.Instructor.FullName">
-                            <div>
-                                <h5 class="mb-1">@Model.Course.Instructor.FullName</h5>
-                                <p class="text-primary font-weight-bold mb-2">@Model.Course.Instructor.Designation</p>
-                                <p class="text-muted mb-0">@Model.Course.Instructor.Bio</p>
+                        <h4 class="mb-4">@(Model.Course.Instructors.Count > 1 ? "Təlimçilər" : "Təlimçi")</h4>
+                        @foreach (var (instructor, index) in Model.Course.Instructors.OrderBy(i => i.Id).Select((i, n) => (i, n)))
+                        {
+                            <div class="d-flex align-items-center@(index > 0 ? " mt-4 pt-4 border-top" : "")">
+                                <img class="rounded-circle me-4 shadow-sm" style="width: 100px; height: 100px; object-fit: cover;" src="~/@instructor.ImageUrl.ImageOrDefault("img/team-1.jpg")" alt="@instructor.FullName">
+                                <div>
+                                    <h5 class="mb-1">@instructor.FullName</h5>
+                                    <p class="text-primary font-weight-bold mb-2">@instructor.Designation</p>
+                                    <p class="text-muted mb-0">@instructor.Bio</p>
+                                </div>
                             </div>
-                        </div>
+                        }
                     </div>
                 }
                 <!-- Reviews -->
@@ -145,8 +148,8 @@
                             <span class="fw-bold">@(Model.Course.Category?.Name ?? "Ümumi")</span>
                         </li>
                         <li class="d-flex justify-content-between py-2 border-bottom">
-                            <span><i class="fa fa-user-tie text-primary me-2"></i>Təlimçi:</span>
-                            <span class="fw-bold">@(Model.Course.Instructor?.FullName ?? "Təyin olunmayıb")</span>
+                            <span><i class="fa fa-user-tie text-primary me-2"></i>@(Model.Course.Instructors.Count > 1 ? "Təlimçilər:" : "Təlimçi:")</span>
+                            <span class="fw-bold text-end">@(Model.Course.Instructors.Count > 0 ? Model.Course.InstructorNames() : "Təyin olunmayıb")</span>
                         </li>
                         <li class="d-flex justify-content-between py-2 border-bottom">
                             <span><i class="fa fa-certificate text-primary me-2"></i>Sertifikat:</span>

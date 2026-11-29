@@ -43,8 +43,8 @@ public class CourseVM
     [Range(1, int.MaxValue, ErrorMessage = "Kateqoriya seçilməlidir.")]
     public int CategoryId { get; set; }
 
-    [Range(1, int.MaxValue, ErrorMessage = "Müəllim seçilməlidir.")]
-    public int InstructorId { get; set; }
+    [MinLength(1, ErrorMessage = "Ən azı bir təlimçi seçilməlidir.")]
+    public List<int> InstructorIds { get; set; } = [];
 
     public IEnumerable<SelectListItem>? AvailableCategories { get; set; }
     public IEnumerable<SelectListItem>? AvailableInstructors { get; set; }

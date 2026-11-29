@@ -22,6 +22,21 @@ namespace ElearningMvc.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("CourseInstructors", b =>
+                {
+                    b.Property<int>("CourseId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("InstructorId")
+                        .HasColumnType("int");
+
+                    b.HasKey("CourseId", "InstructorId");
+
+                    b.HasIndex("InstructorId");
+
+                    b.ToTable("CourseInstructors");
+                });
+
             modelBuilder.Entity("ElearningMvc.Models.Entities.AppRole", b =>
                 {
                     b.Property<string>("Id")
@@ -243,9 +258,6 @@ namespace ElearningMvc.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
 
-                    b.Property<int>("InstructorId")
-                        .HasColumnType("int");
-
                     b.Property<bool>("IsPopular")
                         .HasColumnType("bit");
 
@@ -273,8 +285,6 @@ namespace ElearningMvc.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("CategoryId");
-
-                    b.HasIndex("InstructorId");
 
                     b.ToTable("Courses");
                 });
@@ -739,6 +749,21 @@ namespace ElearningMvc.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("CourseInstructors", b =>
+                {
+                    b.HasOne("ElearningMvc.Models.Entities.Course", null)
+                        .WithMany()
+                        .HasForeignKey("CourseId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ElearningMvc.Models.Entities.Instructor", null)
+                        .WithMany()
+                        .HasForeignKey("InstructorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("ElearningMvc.Models.Entities.Course", b =>
                 {
                     b.HasOne("ElearningMvc.Models.Entities.Category", "Category")
@@ -747,15 +772,7 @@ namespace ElearningMvc.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("ElearningMvc.Models.Entities.Instructor", "Instructor")
-                        .WithMany("Courses")
-                        .HasForeignKey("InstructorId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
                     b.Navigation("Category");
-
-                    b.Navigation("Instructor");
                 });
 
             modelBuilder.Entity("ElearningMvc.Models.Entities.CourseReview", b =>
@@ -872,11 +889,6 @@ namespace ElearningMvc.Migrations
                     b.Navigation("Enrollments");
 
                     b.Navigation("Reviews");
-                });
-
-            modelBuilder.Entity("ElearningMvc.Models.Entities.Instructor", b =>
-                {
-                    b.Navigation("Courses");
                 });
 #pragma warning restore 612, 618
         }

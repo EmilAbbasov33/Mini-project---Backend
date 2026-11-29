@@ -23,8 +23,8 @@ public class Course
     public int CategoryId { get; set; }
     public Category? Category { get; set; }
 
-    public int InstructorId { get; set; }
-    public Instructor? Instructor { get; set; }
+    /// <summary>A course can be taught by several instructors, and an instructor can teach several courses.</summary>
+    public ICollection<Instructor> Instructors { get; set; } = new List<Instructor>();
 
     public ICollection<Enrollment> Enrollments { get; set; } = new List<Enrollment>();
     public ICollection<CourseReview> Reviews { get; set; } = new List<CourseReview>();

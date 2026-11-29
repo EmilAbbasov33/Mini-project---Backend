@@ -19,9 +19,14 @@ public class CourseConfiguration : IEntityTypeConfiguration<Course>
               .HasForeignKey(c => c.CategoryId)
               .OnDelete(DeleteBehavior.Restrict);
 
-        entity.HasOne(c => c.Instructor)
+        // Many-to-many through the CourseInstructors table. Deleting a course removes its links;
+        // an instructor that still teaches a course cannot be deleted.
+        entity.HasMany(c => c.Instructors)
               .WithMany(i => i.Courses)
-              .HasForeignKey(c => c.InstructorId)
-              .OnDelete(DeleteBehavior.Restrict);
+              .UsingEntity<Dictionary<string, object>>(
+                  "CourseInstructors",
+                  right => right.HasOne<Instructor>().WithMany().HasForeignKey("InstructorId").OnDelete(DeleteBehavior.Restrict),
+                  left => left.HasOne<Course>().WithMany().HasForeignKey("CourseId").OnDelete(DeleteBehavior.Cascade),
+                  join => join.HasKey("CourseId", "InstructorId"));
     }
 }

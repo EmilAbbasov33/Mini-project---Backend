@@ -266,7 +266,7 @@ public static class DbSeeder
                 DurationHours = 48,
                 ImageUrl = "img/course-1.jpg",
                 CategoryId = webCat.Id,
-                InstructorId = instructor1.Id,
+                Instructors = [instructor1],
                 IsPopular = true
             },
             new()
@@ -277,7 +277,7 @@ public static class DbSeeder
                 DurationHours = 36,
                 ImageUrl = "img/course-2.jpg",
                 CategoryId = designCat?.Id ?? webCat.Id,
-                InstructorId = instructor2!.Id,
+                Instructors = [instructor2!],
                 IsPopular = true
             },
             new()
@@ -288,7 +288,7 @@ public static class DbSeeder
                 DurationHours = 60,
                 ImageUrl = "img/course-3.jpg",
                 CategoryId = webCat.Id,
-                InstructorId = instructor1.Id,
+                Instructors = new[] { instructor1, instructor2! }.DistinctBy(i => i.Id).ToList(),
                 IsPopular = true
             }
         };

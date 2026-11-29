@@ -42,13 +42,25 @@
                     </label>
                 </div>
                 <div class="col-md-6">
-                    <label class="admin-field" asp-for="InstructorId">
-                        <span>Təlimçi</span>
-                        <select asp-for="InstructorId" asp-items="Model.AvailableInstructors" class="admin-select" id="CourseInstructorSelect">
-                            <option value="">-- Təlimçi seçin --</option>
-                        </select>
-                        <span asp-validation-for="InstructorId" class="admin-val-msg"></span>
-                    </label>
+                    <div class="admin-field">
+                        <span>Təlimçilər</span>
+                        <div class="instructor-dropdown" data-instructor-dropdown>
+                            <button type="button" class="instructor-dropdown-btn" aria-haspopup="true" aria-expanded="false">
+                                <span data-dropdown-label>-- Təlimçi seçin --</span>
+                            </button>
+                            <div class="instructor-dropdown-panel" id="CourseInstructorPicks" hidden>
+                                @foreach (var item in Model.AvailableInstructors ?? [])
+                                {
+                                    <label class="instructor-pick">
+                                        <input type="checkbox" name="InstructorIds" value="@item.Value" data-name="@item.Text" checked="@(item.Selected ? "checked" : null)" />
+                                        <span>@item.Text</span>
+                                    </label>
+                                }
+                            </div>
+                        </div>
+                        <span class="admin-hint">Bir kursu bir neçə təlimçi apara bilər.</span>
+                        <span asp-validation-for="InstructorIds" class="admin-val-msg"></span>
+                    </div>
                 </div>
             </div>
 
@@ -89,7 +101,7 @@
                     <span class="d-block fw-semibold" style="color: var(--teal-ink);" data-dropzone-name>
                         @(hasImg ? "Yeni şəkil seçmək üçün klikləyin (seçilməsə mövcud qalacaq)" : "Yeni şəkli bura atın və ya kompüterdən seçin")
                     </span>
-                    <span class="d-block admin-hint mt-1">JPG, PNG və ya WEBP, 2 MB-dan kiçik. Ən yaxşısı 800×560.</span>
+                    <span class="d-block admin-hint mt-1">JPG, PNG və ya WEBP, 5 MB-dan kiçik. Ən yaxşısı 800×560.</span>
                 </span>
                 <input asp-for="ImageFile" type="file" accept="image/*" />
             </label>

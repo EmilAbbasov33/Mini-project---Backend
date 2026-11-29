@@ -16,6 +16,7 @@
         initCourseLivePreview();
         initInstructorLivePreview();
         initFeatureIconPickers();
+        initInstructorDropdowns();
         initSettingsAsideLive();
         initVitrin();
     });
@@ -314,7 +315,7 @@
         var titleIn = document.getElementById('CourseTitleInput');
         var priceIn = document.getElementById('CoursePriceInput');
         var hoursIn = document.getElementById('CourseHoursInput');
-        var instrIn = document.getElementById('CourseInstructorSelect');
+        var instrIn = document.getElementById('CourseInstructorPicks');
         var pubIn = document.getElementById('CoursePublishedSwitch');
         var popIn = document.getElementById('CoursePopularSwitch');
 
@@ -334,8 +335,8 @@
             }
             if (hoursIn && hoursOut) hoursOut.textContent = hoursIn.value || '0';
             if (instrIn && instrOut) {
-                var opt = instrIn.options[instrIn.selectedIndex];
-                instrOut.textContent = opt && opt.value ? opt.text : 'Təlimçi';
+                var names = Array.prototype.map.call(instrIn.querySelectorAll('input:checked'), function (c) { return c.getAttribute('data-name'); });
+                instrOut.textContent = names.length ? names[0] + (names.length > 1 ? ' +' + (names.length - 1) : '') : 'Təlimçi';
             }
             if (popIn && popOut) popOut.classList.toggle('d-none', !popIn.checked);
             if (pubIn) {
@@ -350,6 +351,51 @@
             el.addEventListener('change', sync);
         });
         sync();
+    }
+
+    /* ---------- 8b. Multi-select dropdown (course instructors) ---------- */
+    function initInstructorDropdowns() {
+        var dropdowns = Array.prototype.slice.call(document.querySelectorAll('[data-instructor-dropdown]'));
+        if (!dropdowns.length) return;
+
+        function close(dd) {
+            var panel = dd.querySelector('.instructor-dropdown-panel');
+            var btn = dd.querySelector('.instructor-dropdown-btn');
+            panel.hidden = true;
+            btn.setAttribute('aria-expanded', 'false');
+        }
+
+        dropdowns.forEach(function (dd) {
+            var btn = dd.querySelector('.instructor-dropdown-btn');
+            var panel = dd.querySelector('.instructor-dropdown-panel');
+            var label = dd.querySelector('[data-dropdown-label]');
+
+            function updateLabel() {
+                var names = Array.prototype.map.call(panel.querySelectorAll('input:checked'), function (c) {
+                    return c.getAttribute('data-name');
+                });
+                label.textContent = names.length === 0 ? '-- Təlimçi seçin --'
+                    : names.length <= 2 ? names.join(', ')
+                    : names.length + ' təlimçi seçildi';
+                dd.classList.toggle('has-value', names.length > 0);
+            }
+
+            btn.addEventListener('click', function () {
+                var open = panel.hidden;
+                dropdowns.forEach(close);
+                panel.hidden = !open;
+                btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+            });
+            panel.addEventListener('change', updateLabel);
+            updateLabel();
+        });
+
+        document.addEventListener('click', function (e) {
+            dropdowns.forEach(function (dd) { if (!dd.contains(e.target)) close(dd); });
+        });
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') dropdowns.forEach(close);
+        });
     }
 
     /* ---------- 9. Feature Icon Pickers (Create/Edit) ---------- */

@@ -34,7 +34,7 @@ public class CoursesController(
 
         var query = context.Courses
             .Include(c => c.Category)
-            .Include(c => c.Instructor)
+            .Include(c => c.Instructors)
             .AsNoTracking();
 
         if (normalizedVis == "published")
@@ -51,7 +51,7 @@ public class CoursesController(
             query = query.Where(c =>
                 c.Title.Contains(s) ||
                 c.Description.Contains(s) ||
-                (c.Instructor != null && c.Instructor.FullName.Contains(s)));
+                c.Instructors.Any(i => i.FullName.Contains(s)));
         }
 
         var courses = await query
@@ -164,7 +164,7 @@ public class CoursesController(
         var categories = await categoryService.GetAllCategoriesAsync(activeOnly: false, ct);
         var instructors = await instructorService.GetAllInstructorsAsync(ct);
         model.AvailableCategories = categories.Select(c => new SelectListItem(c.Name, c.Id.ToString()));
-        model.AvailableInstructors = instructors.Select(i => new SelectListItem(i.FullName, i.Id.ToString()));
+        model.AvailableInstructors = instructors.Select(i => new SelectListItem(i.FullName, i.Id.ToString(), model.InstructorIds.Contains(i.Id)));
 
         if (model.Id > 0)
         {

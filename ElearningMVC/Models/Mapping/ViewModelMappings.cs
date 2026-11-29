@@ -63,7 +63,7 @@ public static class ViewModelMappings
         HasCertificate = course.HasCertificate,
         Format = course.Format,
         CategoryId = course.CategoryId,
-        InstructorId = course.InstructorId
+        InstructorIds = course.Instructors.Select(i => i.Id).OrderBy(id => id).ToList()
     };
 
     public static void ApplyTo(this CourseVM model, Course course)
@@ -77,7 +77,6 @@ public static class ViewModelMappings
         course.HasCertificate = model.HasCertificate;
         course.Format = model.Format.Trim();
         course.CategoryId = model.CategoryId;
-        course.InstructorId = model.InstructorId;
     }
 
     public static TestimonialVM ToViewModel(this Testimonial testimonial) => new()

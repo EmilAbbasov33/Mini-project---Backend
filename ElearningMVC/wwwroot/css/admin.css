@@ -1833,6 +1833,79 @@ textarea:focus-visible,
     filter: brightness(0) invert(1);
 }
 
+.instructor-dropdown {
+    position: relative;
+}
+
+.instructor-dropdown-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+    text-align: left;
+    font: inherit;
+    font-weight: 400;
+    border: 1px solid var(--field);
+    border-radius: var(--radius-control);
+    padding: 10px 12px;
+    background: var(--surface);
+    color: var(--muted);
+    cursor: pointer;
+    transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.instructor-dropdown.has-value .instructor-dropdown-btn {
+    color: var(--ink);
+}
+
+.instructor-dropdown-btn::after {
+    content: "";
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(45deg) translateY(-2px);
+}
+
+.instructor-dropdown-btn[aria-expanded="true"] {
+    border-color: var(--teal-deep);
+}
+
+.instructor-dropdown-panel {
+    position: absolute;
+    z-index: 20;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    max-height: 260px;
+    overflow-y: auto;
+    padding: 6px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-control);
+    background: #fff;
+    box-shadow: 0 10px 30px rgba(20, 24, 50, .12);
+}
+
+.instructor-pick {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.instructor-pick:hover {
+    background: var(--teal-wash);
+}
+
+.instructor-pick:has(input:checked) {
+    font-weight: 600;
+}
+
 .admin-file {
     padding: 6px 10px;
     cursor: pointer;

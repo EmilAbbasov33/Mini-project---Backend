@@ -10,10 +10,10 @@ public class CourseService(AppDbContext context, IFileService fileService) : ICo
 {
     private const string ImageFolder = "courses";
 
-    /// <summary>Read-only courses with category and instructor; <paramref name="publishedOnly"/> = visible on the site.</summary>
+    /// <summary>Read-only courses with category and instructors; <paramref name="publishedOnly"/> = visible on the site.</summary>
     private IQueryable<Course> Courses(bool publishedOnly)
     {
-        var query = context.Courses.Include(c => c.Category).Include(c => c.Instructor).AsNoTracking();
+        var query = context.Courses.Include(c => c.Category).Include(c => c.Instructors).AsNoTracking();
         return publishedOnly ? query.Where(c => c.IsPublished && c.Category!.IsActive) : query;
     }
 
@@ -50,11 +50,16 @@ public class CourseService(AppDbContext context, IFileService fileService) : ICo
 
     public async Task<OperationResult> CreateCourseAsync(CourseVM model, CancellationToken ct = default)
     {
-        var referenceError = await ValidateReferencesAsync(model, ct);
+        var (referenceError, instructors) = await ResolveReferencesAsync(model, ct);
         if (referenceError != null) return OperationResult.Failure(referenceError);
 
         var course = new Course();
         model.ApplyTo(course);
+        foreach (var instructor in instructors)
+        {
+            course.Instructors.Add(instructor);
+        }
+
         context.Courses.Add(course);
 
         await ImageReplacement.SaveWithImageAsync(
@@ -65,13 +70,14 @@ public class CourseService(AppDbContext context, IFileService fileService) : ICo
 
     public async Task<OperationResult> UpdateCourseAsync(CourseVM model, CancellationToken ct = default)
     {
-        var course = await context.Courses.FindAsync([model.Id], ct);
+        var course = await context.Courses.Include(c => c.Instructors).FirstOrDefaultAsync(c => c.Id == model.Id, ct);
         if (course == null) return OperationResult.NotFound("Kurs tapılmadı.");
 
-        var referenceError = await ValidateReferencesAsync(model, ct);
+        var (referenceError, instructors) = await ResolveReferencesAsync(model, ct);
         if (referenceError != null) return OperationResult.Failure(referenceError);
 
         model.ApplyTo(course);
+        SyncInstructors(course, instructors);
         await ImageReplacement.SaveWithImageAsync(
             fileService, model.ImageFile, course.ImageUrl, ImageFolder,
             url => course.ImageUrl = url, () => context.SaveChangesAsync(ct), ct);
@@ -96,14 +102,34 @@ public class CourseService(AppDbContext context, IFileService fileService) : ICo
             .Take(count)
             .ToListAsync(ct);
 
-    private async Task<string?> ValidateReferencesAsync(CourseVM model, CancellationToken ct)
+    /// <summary>Checks the category and loads the chosen instructors (all of them must exist).</summary>
+    private async Task<(string? Error, List<Instructor> Instructors)> ResolveReferencesAsync(CourseVM model, CancellationToken ct)
     {
         if (!await context.Categories.AnyAsync(c => c.Id == model.CategoryId, ct))
-            return "Seçilmiş kateqoriya mövcud deyil.";
+            return ("Seçilmiş kateqoriya mövcud deyil.", []);
 
-        if (!await context.Instructors.AnyAsync(i => i.Id == model.InstructorId, ct))
-            return "Seçilmiş müəllim mövcud deyil.";
+        var ids = model.InstructorIds.Distinct().ToList();
+        var instructors = await context.Instructors.Where(i => ids.Contains(i.Id)).ToListAsync(ct);
+        if (ids.Count == 0 || instructors.Count != ids.Count)
+            return ("Seçilmiş təlimçi mövcud deyil.", []);
 
-        return null;
+        return (null, instructors);
+    }
+
+    /// <summary>Makes the course's instructors equal to <paramref name="selected"/>, touching only what changed.</summary>
+    private static void SyncInstructors(Course course, List<Instructor> selected)
+    {
+        var selectedIds = selected.Select(i => i.Id).ToHashSet();
+
+        foreach (var removed in course.Instructors.Where(i => !selectedIds.Contains(i.Id)).ToList())
+        {
+            course.Instructors.Remove(removed);
+        }
+
+        var currentIds = course.Instructors.Select(i => i.Id).ToHashSet();
+        foreach (var added in selected.Where(i => !currentIds.Contains(i.Id)))
+        {
+            course.Instructors.Add(added);
+        }
     }
 }

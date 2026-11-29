@@ -57,7 +57,7 @@ public class InstructorService(AppDbContext context, IFileService fileService) :
     public async Task<OperationResult> DeleteInstructorAsync(int id, CancellationToken ct = default)
     {
         var instructor = await context.Instructors.FindAsync([id], ct);
-        if (instructor == null || await context.Courses.AnyAsync(c => c.InstructorId == id, ct))
+        if (instructor == null || await context.Courses.AnyAsync(c => c.Instructors.Any(i => i.Id == id), ct))
         {
             return OperationResult.Failure("Təlimçi silinə bilməz (təyin olunmuş kurslar mövcuddur və ya tapılmadı).");
         }
