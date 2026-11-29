@@ -21,17 +21,10 @@ public class FeatureIconService(AppDbContext context, IFileService fileService) 
 
     public async Task<OperationResult> CreateAsync(FeatureIconVM model, CancellationToken ct = default)
     {
-        var url = await fileService.UploadFileAsync(model.ImageFile!, ImageFolder, ct);
-        try
-        {
-            context.FeatureIcons.Add(new FeatureIcon { Name = model.Name.Trim(), ImageUrl = url });
-            await context.SaveChangesAsync(ct);
-        }
-        catch
-        {
-            fileService.DeleteFile(url);
-            throw;
-        }
+        await ImageReplacement.SaveWithImageAsync(
+            fileService, model.ImageFile, null, ImageFolder,
+            url => context.FeatureIcons.Add(new FeatureIcon { Name = model.Name.Trim(), ImageUrl = url! }),
+            () => context.SaveChangesAsync(ct), ct);
 
         return OperationResult.Success();
     }
