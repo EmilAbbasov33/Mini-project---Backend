@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace ElearningMvc.Areas.Admin.Controllers;
 
 [Area("Admin")]
-[Authorize(Policy = Permissions.Instructors.Manage)]
+[Authorize(Policy = Permissions.Instructors.View)]
 public class InstructorsController(IInstructorService instructorService) : Controller
 {
     [HttpGet]
@@ -37,14 +37,17 @@ public class InstructorsController(IInstructorService instructorService) : Contr
     }
 
     [HttpGet]
+    [Authorize(Policy = Permissions.Instructors.Create)]
     public IActionResult Create() => View(new InstructorVM());
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Authorize(Policy = Permissions.Instructors.Create)]
     public Task<IActionResult> Create(InstructorVM model, CancellationToken ct) =>
         this.SaveAsync(model, () => instructorService.CreateInstructorAsync(model, ct), "Təlimçi uğurla əlavə edildi.");
 
     [HttpGet]
+    [Authorize(Policy = Permissions.Instructors.Edit)]
     public async Task<IActionResult> Edit(int id, CancellationToken ct)
     {
         var entity = await instructorService.GetInstructorByIdAsync(id, ct);
@@ -53,11 +56,13 @@ public class InstructorsController(IInstructorService instructorService) : Contr
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Authorize(Policy = Permissions.Instructors.Edit)]
     public Task<IActionResult> Edit(InstructorVM model, CancellationToken ct) =>
         this.SaveAsync(model, () => instructorService.UpdateInstructorAsync(model, ct), "Təlimçi məlumatları uğurla yeniləndi.");
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Authorize(Policy = Permissions.Instructors.Delete)]
     public Task<IActionResult> Delete(int id, CancellationToken ct) =>
         this.DeleteAsync(() => instructorService.DeleteInstructorAsync(id, ct), "Təlimçi uğurla silindi.");
 }

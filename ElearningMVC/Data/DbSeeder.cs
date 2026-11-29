@@ -34,6 +34,8 @@ public static class DbSeeder
         await SeedMemberUsersAsync(userManager, configuration, logger);
         await SeedCatalogAsync(context);
         await SeedReviewsAsync(context);
+        await SeedReviewerEnrollmentsAsync(context);
+        await SeedSupportRequestsAsync(context);
     }
 
     private static async Task SeedRolesAsync(RoleManager<AppRole> roleManager)
@@ -54,8 +56,32 @@ public static class DbSeeder
         }
     }
 
+    /// <summary>
+    /// Replaces the old single "Manage" permission claims with the split ones (view, create, edit, delete),
+    /// so a role keeps exactly what it could do before. Nothing is left to do once no old claim remains.
+    /// </summary>
+    private static async Task MigrateLegacyPermissionsAsync(RoleManager<AppRole> roleManager)
+    {
+        foreach (var role in await roleManager.Roles.ToListAsync())
+        {
+            var claims = (await roleManager.GetClaimsAsync(role)).Where(c => c.Type == AppClaimTypes.Permission).ToList();
+            var owned = claims.Select(c => c.Value).ToHashSet();
+
+            foreach (var old in claims.Where(c => Permissions.Legacy.ContainsKey(c.Value)))
+            {
+                await roleManager.RemoveClaimAsync(role, old);
+                foreach (var replacement in Permissions.Legacy[old.Value].Where(owned.Add))
+                {
+                    await roleManager.AddClaimAsync(role, new Claim(AppClaimTypes.Permission, replacement));
+                }
+            }
+        }
+    }
+
     private static async Task SeedRolePermissionsAsync(RoleManager<AppRole> roleManager)
     {
+        await MigrateLegacyPermissionsAsync(roleManager);
+
         // SuperAdmin always holds every permission.
         var adminRole = await roleManager.FindByNameAsync(nameof(Roles.SuperAdmin));
         if (adminRole != null)
@@ -296,14 +322,86 @@ public static class DbSeeder
         await context.SaveChangesAsync();
     }
 
+    private static readonly string[] DemoStudentEmails =
+        ["leyla.kerimova@elearning.com", "eli.huseynov@elearning.com", "murad.rzayev@elearning.com", "nigar.aliyeva@elearning.com"];
+
+    /// <summary>Demo requests the registered demo students sent to the admins; inserted only while no member has sent one.</summary>
+    private static async Task SeedSupportRequestsAsync(AppDbContext context)
+    {
+        if (await context.ContactMessages.AnyAsync(m => m.UserId != null)) return;
+
+        var students = await context.Users
+            .Where(u => u.Email != null && DemoStudentEmails.Contains(u.Email))
+            .OrderBy(u => u.Email)
+            .ToListAsync();
+        if (students.Count == 0) return;
+
+        var presets = ElearningMvc.ViewModels.Accounts.SupportTopics.Presets;
+        (string Subject, string Message, bool IsRead)[] requests =
+        [
+            (presets[0], "Video dərs açılmır: yükləmə dairəsi fırlanır və 5-ci dərsdə dayanır. Başqa brauzerdə də eyni problemdir.", true),
+            (presets[1], "Kursun ödənişi üçün qaimə (invoys) lazımdır. Şirkət adına rəsmiləşdirmək mümkündürmü?", false),
+            (presets[2], "Kursa yazıldıqdan sonra dərslər hansı tarixdə başlayır və qrupa necə qoşulacağam?", false),
+            (presets[3], "Kursu bitirdikdən sonra sertifikatı haradan yükləyə bilərəm və üzərində adım necə yazılacaq?", true),
+            (presets[4], "Profil şəklimi yükləyə bilmirəm: 5 MB-dan kiçik fayl da xəta verir. Kömək edə bilərsiniz?", false),
+            (presets[5], "Video dərslərə sürət seçimi (1.5x) əlavə olunsa, çox rahat olardı.", true),
+            ("Dərs konspektlərinin PDF versiyası", "Hər dərsin konspektini PDF formatında yükləmək mümkün olacaqmı? Oflayn öyrənmək istəyirəm.", false)
+        ];
+
+        for (var i = 0; i < requests.Length; i++)
+        {
+            var student = students[i % students.Count];
+            context.ContactMessages.Add(new ContactMessage
+            {
+                Name = student.FullName,
+                Email = student.Email ?? string.Empty,
+                Subject = requests[i].Subject,
+                Message = requests[i].Message,
+                IsRead = requests[i].IsRead,
+                UserId = student.Id,
+                CreatedAt = DateTime.UtcNow.AddHours(-(requests.Length - i) * 9)
+            });
+        }
+
+        await context.SaveChangesAsync();
+    }
+
+    /// <summary>
+    /// Only enrolled students may review a course, so the demo reviewers get an enrollment in each course
+    /// they reviewed. Adds just the missing ones, which also repairs databases seeded before that rule.
+    /// </summary>
+    private static async Task SeedReviewerEnrollmentsAsync(AppDbContext context)
+    {
+        var missing = await context.CourseReviews
+            .Where(r => r.AppUser!.Email != null && DemoStudentEmails.Contains(r.AppUser.Email)
+                        && !context.Enrollments.Any(e => e.CourseId == r.CourseId && e.AppUserId == r.AppUserId))
+            .Select(r => new { r.CourseId, r.AppUserId })
+            .ToListAsync();
+        if (missing.Count == 0) return;
+
+        foreach (var m in missing)
+        {
+            context.Enrollments.Add(new Enrollment { CourseId = m.CourseId, AppUserId = m.AppUserId });
+        }
+
+        await context.SaveChangesAsync();
+
+        foreach (var group in missing.GroupBy(m => m.CourseId))
+        {
+            var added = group.Count();
+            await context.Courses
+                .Where(c => c.Id == group.Key)
+                .ExecuteUpdateAsync(s => s.SetProperty(c => c.StudentCount, c => c.StudentCount + added));
+        }
+    }
+
     /// <summary>Approved demo reviews written by the demo students; inserted only while there are no reviews at all.</summary>
     private static async Task SeedReviewsAsync(AppDbContext context)
     {
         if (await context.CourseReviews.AnyAsync()) return;
 
         var courses = await context.Courses.OrderBy(c => c.Id).Take(3).ToListAsync();
-        string[] emails = ["leyla.kerimova@elearning.com", "eli.huseynov@elearning.com", "murad.rzayev@elearning.com", "nigar.aliyeva@elearning.com"];
-        var students = await context.Users.Where(u => u.Email != null && emails.Contains(u.Email)).OrderBy(u => u.Email).ToListAsync();
+        var students = await context.Users.Where(u => u.Email != null && DemoStudentEmails.Contains(u.Email)).OrderBy(u => u.Email).ToListAsync();
         if (courses.Count == 0 || students.Count == 0) return;
 
         (int Rating, string Comment)[] samples =

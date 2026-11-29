@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 namespace ElearningMvc.Areas.Admin.Controllers;
 
 [Area("Admin")]
-[Authorize(Policy = Permissions.Reviews.Manage)]
+[Authorize(Policy = Permissions.Reviews.View)]
 public class ReviewsController(IReviewService reviewService, AppDbContext context) : Controller
 {
     [HttpGet]
@@ -62,16 +62,19 @@ public class ReviewsController(IReviewService reviewService, AppDbContext contex
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Authorize(Policy = Permissions.Reviews.Approve)]
     public Task<IActionResult> Approve(int id, string? status, int? courseId, CancellationToken ct) =>
         SetApprovedAsync(id, true, "Rəy təsdiqləndi.", status, courseId, ct);
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Authorize(Policy = Permissions.Reviews.Approve)]
     public Task<IActionResult> Reject(int id, string? status, int? courseId, CancellationToken ct) =>
         SetApprovedAsync(id, false, "Rəy yayımdan götürüldü.", status, courseId, ct);
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Authorize(Policy = Permissions.Reviews.Delete)]
     public async Task<IActionResult> Delete(int id, string? status, int? courseId, CancellationToken ct)
     {
         var result = await reviewService.DeleteAsync(id, ct);

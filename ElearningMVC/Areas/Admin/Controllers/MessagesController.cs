@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 namespace ElearningMvc.Areas.Admin.Controllers;
 
 [Area("Admin")]
-[Authorize(Policy = Permissions.Messages.Manage)]
+[Authorize(Policy = Permissions.Messages.View)]
 public class MessagesController(IContactService contactService, AppDbContext context) : Controller
 {
     [HttpGet]
@@ -83,6 +83,7 @@ public class MessagesController(IContactService contactService, AppDbContext con
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Authorize(Policy = Permissions.Messages.Delete)]
     public Task<IActionResult> Delete(int id, CancellationToken ct) =>
         this.DeleteAsync(() => contactService.DeleteMessageAsync(id, ct), "Müraciət uğurla silindi.");
 }

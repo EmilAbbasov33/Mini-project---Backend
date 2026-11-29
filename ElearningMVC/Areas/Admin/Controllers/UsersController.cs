@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 namespace ElearningMvc.Areas.Admin.Controllers;
 
 [Area("Admin")]
-[Authorize(Policy = Permissions.Users.Manage)]
+[Authorize(Policy = Permissions.Users.View)]
 public class UsersController(
     IUserManagementService userService,
     IRoleService roleService,
@@ -161,6 +161,7 @@ public class UsersController(
     }
 
     [HttpGet]
+    [Authorize(Policy = Permissions.Users.Edit)]
     public async Task<IActionResult> ManageRoles(string id)
     {
         var model = await userService.GetUserRolesForManagementAsync(id);
@@ -169,6 +170,7 @@ public class UsersController(
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Authorize(Policy = Permissions.Users.Edit)]
     public async Task<IActionResult> ManageRoles(string userId, List<string> selectedRoles)
     {
         var (success, error) = await userService.UpdateUserRolesAsync(userId, selectedRoles, User);

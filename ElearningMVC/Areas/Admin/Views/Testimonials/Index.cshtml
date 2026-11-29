@@ -1,5 +1,10 @@
+@using Microsoft.AspNetCore.Authorization
+@inject IAuthorizationService AuthorizationService
 @model IEnumerable<Testimonial>
 @{
+    var canCreate = (await AuthorizationService.AuthorizeAsync(User, Permissions.Testimonials.Create)).Succeeded;
+    var canEdit = (await AuthorizationService.AuthorizeAsync(User, Permissions.Testimonials.Edit)).Succeeded;
+    var canDelete = (await AuthorizationService.AuthorizeAsync(User, Permissions.Testimonials.Delete)).Succeeded;
     ViewData["Title"] = "Tələbə rəyləri";
     var items = Model.ToList();
     var activeCount = items.Count(t => t.IsActive);
@@ -20,7 +25,7 @@
         Title: "Tələbə rəyləri",
         Breadcrumb: "Tələbə rəyləri",
         Lead: $"Ana səhifədə {activeCount} aktiv rəy növbə ilə göstərilir.",
-        PrimaryUrl: Url.Action("Create"),
+        PrimaryUrl: canCreate ? Url.Action("Create") : null,
         PrimaryText: "Yeni rəy")' />
 }
 
@@ -61,7 +66,12 @@
                     <span class="d-block admin-hint" style="font-size: 13px;">@t.Profession</span>
                 </span>
                 <span class="quote-actions d-flex gap-1">
+                    @if (canEdit)
+                    {
                     <a asp-action="Edit" asp-route-id="@t.Id" class="btn-admin btn-admin-sm btn-line">Redaktə et</a>
+                    }
+                    @if (canDelete)
+                    {
                     <form asp-action="Delete" asp-route-id="@t.Id" method="post" class="d-inline"
                           data-confirm-title="Rəy silinsin?"
                           data-confirm="“@t.ClientName” rəyini silmək istədiyinizə əminsiniz?"
@@ -72,16 +82,20 @@
                             <i class="fa fa-trash-alt" aria-hidden="true"></i>
                         </button>
                     </form>
+                    }
                 </span>
             </figcaption>
         </figure>
     }
 
+    @if (canCreate)
+    {
     <a asp-action="Create" class="quote-add-card">
         <i class="fa fa-plus fa-lg" aria-hidden="true"></i>
         <span style="font-size: 15px; font-weight: 500;">Yeni rəy əlavə et</span>
         <span class="admin-hint">Rəyin mətni, tələbənin adı, peşəsi və şəkli</span>
     </a>
+    }
 </div>
 
 @section Aside {

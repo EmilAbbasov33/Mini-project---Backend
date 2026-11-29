@@ -1,5 +1,8 @@
-﻿@model UserDetailsVM
+﻿@using Microsoft.AspNetCore.Authorization
+@inject IAuthorizationService AuthorizationService
+@model UserDetailsVM
 @{
+    var canEditUser = (await AuthorizationService.AuthorizeAsync(User, Permissions.Users.Edit)).Succeeded;
     ViewData["Title"] = $"{Model.FullName} — İstifadəçi";
 
     string RoleChipClass(string roleName) => roleName switch
@@ -60,7 +63,7 @@
         </div>
         <div class="ud-actions">
             <a asp-action="Index" class="btn-admin btn-line">← Siyahıya qayıt</a>
-            @if (!Model.IsSelf)
+            @if (!Model.IsSelf && canEditUser)
             {
                 <a asp-action="ManageRoles" asp-route-id="@Model.Id" class="btn-admin btn-line">Rolları dəyiş</a>
             }

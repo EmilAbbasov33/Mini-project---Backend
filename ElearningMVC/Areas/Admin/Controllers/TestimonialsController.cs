@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace ElearningMvc.Areas.Admin.Controllers;
 
 [Area("Admin")]
-[Authorize(Policy = Permissions.Testimonials.Manage)]
+[Authorize(Policy = Permissions.Testimonials.View)]
 public class TestimonialsController(ITestimonialService testimonialService, IReviewService reviewService) : Controller
 {
     [HttpGet]
@@ -30,6 +30,7 @@ public class TestimonialsController(ITestimonialService testimonialService, IRev
     }
 
     [HttpGet]
+    [Authorize(Policy = Permissions.Testimonials.Create)]
     public async Task<IActionResult> Create(CancellationToken ct)
     {
         await LoadReviewSourcesAsync(ct);
@@ -38,6 +39,7 @@ public class TestimonialsController(ITestimonialService testimonialService, IRev
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Authorize(Policy = Permissions.Testimonials.Create)]
     public async Task<IActionResult> Create(TestimonialVM model, CancellationToken ct)
     {
         await LoadReviewSourcesAsync(ct);
@@ -45,6 +47,7 @@ public class TestimonialsController(ITestimonialService testimonialService, IRev
     }
 
     [HttpGet]
+    [Authorize(Policy = Permissions.Testimonials.Edit)]
     public async Task<IActionResult> Edit(int id, CancellationToken ct)
     {
         var entity = await testimonialService.GetTestimonialByIdAsync(id, ct);
@@ -53,6 +56,7 @@ public class TestimonialsController(ITestimonialService testimonialService, IRev
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Authorize(Policy = Permissions.Testimonials.Edit)]
     public Task<IActionResult> Edit(TestimonialVM model, CancellationToken ct) =>
         this.SaveAsync(model, () => testimonialService.UpdateTestimonialAsync(model, ct), "Rəy uğurla yeniləndi.");
 
@@ -61,6 +65,7 @@ public class TestimonialsController(ITestimonialService testimonialService, IRev
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Authorize(Policy = Permissions.Testimonials.Delete)]
     public Task<IActionResult> Delete(int id, CancellationToken ct) =>
         this.DeleteAsync(() => testimonialService.DeleteTestimonialAsync(id, ct), "Rəy uğurla silindi.");
 }

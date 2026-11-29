@@ -134,7 +134,7 @@ public class RoleService(
         if (role == null) return OperationResult.NotFound("Rol tapılmadı.");
 
         var knownPermissions = Permissions.GetAllPermissions().ToHashSet();
-        var desired = selectedPermissions.Where(knownPermissions.Contains).ToHashSet();
+        var desired = Permissions.WithRequiredView(selectedPermissions.Where(knownPermissions.Contains));
         var current = (await roleManager.GetClaimsAsync(role))
             .Where(c => c.Type == AppClaimTypes.Permission)
             .ToList();

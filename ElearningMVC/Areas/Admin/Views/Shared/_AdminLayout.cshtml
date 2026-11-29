@@ -73,7 +73,7 @@
                     <span class="nv-label">Ümumi baxış</span>
                 </a>
 
-                @if (await Can(Permissions.Courses.View) || await Can(Permissions.Categories.Manage) || await Can(Permissions.Instructors.Manage) || await Can(Permissions.Reviews.Manage))
+                @if (await Can(Permissions.Courses.View) || await Can(Permissions.Categories.View) || await Can(Permissions.Instructors.View) || await Can(Permissions.Reviews.View))
                 {
                     <span class="admin-nav-group">Kataloq</span>
                     @if (await Can(Permissions.Courses.View))
@@ -84,7 +84,7 @@
                             <span class="nv-label">Kurslar</span>
                         </a>
                     }
-                    @if (await Can(Permissions.Categories.Manage))
+                    @if (await Can(Permissions.Categories.View))
                     {
                         <a asp-area="Admin" asp-controller="Categories" asp-action="Index"
                            class="@NavClass("Categories")" aria-current="@NavCurrent("Categories")">
@@ -92,7 +92,7 @@
                             <span class="nv-label">Kateqoriyalar</span>
                         </a>
                     }
-                    @if (await Can(Permissions.Instructors.Manage))
+                    @if (await Can(Permissions.Instructors.View))
                     {
                         <a asp-area="Admin" asp-controller="Instructors" asp-action="Index"
                            class="@NavClass("Instructors")" aria-current="@NavCurrent("Instructors")">
@@ -100,7 +100,7 @@
                             <span class="nv-label">Təlimçilər</span>
                         </a>
                     }
-                    @if (await Can(Permissions.Reviews.Manage))
+                    @if (await Can(Permissions.Reviews.View))
                     {
                         <a asp-area="Admin" asp-controller="Reviews" asp-action="Index"
                            class="@NavClass("Reviews")" aria-current="@NavCurrent("Reviews")">
@@ -110,10 +110,10 @@
                     }
                 }
 
-                @if (await Can(Permissions.Content.Manage) || await Can(Permissions.Testimonials.Manage) || await Can(Permissions.Settings.Manage))
+                @if (await Can(Permissions.Content.View) || await Can(Permissions.Testimonials.View) || await Can(Permissions.Settings.View))
                 {
                     <span class="admin-nav-group">Sayt məzmunu</span>
-                    @if (await Can(Permissions.Content.Manage))
+                    @if (await Can(Permissions.Content.View))
                     {
                         <a asp-area="Admin" asp-controller="Slider" asp-action="Index"
                            class="@NavClass("Slider")" aria-current="@NavCurrent("Slider")">
@@ -126,7 +126,7 @@
                             <span class="nv-label">Üstünlüklər</span>
                         </a>
                     }
-                    @if (await Can(Permissions.Testimonials.Manage))
+                    @if (await Can(Permissions.Testimonials.View))
                     {
                         <a asp-area="Admin" asp-controller="Testimonials" asp-action="Index"
                            class="@NavClass("Testimonials")" aria-current="@NavCurrent("Testimonials")">
@@ -134,7 +134,7 @@
                             <span class="nv-label">Tələbə rəyləri</span>
                         </a>
                     }
-                    @if (await Can(Permissions.Settings.Manage))
+                    @if (await Can(Permissions.Settings.View))
                     {
                         <a asp-area="Admin" asp-controller="Settings" asp-action="Edit"
                            class="@NavClass("Settings")" aria-current="@NavCurrent("Settings")">
@@ -144,7 +144,7 @@
                     }
                 }
 
-                @if (await Can(Permissions.Enrollments.View) || await Can(Permissions.Users.Manage) || await Can(Permissions.Roles.Manage) || await Can(Permissions.Messages.Manage))
+                @if (await Can(Permissions.Enrollments.View) || await Can(Permissions.Users.View) || await Can(Permissions.Roles.View) || await Can(Permissions.Messages.View))
                 {
                     <span class="admin-nav-group">İnsanlar</span>
                     @if (await Can(Permissions.Enrollments.View))
@@ -155,7 +155,7 @@
                             <span class="nv-label">Kursa yazılmalar</span>
                         </a>
                     }
-                    @if (await Can(Permissions.Users.Manage))
+                    @if (await Can(Permissions.Users.View))
                     {
                         <a asp-area="Admin" asp-controller="Users" asp-action="Index"
                            class="@NavClass("Users")" aria-current="@NavCurrent("Users")">
@@ -163,7 +163,7 @@
                             <span class="nv-label">İstifadəçilər</span>
                         </a>
                     }
-                    @if (await Can(Permissions.Roles.Manage))
+                    @if (await Can(Permissions.Roles.View))
                     {
                         <a asp-area="Admin" asp-controller="Roles" asp-action="Index"
                            class="@NavClass("Roles")" aria-current="@NavCurrent("Roles")">
@@ -171,7 +171,7 @@
                             <span class="nv-label">Rollar və icazələr</span>
                         </a>
                     }
-                    @if (await Can(Permissions.Messages.Manage))
+                    @if (await Can(Permissions.Messages.View))
                     {
                         <a asp-area="Admin" asp-controller="Messages" asp-action="Index"
                            class="@NavClass("Messages")" aria-current="@NavCurrent("Messages")">

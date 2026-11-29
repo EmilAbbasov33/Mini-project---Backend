@@ -1,5 +1,8 @@
+@using Microsoft.AspNetCore.Authorization
+@inject IAuthorizationService AuthorizationService
 @model SiteSettingVM
 @{
+    var canEdit = (await AuthorizationService.AuthorizeAsync(User, Permissions.Settings.Edit)).Succeeded;
     ViewData["Title"] = "Sayt ayarları";
     var hasAboutImg = !string.IsNullOrEmpty(Model.ExistingAboutImageUrl);
 }
@@ -16,6 +19,10 @@
     <input type="hidden" asp-for="Id" />
     <input type="hidden" asp-for="ExistingAboutImageUrl" />
     <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+    @if (!canEdit)
+    {
+        <p class="admin-hint">Yalnız baxış rejimi: ayarları dəyişmək üçün “Sayt ayarları: Redaktə” icazəsi lazımdır.</p>
+    }
 
     <div class="settings-layout">
         <nav class="settings-nav" aria-label="Ayar bölmələri">
@@ -153,7 +160,10 @@
         </section>
     </div>
 
+    @if (canEdit)
+    {
     <partial name="_SaveBar" model='new SaveBarVM(Url.Action("Index", "Dashboard")!, "Ayarları saxla")' />
+    }
 </form>
 
 @section Scripts {
@@ -242,4 +252,12 @@
 
 @section Aside {
     <partial name="_AsideCard" model='(AsideCardVM)ViewData[AdminAsideExtensions.ViewDataKey]!' />
+}
+
+
+@if (!canEdit)
+{
+    <script>
+        document.querySelectorAll('form[data-savebar] input:not([type=hidden]), form[data-savebar] textarea, form[data-savebar] select').forEach(function (el) { el.disabled = true; });
+    </script>
 }

@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace ElearningMvc.Areas.Admin.Controllers;
 
 [Area("Admin")]
-[Authorize(Policy = Permissions.Settings.Manage)]
+[Authorize(Policy = Permissions.Settings.View)]
 public class SettingsController(ISiteSettingsService settingsService) : Controller
 {
     [HttpGet]
@@ -20,6 +20,7 @@ public class SettingsController(ISiteSettingsService settingsService) : Controll
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Authorize(Policy = Permissions.Settings.Edit)]
     public Task<IActionResult> Edit(SiteSettingVM model, CancellationToken ct) =>
         this.SaveAsync(
             model,

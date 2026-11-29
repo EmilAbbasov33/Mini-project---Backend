@@ -1,5 +1,8 @@
+@using Microsoft.AspNetCore.Authorization
+@inject IAuthorizationService AuthorizationService
 @model ContactMessage
 @{
+    var canDelete = (await AuthorizationService.AuthorizeAsync(User, Permissions.Messages.Delete)).Succeeded;
     ViewData["Title"] = "Müraciət detalı";
 }
 
@@ -24,6 +27,8 @@
         <a href="mailto:@Model.Email?subject=@Uri.EscapeDataString("Re: " + Model.Subject)" class="btn-admin btn-ink">
             <i class="fa fa-reply accent" aria-hidden="true"></i>E-poçtla cavab ver
         </a>
+        @if (canDelete)
+        {
         <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="ms-auto"
               data-confirm-title="Müraciət silinsin?"
               data-confirm="Bu müraciəti silmək istədiyinizə əminsiniz?"
@@ -31,5 +36,6 @@
             @Html.AntiForgeryToken()
             <button type="submit" class="btn-admin btn-danger-text">Müraciəti sil</button>
         </form>
+        }
     </div>
 </article>

@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace ElearningMvc.Areas.Admin.Controllers;
 
 [Area("Admin")]
-[Authorize(Policy = Permissions.Content.Manage)]
+[Authorize(Policy = Permissions.Content.View)]
 public class SliderController(ISliderService sliderService) : Controller
 {
     [HttpGet]
@@ -38,6 +38,7 @@ public class SliderController(ISliderService sliderService) : Controller
     }
 
     [HttpGet]
+    [Authorize(Policy = Permissions.Content.Edit)]
     public IActionResult Create()
     {
         return View(new SliderItemVM());
@@ -45,6 +46,7 @@ public class SliderController(ISliderService sliderService) : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Authorize(Policy = Permissions.Content.Edit)]
     public Task<IActionResult> Create(SliderItemVM model, CancellationToken ct)
     {
         if (model.ImageFile == null)
@@ -56,6 +58,7 @@ public class SliderController(ISliderService sliderService) : Controller
     }
 
     [HttpGet]
+    [Authorize(Policy = Permissions.Content.Edit)]
     public async Task<IActionResult> Edit(int id, CancellationToken ct)
     {
         var item = await sliderService.GetByIdAsync(id, ct);
@@ -64,11 +67,13 @@ public class SliderController(ISliderService sliderService) : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Authorize(Policy = Permissions.Content.Edit)]
     public Task<IActionResult> Edit(SliderItemVM model, CancellationToken ct) =>
         this.SaveAsync(model, () => sliderService.UpdateAsync(model, ct), "Slayd uğurla yeniləndi.");
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Authorize(Policy = Permissions.Content.Edit)]
     public Task<IActionResult> Delete(int id, CancellationToken ct) =>
         this.DeleteAsync(() => sliderService.DeleteAsync(id, ct), "Slayd uğurla silindi.");
 }

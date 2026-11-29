@@ -1,15 +1,10 @@
+@using Microsoft.AspNetCore.Authorization
+@inject IAuthorizationService AuthorizationService
 @model AdminMessagesInboxVM
 @{
+    var canDelete = (await AuthorizationService.AuthorizeAsync(User, Permissions.Messages.Delete)).Succeeded;
     ViewData["Title"] = "Müraciətlər";
 
-    string Initials(string? name)
-    {
-        var safe = string.IsNullOrWhiteSpace(name) ? "MÜ" : name.Trim();
-        var parts = safe.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-        return parts.Length >= 2
-            ? $"{char.ToUpperInvariant(parts[0][0])}{char.ToUpperInvariant(parts[1][0])}"
-            : (safe.Length >= 2 ? safe[..2].ToUpperInvariant() : safe.ToUpperInvariant());
-    }
 
     string ShortWhen(DateTime utc)
     {
@@ -87,14 +82,26 @@ else
     @if (Model.SelectedMessage is not null)
     {
         var cur = Model.SelectedMessage;
+        var canOpenUser = cur.UserId is not null && (await AuthorizationService.AuthorizeAsync(User, Permissions.Users.View)).Succeeded;
         <article class="inbox-pane">
             <div class="d-flex flex-wrap gap-3 justify-content-between align-items-start">
                 <div class="d-flex gap-3 align-items-center">
-                    <span style="width: 44px; height: 44px; border-radius: 22px; background: #C3EFF3; color: var(--ink); display: grid; place-items: center; font-weight: 600;">
-                        @Initials(cur.Name)
-                    </span>
+                    <partial name="_UserAvatar" model='new UserAvatarVM(cur.Name, cur.AppUser?.ProfilePictureUrl, 44, "#C3EFF3")' />
                     <div>
-                        <div style="font-size: 16px; font-weight: 600;">@cur.Name</div>
+                        <div class="d-flex flex-wrap align-items-center gap-2">
+                            <span style="font-size: 16px; font-weight: 600;">@cur.Name</span>
+                            @if (cur.UserId is not null)
+                            {
+                                @if (canOpenUser)
+                                {
+                                    <a asp-controller="Users" asp-action="Details" asp-route-id="@cur.UserId" class="chip chip-teal">Üzv · hesaba bax →</a>
+                                }
+                                else
+                                {
+                                    <span class="chip chip-teal">Üzv</span>
+                                }
+                            }
+                        </div>
                         <div style="font-size: 14px; color: var(--muted);">@cur.Email</div>
                     </div>
                 </div>
@@ -108,6 +115,8 @@ else
                 <a class="btn-admin btn-ink" href="mailto:@cur.Email?subject=@Uri.EscapeDataString("Re: " + cur.Subject)">
                     <i class="fa fa-reply accent" aria-hidden="true"></i>E-poçtla cavab ver
                 </a>
+                @if (canDelete)
+                {
                 <form asp-action="Delete" asp-route-id="@cur.Id" method="post" class="ms-auto"
                       data-confirm-title="Müraciət silinsin?"
                       data-confirm="“@cur.Name” göndərdiyi müraciəti silmək istədiyinizə əminsiniz?"
@@ -115,6 +124,7 @@ else
                     @Html.AntiForgeryToken()
                     <button type="submit" class="btn-admin btn-danger-text">Müraciəti sil</button>
                 </form>
+                }
             </div>
         </article>
     }

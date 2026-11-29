@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace ElearningMvc.Areas.Admin.Controllers;
 
 [Area("Admin")]
-[Authorize(Policy = ElearningMvc.Helpers.Security.Permissions.Roles.Manage)]
+[Authorize(Policy = ElearningMvc.Helpers.Security.Permissions.Roles.View)]
 public class RolesController(IRoleService roleService) : Controller
 {
     [HttpGet]
@@ -59,6 +59,7 @@ public class RolesController(IRoleService roleService) : Controller
     }
 
     [HttpGet]
+    [Authorize(Policy = ElearningMvc.Helpers.Security.Permissions.Roles.Create)]
     public IActionResult Create()
     {
         return View(new RoleVM());
@@ -66,10 +67,12 @@ public class RolesController(IRoleService roleService) : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Authorize(Policy = ElearningMvc.Helpers.Security.Permissions.Roles.Create)]
     public Task<IActionResult> Create(RoleVM model) =>
         this.SaveAsync(model, () => roleService.CreateRoleAsync(model), "Rol uğurla yaradıldı.");
 
     [HttpGet]
+    [Authorize(Policy = ElearningMvc.Helpers.Security.Permissions.Roles.Edit)]
     public async Task<IActionResult> Edit(string id)
     {
         var role = await roleService.GetRoleByIdAsync(id);
@@ -80,33 +83,31 @@ public class RolesController(IRoleService roleService) : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Authorize(Policy = ElearningMvc.Helpers.Security.Permissions.Roles.Edit)]
     public Task<IActionResult> Edit(RoleVM model) =>
         this.SaveAsync(model, () => roleService.UpdateRoleAsync(model), "Rol uğurla yeniləndi.");
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Authorize(Policy = ElearningMvc.Helpers.Security.Permissions.Roles.Delete)]
     public Task<IActionResult> Delete(string id) =>
         this.DeleteAsync(() => roleService.DeleteRoleAsync(id), "Rol uğurla silindi.");
 
-    [HttpGet]
-    public async Task<IActionResult> Permissions(string id)
-    {
-        var model = await roleService.GetRolePermissionsAsync(id);
-        return model is null ? NotFound() : View(model);
-    }
-
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Authorize(Policy = ElearningMvc.Helpers.Security.Permissions.Roles.Edit)]
     public async Task<IActionResult> Permissions(string roleId, List<string> selectedPermissions)
     {
         var (success, error) = await roleService.UpdateRolePermissionsAsync(roleId, selectedPermissions, User);
         if (!success)
         {
             this.FlashError(error ?? "İcazələr yenilənərkən xəta baş verdi.");
-            return RedirectToAction(nameof(Permissions), new { id = roleId });
+        }
+        else
+        {
+            this.FlashSuccess("Rola aid icazələr uğurla yeniləndi.");
         }
 
-        this.FlashSuccess("Rola aid icazələr uğurla yeniləndi.");
-        return RedirectToAction(nameof(Index));
+        return RedirectToAction(nameof(Index), new { id = roleId });
     }
 }

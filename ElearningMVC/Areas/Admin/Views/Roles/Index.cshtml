@@ -1,3 +1,5 @@
+@using Microsoft.AspNetCore.Authorization
+@inject IAuthorizationService AuthorizationService
 @model AdminRolesPageVM
 @{
     ViewData["Title"] = "Rollar və icazələr";
@@ -7,6 +9,11 @@
     var isProtected = cur?.Name.IsProtectedRole() == true;
     var totalPerms = Math.Max(Model.TotalPermissionsCount, 1);
 
+    var canCreate = (await AuthorizationService.AuthorizeAsync(User, Permissions.Roles.Create)).Succeeded;
+    var canEdit = (await AuthorizationService.AuthorizeAsync(User, Permissions.Roles.Edit)).Succeeded;
+    var canDelete = (await AuthorizationService.AuthorizeAsync(User, Permissions.Roles.Delete)).Succeeded;
+    var canChange = canEdit && !isSuper;
+
     var selectedSet = perms?.GroupedPermissions.Values
         .SelectMany(x => x)
         .Where(x => x.IsSelected)
@@ -14,161 +21,175 @@
         .ToHashSet() ?? [];
 
     var grantedCount = isSuper ? totalPerms : selectedSet.Count;
+    var sectionIndex = 0;
 }
 
 @section PageHeader {
     <partial name="_PageHeader" model='new PageHeaderVM(
         Title: "Rollar və icazələr",
         Breadcrumb: "Rollar və icazələr",
-        Lead: "Rolu seçin və hər bölmə üçün nə edə biləcəyini işarələyin.",
-        SecondaryUrl: Url.Action("Create"),
+        Lead: "Rolu seçin və hər bölmə üçün nə edə biləcəyini işarələyin. Bütün bölmələr eyni sxemlə göstərilir: baxmaq, yaratmaq, redaktə, silmək.",
+        SecondaryUrl: canCreate ? Url.Action("Create") : null,
         SecondaryText: "Yeni rol")' />
 }
 
-<div class="roles-layout">
-    <nav class="roles-sidebar" aria-label="Rollar">
-        @foreach (var role in Model.Roles)
-        {
-            var isSel = cur?.Id == role.Id;
-            var roleCount = role.Name == nameof(Roles.SuperAdmin) ? totalPerms : role.PermissionsCount;
-            var pct = Math.Min(100, (int)Math.Round(roleCount * 100.0 / totalPerms));
-            <a asp-action="Index" asp-route-id="@role.Id"
-               class="role-card @(isSel ? "is-selected" : "")"
-               aria-current="@(isSel ? "page" : "false")">
-                <span class="d-flex justify-content-between align-items-baseline gap-2">
-                    <span style="font-size: 16px; font-weight: 600;">@role.Name</span>
-                    <span class="admin-hint" style="font-size: 13px;">@role.UsersCount nəfər</span>
-                </span>
-                @if (!string.IsNullOrEmpty(role.Description))
-                {
-                    <span class="d-block admin-hint mt-1" style="font-size: 13px;">@role.Description</span>
-                }
-                <span class="d-block mt-2" style="height: 4px; border-radius: 2px; background: var(--line-soft); overflow: hidden;">
-                    <span class="d-block h-100" style="width: @(pct)%; background: var(--teal);"></span>
-                </span>
-            </a>
-        }
-    </nav>
+@if (cur is not null && perms is not null)
+{
+    <form asp-action="Permissions" method="post" id="permForm" data-savebar>
+        <input type="hidden" name="roleId" value="@cur.Id" />
 
-    @if (cur is not null && perms is not null)
-    {
-        <section class="admin-card flex-grow-1" style="flex-basis: 540px; min-width: 0; overflow: hidden;">
-            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2" style="padding: 18px 22px; border-bottom: 1px solid var(--line-soft);">
-                <div>
-                    <h2 class="admin-section-title" style="font-size: 22px;">@cur.Name icazələri</h2>
-                    <span class="admin-hint">@grantedCount / @totalPerms icazə</span>
-                </div>
-                @if (!isSuper)
+        <div class="roles-layout">
+            <nav class="roles-sidebar" aria-label="Rollar">
+                @foreach (var role in Model.Roles)
                 {
-                    <div class="d-flex align-items-center gap-2">
-                        <a asp-action="Edit" asp-route-id="@cur.Id" class="btn-admin btn-admin-sm btn-line">Rolu redaktə et</a>
-                        @if (!isProtected)
+                    var isSel = cur.Id == role.Id;
+                    var roleCount = role.Name == nameof(Roles.SuperAdmin) ? totalPerms : role.PermissionsCount;
+                    var pct = Math.Min(100, (int)Math.Round(roleCount * 100.0 / totalPerms));
+                    <a asp-action="Index" asp-route-id="@role.Id"
+                       class="role-card @(isSel ? "is-selected" : "")"
+                       aria-current="@(isSel ? "page" : "false")">
+                        <span class="d-flex justify-content-between align-items-baseline gap-2">
+                            <span style="font-size: 16px; font-weight: 600;">@role.Name</span>
+                            <span class="admin-hint" style="font-size: 13px;">@role.UsersCount nəfər</span>
+                        </span>
+                        @if (!string.IsNullOrEmpty(role.Description))
                         {
-                            <form asp-action="Delete" asp-route-id="@cur.Id" method="post" class="d-inline"
-                                  data-confirm-title="“@cur.Name” rolu silinsin?"
-                                  data-confirm="Bu rolu silmək istədiyinizə əminsiniz?"
-                                  data-confirm-btn="Rolu sil">
-                                @Html.AntiForgeryToken()
-                                <button type="submit" class="btn-admin btn-admin-sm btn-danger-soft">Sil</button>
-                            </form>
+                            <span class="d-block admin-hint mt-1" style="font-size: 13px;">@role.Description</span>
                         }
+                        <span class="d-flex align-items-center gap-2 mt-2">
+                            <span class="d-block flex-grow-1" style="height: 4px; border-radius: 2px; background: var(--line-soft); overflow: hidden;">
+                                <span class="d-block h-100" style="width: @(pct)%; background: var(--teal);"></span>
+                            </span>
+                            <span class="admin-hint" style="font-size: 12px;">@roleCount/@totalPerms</span>
+                        </span>
+                    </a>
+                }
+            </nav>
+
+            <section class="admin-card flex-grow-1" style="flex-basis: 540px; min-width: 0; overflow: hidden;">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2" style="padding: 18px 22px; border-bottom: 1px solid var(--line-soft);">
+                    <div>
+                        <h2 class="admin-section-title" style="font-size: 22px;">@cur.Name icazələri</h2>
+                        <span class="admin-hint"><span id="permGranted">@grantedCount</span> / @totalPerms icazə</span>
                     </div>
-                }
-            </div>
-
-            @if (isSuper)
-            {
-                <p class="mb-0" style="margin: 16px 22px 0 !important; font-size: 14px; color: var(--teal-ink); background: var(--teal-wash); border-radius: 8px; padding: 10px 12px;">
-                    SuperAdmin hər şeyə icazəlidir, bu rolun icazələri dəyişdirilmir.
-                </p>
-            }
-
-            @{
-                var coursePerms = new (string Value, string Label)[]
-                {
-                    (Permissions.Courses.View, "Baxmaq"),
-                    (Permissions.Courses.Create, "Yaratmaq"),
-                    (Permissions.Courses.Edit, "Redaktə"),
-                    (Permissions.Courses.Delete, "Silmək")
-                };
-
-                var permissionGroups = new (string GroupTitle, (string RowLabel, string PermissionValue, string ActionLabel)[] Rows)[]
-                {
-                    ("Kataloq", [
-                        ("Kateqoriyalar", Permissions.Categories.Manage, "Tam idarə"),
-                        ("Təlimçilər", Permissions.Instructors.Manage, "Tam idarə")
-                    ]),
-                    ("Sayt məzmunu", [
-                        ("Ana səhifə məzmunu", Permissions.Content.Manage, "Tam idarə"),
-                        ("Rəylər", Permissions.Testimonials.Manage, "Tam idarə"),
-                        ("Sayt ayarları", Permissions.Settings.Manage, "Tam idarə")
-                    ]),
-                    ("İnsanlar", [
-                        ("Qeydiyyatlar", Permissions.Enrollments.View, "Baxmaq"),
-                        ("İstifadəçilər", Permissions.Users.Manage, "Tam idarə"),
-                        ("Rollar", Permissions.Roles.Manage, "Tam idarə"),
-                        ("Hesabı dondurmaq və banlamaq", Permissions.Users.Restrict, "Tam idarə"),
-                        ("Müraciətlər", Permissions.Messages.Manage, "Tam idarə")
-                    ])
-                };
-            }
-
-            <form asp-action="Permissions" method="post">
-                @Html.AntiForgeryToken()
-                <input type="hidden" name="roleId" value="@cur.Id" />
-
-                <div>
-                    @for (var g = 0; g < permissionGroups.Length; g++)
+                    @if (!isSuper && (canEdit || (canDelete && !isProtected)))
                     {
-                        var group = permissionGroups[g];
-                        <div class="perm-group-title" style="@(g == 0 ? "border-top: 0;" : null)">@group.GroupTitle</div>
-
-                        @if (g == 0)
-                        {
-                            <div class="perm-row">
-                                <span style="font-weight: 500;">Kurslar</span>
-                                <div class="d-flex flex-wrap gap-2">
-                                    @foreach (var (pv, label) in coursePerms)
-                                    {
-                                        var isOn = isSuper || selectedSet.Contains(pv);
-                                        <label class="perm-pill">
-                                            <input type="checkbox"
-                                                   name="selectedPermissions" value="@pv"
-                                                   aria-label="Kurslar: @label"
-                                                   @(isOn ? "checked" : "") @(isSuper ? "disabled" : "") />
-                                            <span>@label</span>
-                                        </label>
-                                    }
-                                </div>
-                            </div>
-                        }
-
-                        @foreach (var (rowLabel, pv, actionLabel) in group.Rows)
-                        {
-                            var isOn = isSuper || selectedSet.Contains(pv);
-                            <div class="perm-row">
-                                <span style="font-weight: 500;">@rowLabel</span>
-                                <div class="d-flex align-items-center gap-2">
-                                    <span class="admin-hint">@actionLabel</span>
-                                    <label class="admin-switch">
-                                        <input type="checkbox" role="switch"
-                                               name="selectedPermissions" value="@pv"
-                                               aria-label="@rowLabel: @actionLabel"
-                                               @(isOn ? "checked" : "") @(isSuper ? "disabled" : "") />
-                                    </label>
-                                </div>
-                            </div>
-                        }
+                        <div class="d-flex align-items-center gap-2">
+                            @if (canEdit)
+                            {
+                                <a asp-action="Edit" asp-route-id="@cur.Id" class="btn-admin btn-admin-sm btn-line">Rolu redaktə et</a>
+                            }
+                            @if (canDelete && !isProtected)
+                            {
+                                <button type="submit" form="roleDeleteForm" class="btn-admin btn-admin-sm btn-danger-soft">Sil</button>
+                            }
+                        </div>
                     }
                 </div>
 
-                <div class="d-flex justify-content-end gap-2" style="padding: 16px 22px; border-top: 1px solid var(--line-soft);">
-                    <button type="submit" class="btn-admin btn-ink" @(isSuper ? "disabled" : "")>İcazələri saxla</button>
+                @if (isSuper)
+                {
+                    <p class="mb-0" style="margin: 16px 22px 0 !important; font-size: 14px; color: var(--teal-ink); background: var(--teal-wash); border-radius: 8px; padding: 10px 12px;">
+                        SuperAdmin hər şeyə icazəlidir, bu rolun icazələri dəyişdirilmir.
+                    </p>
+                }
+                else if (!canEdit)
+                {
+                    <p class="admin-hint mb-0" style="margin: 14px 22px 0 !important;">
+                        İcazələri dəyişmək üçün “Rollar: Redaktə” icazəniz olmalıdır. Hələlik yalnız baxa bilərsiniz.
+                    </p>
+                }
+                else
+                {
+                    <p class="admin-hint mb-0" style="margin: 14px 22px 0 !important;">
+                        Yaratmaq, redaktə və silmək üçün baxmaq icazəsi lazımdır: onu sistem özü işarələyir. Baxmağı söndürsəniz həmin sətrin qalan icazələri də söndürülür.
+                    </p>
+                }
+
+                <div class="perm-scroll mt-3">
+                    <div class="perm-table" id="permTable" role="group" aria-label="İcazə cədvəli">
+                        <div class="perm-head">Bölmə</div>
+                        <div class="perm-head">Baxmaq</div>
+                        <div class="perm-head">Yaratmaq</div>
+                        <div class="perm-head">Redaktə</div>
+                        <div class="perm-head">Silmək</div>
+                        <div class="perm-head">Xüsusi</div>
+                        <div class="perm-head">Hamısı</div>
+
+                        @foreach (var group in Permissions.Layout)
+                        {
+                            <div class="perm-group-title">@group.Title</div>
+
+                            @foreach (var sec in group.Sections)
+                            {
+                                var sid = sectionIndex++;
+                                var cells = new (string? Value, string Kind, string Label)[]
+                                {
+                                    (sec.View, "view", "Baxmaq"),
+                                    (sec.Create, "create", "Yaratmaq"),
+                                    (sec.Edit, "edit", "Redaktə"),
+                                    (sec.Delete, "delete", "Silmək"),
+                                    (sec.Special, "special", sec.SpecialLabel ?? "")
+                                };
+
+                                <div class="perm-label">
+                                    <strong>@sec.Label</strong>
+                                    <span class="admin-hint">@sec.Hint</span>
+                                </div>
+
+                                @foreach (var cell in cells)
+                                {
+                                    <div class="perm-cell">
+                                        @if (cell.Value is null)
+                                        {
+                                            <span class="perm-none" aria-hidden="true">—</span>
+                                        }
+                                        else
+                                        {
+                                            var isOn = isSuper || selectedSet.Contains(cell.Value);
+                                            var isText = cell.Kind == "special";
+                                            <label class="perm-check">
+                                                <input type="checkbox" name="selectedPermissions" value="@cell.Value"
+                                                       data-section="@sid" data-kind="@cell.Kind"
+                                                       aria-label="@sec.Label: @cell.Label"
+                                                       checked="@isOn" disabled="@(!canChange)" />
+                                                <span class="perm-box @(isText ? "is-text" : "")">@(isText ? cell.Label : "")</span>
+                                            </label>
+                                        }
+                                    </div>
+                                }
+
+                                <div class="perm-cell">
+                                    <label class="admin-switch">
+                                        <input type="checkbox" role="switch" data-all="@sid"
+                                               aria-label="@sec.Label: hamısı" disabled="@(!canChange)" />
+                                    </label>
+                                </div>
+                            }
+                        }
+                    </div>
                 </div>
-            </form>
-        </section>
+            </section>
+        </div>
+
+        @if (canChange)
+        {
+            <partial name="_SaveBar" model='new SaveBarVM(Url.Action("Index", new { id = cur.Id })!, "İcazələri saxla")' />
+        }
+    </form>
+
+    @if (canDelete && !isProtected && !isSuper)
+    {
+        <form asp-action="Delete" asp-route-id="@cur.Id" method="post" id="roleDeleteForm" hidden
+              data-confirm-title="“@cur.Name” rolu silinsin?"
+              data-confirm="Bu rolu silmək istədiyinizə əminsiniz?"
+              data-confirm-btn="Rolu sil"></form>
     }
-</div>
+}
+
+@section Scripts {
+    <script src="~/js/roles-permissions.js" asp-append-version="true"></script>
+}
 
 @section Aside {
     <partial name="_AsideCard" model='(AsideCardVM)ViewData[AdminAsideExtensions.ViewDataKey]!' />

@@ -1,5 +1,10 @@
+@using Microsoft.AspNetCore.Authorization
+@inject IAuthorizationService AuthorizationService
 @model IEnumerable<SliderItem>
 @{
+    var canEdit = (await AuthorizationService.AuthorizeAsync(User, Permissions.Content.Edit)).Succeeded;
+    var canCreate = canEdit;
+    var canDelete = canEdit;
     ViewData["Title"] = "Slayder";
     var slides = Model.ToList();
 }
@@ -9,7 +14,7 @@
         Title: "Ana səhifə slayderi",
         Breadcrumb: "Slayder",
         Lead: "Slaydlar ana səhifədə sıra nömrəsinə görə göstərilir. Dəyişmək və ya söndürmək üçün redaktə edin.",
-        PrimaryUrl: Url.Action("Create"),
+        PrimaryUrl: canCreate ? Url.Action("Create") : null,
         PrimaryText: "Yeni slayd")' />
 }
 
@@ -18,7 +23,10 @@
     <section class="admin-card admin-empty">
         <h2 class="admin-section-title">Heç bir slayd tapılmadı</h2>
         <p class="mb-2">Ana səhifə karuseli üçün ilk slaydı əlavə edin.</p>
+        @if (canCreate)
+        {
         <a asp-action="Create" class="btn-admin btn-ink">Yeni slayd</a>
+        }
     </section>
 }
 else
@@ -69,7 +77,12 @@ else
                         </div>
 
                         <div class="mt-auto d-flex gap-2 pt-2">
+                            @if (canEdit)
+                            {
                             <a asp-action="Edit" asp-route-id="@s.Id" class="btn-admin btn-line flex-grow-1">Redaktə et</a>
+                            }
+                            @if (canDelete)
+                            {
                             <form asp-action="Delete" asp-route-id="@s.Id" method="post" class="d-inline"
                                   data-confirm-title="Slayd silinsin?"
                                   data-confirm="“@s.Title” slaydını silmək istədiyinizə əminsiniz?"
@@ -79,6 +92,7 @@ else
                                     <i class="fa fa-trash-alt" aria-hidden="true"></i>
                                 </button>
                             </form>
+                            }
                         </div>
                     </div>
                 </article>

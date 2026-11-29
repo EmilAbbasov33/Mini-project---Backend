@@ -1,5 +1,9 @@
+@using Microsoft.AspNetCore.Authorization
+@inject IAuthorizationService AuthorizationService
 @model AdminReviewListVM
 @{
+    var canDelete = (await AuthorizationService.AuthorizeAsync(User, Permissions.Reviews.Delete)).Succeeded;
+    var canApprove = (await AuthorizationService.AuthorizeAsync(User, Permissions.Reviews.Approve)).Succeeded;
     ViewData["Title"] = "Kurs rəyləri";
     var status = Model.Approved switch { true => "approved", false => "pending", _ => (string?)null };
 }
@@ -101,6 +105,8 @@
                             </td>
                             <td style="text-align: right; white-space: nowrap;">
                                 <div class="d-inline-flex gap-1">
+                                    @if (canApprove)
+                                    {
                                     @if (review.IsApproved)
                                     {
                                         <form asp-action="Reject" asp-route-id="@review.Id" asp-route-status="@status" asp-route-courseId="@Model.CourseId" method="post" class="d-inline">
@@ -115,6 +121,9 @@
                                             <button type="submit" class="btn-admin btn-admin-sm btn-ink">Təsdiq et</button>
                                         </form>
                                     }
+                                    }
+                                    @if (canDelete)
+                                    {
                                     <form asp-action="Delete" asp-route-id="@review.Id" asp-route-status="@status" asp-route-courseId="@Model.CourseId" method="post" class="d-inline"
                                           data-confirm-title="Rəy silinsin?"
                                           data-confirm="@((review.AppUser?.FullName ?? "İstifadəçi") + " tərəfindən yazılan rəyi silmək istədiyinizə əminsiniz?")"
@@ -125,6 +134,7 @@
                                             <i class="fa fa-trash-alt" aria-hidden="true"></i>
                                         </button>
                                     </form>
+                                    }
                                 </div>
                             </td>
                         </tr>

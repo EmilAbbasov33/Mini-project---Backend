@@ -1,5 +1,8 @@
+@using Microsoft.AspNetCore.Authorization
+@inject IAuthorizationService AuthorizationService
 @model AdminUserListVM
 @{
+    var canEditUser = (await AuthorizationService.AuthorizeAsync(User, Permissions.Users.Edit)).Succeeded;
     ViewData["Title"] = "İstifadəçilər";
 
     string RoleChipClass(string roleName) => roleName switch
@@ -126,6 +129,8 @@
                                 <a asp-action="Details" asp-route-id="@u.Id" class="btn-admin btn-admin-sm btn-line">
                                     <i class="fa fa-eye" aria-hidden="true"></i> Bax
                                 </a>
+                                @if (canEditUser)
+                                {
                                 <button type="button" class="btn-admin btn-admin-sm btn-line"
                                         data-role-drawer-open
                                         data-user-id="@u.Id"
@@ -135,6 +140,7 @@
                                         data-is-self="@(isSelf ? "true" : "false")">
                                     Rolları dəyiş
                                 </button>
+                                }
                                 @if (canAct)
                                 {
                                     @if (isRestricted)
