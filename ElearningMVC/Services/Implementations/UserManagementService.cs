@@ -73,8 +73,10 @@ public class UserManagementService(
             .ToDictionary(g => g.Key, g => (IList<string>)g.Select(x => x.RoleName!).ToList());
 
         var now = DateTime.UtcNow;
-        var activeByUser = (await context.AccountRestrictions.AsNoTracking().Where(r => r.LiftedAt == null).ToListAsync())
-            .Where(r => RestrictionRules.IsActive(r, now))
+        var activeByUser = (await context.AccountRestrictions
+                .AsNoTracking()
+                .Where(RestrictionRules.ActiveAt(now))
+                .ToListAsync())
             .GroupBy(r => r.UserId)
             .ToDictionary(g => g.Key, g => g.OrderByDescending(r => r.CreatedAt).First());
 
@@ -256,7 +258,8 @@ public class UserManagementService(
         var now = DateTime.UtcNow;
         var isLocked = user.LockoutEnd.HasValue && user.LockoutEnd.Value > now;
         var hasActive = await context.AccountRestrictions
-            .AnyAsync(r => r.UserId == user.Id && r.LiftedAt == null && (r.Type == RestrictionType.Ban || r.Until > now));
+            .Where(r => r.UserId == user.Id)
+            .AnyAsync(RestrictionRules.ActiveAt(now));
         if (!isLocked && !hasActive) return OperationResult.Failure("Bu hesab hazırda məhdudlaşdırılmayıb.");
 
         var actorName = await GetActorNameAsync(actor);
@@ -316,8 +319,11 @@ public class UserManagementService(
     /// <summary>Marks the restrictions that are still in force as lifted (expired freezes are left as they are).</summary>
     private async Task CloseActiveRestrictionsAsync(string userId, string actorName, DateTime now)
     {
-        var open = await context.AccountRestrictions.Where(r => r.UserId == userId && r.LiftedAt == null).ToListAsync();
-        foreach (var restriction in open.Where(r => RestrictionRules.IsActive(r, now)))
+        var active = await context.AccountRestrictions
+            .Where(r => r.UserId == userId)
+            .Where(RestrictionRules.ActiveAt(now))
+            .ToListAsync();
+        foreach (var restriction in active)
         {
             restriction.LiftedAt = now;
             restriction.LiftedByName = actorName;

@@ -1,10 +1,14 @@
-﻿using ElearningMvc.Models.Entities;
+﻿using System.Linq.Expressions;
+using ElearningMvc.Models.Entities;
 
 namespace ElearningMvc.Services;
 
 /// <summary>When a restriction counts as in force and how an account's state is derived from it.</summary>
 public static class RestrictionRules
 {
+    public static Expression<Func<AccountRestriction, bool>> ActiveAt(DateTime nowUtc) =>
+        r => r.LiftedAt == null && (r.Type == RestrictionType.Ban || r.Until > nowUtc);
+
     public static bool IsActive(AccountRestriction restriction, DateTime nowUtc) =>
         restriction.LiftedAt == null &&
         (restriction.Type == RestrictionType.Ban || restriction.Until > nowUtc);

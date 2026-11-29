@@ -79,13 +79,12 @@ public class AccountService(
     private async Task<string> GetLockedOutMessageAsync(AppUser user, string password)
     {
         var now = DateTime.UtcNow;
-        var active = (await context.AccountRestrictions
-                .AsNoTracking()
-                .Where(r => r.UserId == user.Id && r.LiftedAt == null)
-                .ToListAsync())
-            .Where(r => RestrictionRules.IsActive(r, now))
+        var active = await context.AccountRestrictions
+            .AsNoTracking()
+            .Where(r => r.UserId == user.Id)
+            .Where(RestrictionRules.ActiveAt(now))
             .OrderByDescending(r => r.CreatedAt)
-            .FirstOrDefault();
+            .FirstOrDefaultAsync();
 
         // No admin restriction: Identity locked it after too many wrong passwords.
         if (active == null) return "Hesabınız müvəqqəti olaraq bloklanmışdır.";
