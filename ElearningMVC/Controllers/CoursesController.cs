@@ -86,16 +86,7 @@ public class CoursesController(
             return RedirectToAction("Login", "Account");
         }
 
-        var result = await enrollmentService.EnrollUserAsync(courseId, userId, ct);
-        if (result.Succeeded)
-        {
-            this.FlashSuccess("Təbriklər! Siz uğurla kursa yazıldınız.");
-        }
-        else
-        {
-            this.FlashError(result.ErrorMessage);
-        }
-
+        this.Flash(await enrollmentService.EnrollUserAsync(courseId, userId, ct), "Təbriklər! Siz uğurla kursa yazıldınız.");
         return RedirectToAction(nameof(Details), new { id = courseId });
     }
 
@@ -123,15 +114,7 @@ public class CoursesController(
             return NotFound();
         }
 
-        if (result.Succeeded)
-        {
-            this.FlashSuccess("Rəyiniz göndərildi.");
-        }
-        else
-        {
-            this.FlashError(result.ErrorMessage);
-        }
-
+        this.Flash(result, "Rəyiniz göndərildi.");
         return RedirectToAction(nameof(Details), null, new { id = model.CourseId }, "reviews");
     }
 }

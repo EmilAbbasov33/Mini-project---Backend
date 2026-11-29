@@ -87,12 +87,8 @@ public class CategoriesController(
     [Authorize(Policy = Permissions.Categories.Edit)]
     public async Task<IActionResult> Toggle(int id, bool isActive, CancellationToken ct)
     {
-        var result = await categoryService.SetActiveAsync(id, isActive, ct);
-        if (result.Succeeded)
-            this.FlashSuccess(isActive ? "Kateqoriya saytda göstərilir." : "Kateqoriya saytdan gizlədildi.");
-        else
-            this.FlashError(result.ErrorMessage);
-
+        this.Flash(await categoryService.SetActiveAsync(id, isActive, ct),
+            isActive ? "Kateqoriya saytda göstərilir." : "Kateqoriya saytdan gizlədildi.");
         return RedirectToAction(nameof(Index));
     }
 

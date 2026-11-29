@@ -84,16 +84,7 @@ public static class ControllerResultExtensions
         string successMessage,
         string redirectAction = "Index")
     {
-        var result = await delete();
-        if (result.Succeeded)
-        {
-            controller.FlashSuccess(successMessage);
-        }
-        else
-        {
-            controller.FlashError(result.ErrorMessage);
-        }
-
+        controller.Flash(await delete(), successMessage);
         return controller.RedirectToAction(redirectAction);
     }
 }

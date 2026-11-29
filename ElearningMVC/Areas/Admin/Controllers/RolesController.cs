@@ -99,16 +99,8 @@ public class RolesController(IRoleService roleService) : Controller
     [Authorize(Policy = ElearningMvc.Helpers.Security.Permissions.Roles.Edit)]
     public async Task<IActionResult> Permissions(string roleId, List<string> selectedPermissions)
     {
-        var (success, error) = await roleService.UpdateRolePermissionsAsync(roleId, selectedPermissions, User);
-        if (!success)
-        {
-            this.FlashError(error ?? "İcazələr yenilənərkən xəta baş verdi.");
-        }
-        else
-        {
-            this.FlashSuccess("Rola aid icazələr uğurla yeniləndi.");
-        }
-
+        this.Flash(await roleService.UpdateRolePermissionsAsync(roleId, selectedPermissions, User),
+            "Rola aid icazələr uğurla yeniləndi.");
         return RedirectToAction(nameof(Index), new { id = roleId });
     }
 }

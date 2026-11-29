@@ -45,12 +45,7 @@ public class FeaturesController(IFeatureCardService featureService, IFeatureIcon
             return RedirectToAction(nameof(Index));
         }
 
-        var result = await featureService.SaveBoardAsync(model, ct);
-        if (result.Succeeded)
-            this.FlashSuccess("Üstünlük blokları saxlanıldı.");
-        else
-            this.FlashError(result.ErrorMessage);
-
+        this.Flash(await featureService.SaveBoardAsync(model, ct), "Üstünlük blokları saxlanıldı.");
         return RedirectToAction(nameof(Index));
     }
 
@@ -70,12 +65,7 @@ public class FeaturesController(IFeatureCardService featureService, IFeatureIcon
             return RedirectToAction(nameof(Icons));
         }
 
-        var result = await iconService.CreateAsync(model, ct);
-        if (result.Succeeded)
-            this.FlashSuccess("İkon kitabxanaya əlavə edildi.");
-        else
-            this.FlashError(result.ErrorMessage);
-
+        this.Flash(await iconService.CreateAsync(model, ct), "İkon kitabxanaya əlavə edildi.");
         return RedirectToAction(nameof(Icons));
     }
 

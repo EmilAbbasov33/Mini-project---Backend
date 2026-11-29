@@ -89,12 +89,7 @@ public class EnrollmentsController(AppDbContext context, IEnrollmentService enro
     [Authorize(Policy = Permissions.Enrollments.Edit)]
     public async Task<IActionResult> SetStatus(int id, EnrollmentStatus status, EnrollmentStatus? filter, int? courseId, int page = 1, CancellationToken ct = default)
     {
-        var result = await enrollmentService.SetStatusAsync(id, status, ct);
-        if (result.Succeeded)
-            this.FlashSuccess("Qeydiyyatın statusu yeniləndi.");
-        else
-            this.FlashError(result.ErrorMessage);
-
+        this.Flash(await enrollmentService.SetStatusAsync(id, status, ct), "Qeydiyyatın statusu yeniləndi.");
         return RedirectToAction(nameof(Index), new { status = filter, courseId, page });
     }
 }

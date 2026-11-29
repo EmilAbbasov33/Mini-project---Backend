@@ -13,4 +13,13 @@ public static class FlashMessageExtensions
     public static void FlashSuccess(this Controller controller, string message) => controller.TempData[SuccessKey] = message;
 
     public static void FlashError(this Controller controller, string message) => controller.TempData[ErrorKey] = message;
+
+    /// <summary>Shows <paramref name="successMessage"/> when the operation succeeded, otherwise its error.</summary>
+    public static void Flash(this Controller controller, OperationResult result, string successMessage)
+    {
+        if (result.Succeeded)
+            controller.FlashSuccess(successMessage);
+        else
+            controller.FlashError(result.ErrorMessage);
+    }
 }

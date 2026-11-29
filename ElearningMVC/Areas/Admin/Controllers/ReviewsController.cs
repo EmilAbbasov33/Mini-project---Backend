@@ -77,23 +77,13 @@ public class ReviewsController(IReviewService reviewService, AppDbContext contex
     [Authorize(Policy = Permissions.Reviews.Delete)]
     public async Task<IActionResult> Delete(int id, string? status, int? courseId, CancellationToken ct)
     {
-        var result = await reviewService.DeleteAsync(id, ct);
-        if (result.Succeeded)
-            this.FlashSuccess("Rəy silindi.");
-        else
-            this.FlashError(result.ErrorMessage);
-
+        this.Flash(await reviewService.DeleteAsync(id, ct), "Rəy silindi.");
         return RedirectToAction(nameof(Index), new { status, courseId });
     }
 
     private async Task<IActionResult> SetApprovedAsync(int id, bool approved, string successMessage, string? status, int? courseId, CancellationToken ct)
     {
-        var result = await reviewService.SetApprovedAsync(id, approved, ct);
-        if (result.Succeeded)
-            this.FlashSuccess(successMessage);
-        else
-            this.FlashError(result.ErrorMessage);
-
+        this.Flash(await reviewService.SetApprovedAsync(id, approved, ct), successMessage);
         return RedirectToAction(nameof(Index), new { status, courseId });
     }
 }

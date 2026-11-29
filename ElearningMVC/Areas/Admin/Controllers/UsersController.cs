@@ -153,12 +153,7 @@ public class UsersController(
     [Authorize(Policy = Permissions.Users.Restrict)]
     public async Task<IActionResult> Lift(string id)
     {
-        var result = await userService.LiftRestrictionAsync(id, User);
-        if (result.Succeeded)
-            this.FlashSuccess("Hesab yenidən aktivləşdirildi.");
-        else
-            this.FlashError(result.ErrorMessage);
-
+        this.Flash(await userService.LiftRestrictionAsync(id, User), "Hesab yenidən aktivləşdirildi.");
         return RedirectToAction(nameof(Index));
     }
 
@@ -177,15 +172,11 @@ public class UsersController(
     [Authorize(Policy = Permissions.Users.Edit)]
     public async Task<IActionResult> ManageRoles(string userId, List<string> selectedRoles)
     {
-        var (success, error) = await userService.UpdateUserRolesAsync(userId, selectedRoles, User);
-        if (!success)
-        {
-            this.FlashError(error ?? "Rollar yenilənərkən xəta baş verdi.");
-            return RedirectToAction(nameof(ManageRoles), new { id = userId });
-        }
-
-        this.FlashSuccess("İstifadəçi rolları uğurla yeniləndi.");
-        return RedirectToAction(nameof(Index));
+        var result = await userService.UpdateUserRolesAsync(userId, selectedRoles, User);
+        this.Flash(result, "İstifadəçi rolları uğurla yeniləndi.");
+        return result.Succeeded
+            ? RedirectToAction(nameof(Index))
+            : RedirectToAction(nameof(ManageRoles), new { id = userId });
     }
 
     /// <summary>Same rule the POST actions enforce: not yourself, and only SuperAdmin may touch a SuperAdmin.</summary>
