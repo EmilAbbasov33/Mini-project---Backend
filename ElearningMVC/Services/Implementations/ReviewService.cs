@@ -10,7 +10,8 @@ public class ReviewService(AppDbContext context) : IReviewService
     /// <summary>The course page shows at most this many reviews.</summary>
     private const int MaxPublicReviews = 50;
 
-    public async Task<IReadOnlyList<ReviewItemVM>> GetApprovedAsync(int courseId, CancellationToken ct = default) =>
+    /// <summary>Approved reviews of a course, newest first.</summary>
+    private async Task<IReadOnlyList<ReviewItemVM>> GetApprovedAsync(int courseId, CancellationToken ct) =>
         await context.CourseReviews
             .AsNoTracking()
             .Where(r => r.CourseId == courseId && r.IsApproved)
@@ -29,17 +30,42 @@ public class ReviewService(AppDbContext context) : IReviewService
             .Select(r => new ReviewSourceVM(r.Id, r.AppUser!.FullName, r.AppUser.ProfilePictureUrl, r.Course!.Title, r.Rating, r.Comment, r.AppUser.Occupation, r.AppUser.JobTitle))
             .ToListAsync(ct);
 
-    public Task<ReviewItemVM?> GetPendingOwnAsync(int courseId, string userId, CancellationToken ct = default) =>
-        context.CourseReviews
-            .AsNoTracking()
-            .Where(r => r.CourseId == courseId && r.AppUserId == userId && !r.IsApproved)
-            .Select(r => new ReviewItemVM(r.Id, r.AppUser!.FullName, r.AppUser.ProfilePictureUrl, r.Rating, r.Comment, r.SubmittedAt, r.AppUser.Occupation, r.AppUser.JobTitle))
+    public async Task<CourseReviewsVM> GetCourseReviewsAsync(int courseId, string? userId, bool canReview, CancellationToken ct = default)
+    {
+        var reviews = new CourseReviewsVM
+        {
+            Items = await GetApprovedAsync(courseId, ct),
+            Form = new ReviewVM { CourseId = courseId },
+            CanReview = canReview
+        };
+
+        if (string.IsNullOrEmpty(userId)) return reviews;
+
+        // One query for the user's own review: it pre-fills the form, and while it is pending only they see it.
+        var own = await context.CourseReviews
+            .Where(r => r.CourseId == courseId && r.AppUserId == userId)
+            .Select(r => new
+            {
+                r.Rating,
+                r.Comment,
+                r.IsApproved,
+                Item = new ReviewItemVM(r.Id, r.AppUser!.FullName, r.AppUser.ProfilePictureUrl, r.Rating, r.Comment, r.SubmittedAt, r.AppUser.Occupation, r.AppUser.JobTitle)
+            })
             .FirstOrDefaultAsync(ct);
 
-    public Task<CourseReview?> GetByUserAsync(int courseId, string userId, CancellationToken ct = default) =>
-        context.CourseReviews.AsNoTracking().FirstOrDefaultAsync(r => r.CourseId == courseId && r.AppUserId == userId, ct);
+        if (own != null)
+        {
+            reviews.HasOwnReview = true;
+            reviews.PendingOwn = own.IsApproved ? null : own.Item;
+            reviews.Form.Rating = own.Rating;
+            reviews.Form.Comment = own.Comment;
+        }
 
-    public Task<bool> CanReviewAsync(int courseId, string userId, CancellationToken ct = default) =>
+        return reviews;
+    }
+
+    /// <summary>Only students with a running or finished enrollment (not a cancelled one) may review a course.</summary>
+    private Task<bool> CanReviewAsync(int courseId, string userId, CancellationToken ct) =>
         context.Enrollments.Where(Enrollment.IsNotCancelled).AnyAsync(e => e.CourseId == courseId && e.AppUserId == userId, ct);
 
     public async Task<OperationResult> SubmitAsync(string userId, ReviewVM model, CancellationToken ct = default)

@@ -34,41 +34,16 @@ public class CoursesController(
             return NotFound();
         }
 
-        var isEnrolled = false;
-        var reviews = new CourseReviewsVM
-        {
-            Items = await reviewService.GetApprovedAsync(id, ct),
-            Form = new ReviewVM { CourseId = id }
-        };
-
-        if (User.Identity?.IsAuthenticated == true)
-        {
-            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            if (!string.IsNullOrEmpty(userId))
-            {
-                isEnrolled = await enrollmentService.IsUserEnrolledAsync(id, userId, ct);
-                reviews.CanReview = await reviewService.CanReviewAsync(id, userId, ct);
-
-                // Pre-fill the form with the user's own review (approved or still waiting).
-                var own = await reviewService.GetByUserAsync(id, userId, ct);
-                if (own != null)
-                {
-                    reviews.HasOwnReview = true;
-                    reviews.PendingOwn = await reviewService.GetPendingOwnAsync(id, userId, ct);
-                    reviews.Form.Rating = own.Rating;
-                    reviews.Form.Comment = own.Comment;
-                }
-            }
-        }
-
-        var relatedCourses = await courseService.GetRelatedCoursesAsync(id, course.CategoryId, count: 3, ct);
+        // Guests have no id; being enrolled is also what allows writing a review.
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        var isEnrolled = !string.IsNullOrEmpty(userId) && await enrollmentService.IsUserEnrolledAsync(id, userId, ct);
 
         var model = new CourseDetailVM
         {
             Course = course,
             IsUserEnrolled = isEnrolled,
-            RelatedCourses = relatedCourses,
-            Reviews = reviews
+            RelatedCourses = await courseService.GetRelatedCoursesAsync(id, course.CategoryId, count: 3, ct),
+            Reviews = await reviewService.GetCourseReviewsAsync(id, userId, canReview: isEnrolled, ct)
         };
 
         return View(model);
@@ -79,14 +54,7 @@ public class CoursesController(
     [Authorize]
     public async Task<IActionResult> Enroll(int courseId, CancellationToken ct = default)
     {
-        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-        if (string.IsNullOrEmpty(userId))
-        {
-            ReturnUrlStore.Remember(HttpContext, Url.Action("Details", new { id = courseId }));
-            return RedirectToAction("Login", "Account");
-        }
-
-        this.Flash(await enrollmentService.EnrollUserAsync(courseId, userId, ct), "Təbriklər! Siz uğurla kursa yazıldınız.");
+        this.Flash(await enrollmentService.EnrollUserAsync(courseId, CurrentUserId, ct), "Təbriklər! Siz uğurla kursa yazıldınız.");
         return RedirectToAction(nameof(Details), new { id = courseId });
     }
 
@@ -95,20 +63,13 @@ public class CoursesController(
     [Authorize]
     public async Task<IActionResult> Review(ReviewVM model, CancellationToken ct = default)
     {
-        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-        if (string.IsNullOrEmpty(userId))
-        {
-            ReturnUrlStore.Remember(HttpContext, Url.Action("Details", new { id = model.CourseId }) + "#reviews");
-            return RedirectToAction("Login", "Account");
-        }
-
         if (!ModelState.IsValid)
         {
             this.FlashError(string.Join(" ", ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage)));
             return RedirectToAction(nameof(Details), null, new { id = model.CourseId }, "reviews");
         }
 
-        var result = await reviewService.SubmitAsync(userId, model, ct);
+        var result = await reviewService.SubmitAsync(CurrentUserId, model, ct);
         if (result.IsNotFound)
         {
             return NotFound();
@@ -117,4 +78,8 @@ public class CoursesController(
         this.Flash(result, "Rəyiniz göndərildi.");
         return RedirectToAction(nameof(Details), null, new { id = model.CourseId }, "reviews");
     }
+
+    /// <summary>[Authorize] actions always have a signed-in user, so the id is always there.</summary>
+    private string CurrentUserId => User.FindFirstValue(ClaimTypes.NameIdentifier)
+        ?? throw new InvalidOperationException("The signed-in user has no identifier claim.");
 }
