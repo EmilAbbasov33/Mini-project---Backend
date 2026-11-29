@@ -61,7 +61,6 @@ public static class ViewModelMappings
         IsPublished = course.IsPublished,
         HasCertificate = course.HasCertificate,
         Format = course.Format,
-        AccessText = course.AccessText,
         CategoryId = course.CategoryId,
         InstructorId = course.InstructorId
     };
@@ -77,7 +76,6 @@ public static class ViewModelMappings
         course.IsPublished = model.IsPublished;
         course.HasCertificate = model.HasCertificate;
         course.Format = model.Format.Trim();
-        course.AccessText = model.AccessText.Trim();
         course.CategoryId = model.CategoryId;
         course.InstructorId = model.InstructorId;
     }

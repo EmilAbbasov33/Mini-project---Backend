@@ -40,10 +40,6 @@ public class CourseVM
     [StringLength(50, ErrorMessage = "Format 50 simvoldan çox ola bilməz.")]
     public string Format { get; set; } = "Onlayn";
 
-    [Required(ErrorMessage = "Bu mətn mütləqdir.")]
-    [StringLength(200, ErrorMessage = "Mətn 200 simvoldan çox ola bilməz.")]
-    public string AccessText { get; set; } = "Tam kurs və ömürlük giriş";
-
     [Range(1, int.MaxValue, ErrorMessage = "Kateqoriya seçilməlidir.")]
     public int CategoryId { get; set; }
 

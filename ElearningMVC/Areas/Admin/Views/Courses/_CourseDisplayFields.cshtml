@@ -1,18 +1,11 @@
 @model CourseVM
 
 <div class="row g-3">
-    <div class="col-md-4">
+    <div class="col-md-6">
         <label class="admin-field" asp-for="Format">
             <span>Format</span>
             <input asp-for="Format" class="admin-input" placeholder="Məsələn: Onlayn, Hibrid, Əyani" />
             <span asp-validation-for="Format" class="admin-val-msg"></span>
-        </label>
-    </div>
-    <div class="col-md-8">
-        <label class="admin-field" asp-for="AccessText">
-            <span>Qiymətin altındakı mətn</span>
-            <input asp-for="AccessText" class="admin-input" placeholder="Məsələn: Tam kurs və ömürlük giriş" />
-            <span asp-validation-for="AccessText" class="admin-val-msg"></span>
         </label>
     </div>
 </div>

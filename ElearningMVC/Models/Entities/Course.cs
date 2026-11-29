@@ -14,7 +14,6 @@ public class Course
     public bool IsPublished { get; set; } = true;
     public bool HasCertificate { get; set; } = true;
     public string Format { get; set; } = "Onlayn";
-    public string AccessText { get; set; } = "Tam kurs və ömürlük giriş";
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
     public int CategoryId { get; set; }
