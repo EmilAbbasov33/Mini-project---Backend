@@ -1833,6 +1833,16 @@ textarea:focus-visible,
     filter: brightness(0) invert(1);
 }
 
+.points-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.points-row .admin-input {
+    flex: 1;
+}
+
 .instructor-dropdown {
     position: relative;
 }

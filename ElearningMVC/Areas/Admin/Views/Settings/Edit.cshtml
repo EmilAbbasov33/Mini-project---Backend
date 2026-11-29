@@ -126,11 +126,29 @@
                     <span asp-validation-for="AboutImageFile" class="admin-val-msg"></span>
                 </div>
 
-                <label class="admin-field" asp-for="AboutPoints">
-                    <span>Üstünlük bəndləri (hər sətirdə 1 bənd)</span>
-                    <textarea asp-for="AboutPoints" class="admin-textarea" rows="5"></textarea>
+                <div class="admin-field" data-points-editor>
+                    <span>Üstünlük bəndləri</span>
+                    <input type="hidden" asp-for="AboutPoints" data-points-value />
+                    <div class="d-flex flex-column gap-2" data-points-list>
+                        @foreach (var point in Model.AboutPoints.Split(["\r\n", "\r", "\n"], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+                        {
+                            <div class="points-row">
+                                <input type="text" class="admin-input" value="@point" maxlength="150" aria-label="Üstünlük bəndi" />
+                                <button type="button" class="btn-admin btn-admin-sm btn-danger-text" data-point-remove>Sil</button>
+                            </div>
+                        }
+                    </div>
+                    <template data-point-template>
+                        <div class="points-row">
+                            <input type="text" class="admin-input" maxlength="150" placeholder="Məs: Sertifikat Təminatı" aria-label="Üstünlük bəndi" />
+                            <button type="button" class="btn-admin btn-admin-sm btn-danger-text" data-point-remove>Sil</button>
+                        </div>
+                    </template>
+                    <div>
+                        <button type="button" class="btn-admin btn-line btn-admin-sm" data-point-add>+ Bənd əlavə et</button>
+                    </div>
                     <span asp-validation-for="AboutPoints" class="admin-val-msg"></span>
-                </label>
+                </div>
             </div>
         </section>
     </div>
@@ -169,6 +187,55 @@
                     break;
                 }
             }
+        })();
+
+        // "About" bullet points: one input per point; the hidden AboutPoints field holds them one per line.
+        (function () {
+            var editor = document.querySelector('[data-points-editor]');
+            if (!editor) return;
+
+            var list = editor.querySelector('[data-points-list]');
+            var hidden = editor.querySelector('[data-points-value]');
+            var template = editor.querySelector('[data-point-template]');
+
+            function sync() {
+                var values = Array.prototype.map.call(list.querySelectorAll('input'), function (i) { return i.value.trim(); })
+                    .filter(function (v) { return v.length > 0; });
+                hidden.value = values.join('\n');
+            }
+
+            function addRow(focus) {
+                var row = template.content.firstElementChild.cloneNode(true);
+                list.appendChild(row);
+                if (focus) row.querySelector('input').focus();
+                return row;
+            }
+
+            editor.querySelector('[data-point-add]').addEventListener('click', function () { addRow(true); });
+
+            list.addEventListener('click', function (e) {
+                var btn = e.target.closest('[data-point-remove]');
+                if (!btn) return;
+                btn.closest('.points-row').remove();
+                if (!list.children.length) addRow(false);
+                sync();
+            });
+
+            list.addEventListener('input', sync);
+
+            // Enter adds the next point instead of submitting the whole form.
+            list.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter' && e.target.matches('input')) {
+                    e.preventDefault();
+                    addRow(true);
+                }
+            });
+
+            var form = editor.closest('form');
+            if (form) form.addEventListener('submit', sync);
+
+            if (!list.children.length) addRow(false);
+            sync();
         })();
     </script>
 }
