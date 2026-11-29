@@ -37,6 +37,12 @@
 }
 
 
+/*** Font ***/
+/* Heebo (the template font) has no Azerbaijani letters such as "ə", so the whole site uses Noto Sans. */
+body, .tooltip, .popover {
+    font-family: 'Noto Sans', sans-serif;
+}
+
 /*** Button ***/
 .btn {
     font-family: 'Nunito', sans-serif;
@@ -118,7 +124,9 @@
 
 .navbar-light .navbar-nav .nav-link {
     color: var(--dark);
-    font-weight: 500;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700;
+    letter-spacing: .3px;
 }
 
 /* Course detail price card: stays below the navbar while scrolling.
