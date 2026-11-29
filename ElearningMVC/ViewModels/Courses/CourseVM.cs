@@ -46,6 +46,10 @@ public class CourseVM
     [MinLength(1, ErrorMessage = "Ən azı bir təlimçi seçilməlidir.")]
     public List<int> InstructorIds { get; set; } = [];
 
+    /// <summary>Display only: enrollment counts shown on the edit page and preview card.</summary>
+    public int EnrollmentCount { get; set; }
+    public int StudentCount { get; set; }
+
     public IEnumerable<SelectListItem>? AvailableCategories { get; set; }
     public IEnumerable<SelectListItem>? AvailableInstructors { get; set; }
 }

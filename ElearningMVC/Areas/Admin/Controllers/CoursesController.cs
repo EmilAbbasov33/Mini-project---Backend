@@ -110,7 +110,7 @@ public class CoursesController(
 
         if (model.Id > 0)
         {
-            (ViewBag.EnrollmentCount, ViewBag.StudentCount) = await courseService.GetEnrollmentStatsAsync(model.Id, ct);
+            (model.EnrollmentCount, model.StudentCount) = await courseService.GetEnrollmentStatsAsync(model.Id, ct);
         }
     }
 }

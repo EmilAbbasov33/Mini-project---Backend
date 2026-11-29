@@ -1,6 +1,5 @@
 @model CourseVM
 @{
-    var studentCount = ViewBag.StudentCount is int sc ? sc : 0;
     var hasImg = !string.IsNullOrEmpty(Model.ExistingImageUrl);
     var abbrSource = string.IsNullOrWhiteSpace(Model.Title) ? "KS" : Model.Title;
     var words = abbrSource.Split(' ', StringSplitOptions.RemoveEmptyEntries);
@@ -174,7 +173,7 @@
             <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid #E9ECEF; font-size: 13px; color: var(--muted); text-align: center;">
                 <span id="coursePreviewInstructor" style="padding: 10px 4px; border-right: 1px solid #E9ECEF; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">Təlimçi</span>
                 <span style="padding: 10px 4px; border-right: 1px solid #E9ECEF;"><span id="coursePreviewHours">@Model.DurationHours</span> saat</span>
-                <span style="padding: 10px 4px;">@studentCount tələbə</span>
+                <span style="padding: 10px 4px;">@Model.StudentCount tələbə</span>
             </div>
         </div>
 

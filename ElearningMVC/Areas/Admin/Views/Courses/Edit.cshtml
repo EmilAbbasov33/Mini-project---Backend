@@ -4,7 +4,6 @@
 @{
     ViewData["Title"] = "Kursu redaktə et";
     var canDelete = (await AuthorizationService.AuthorizeAsync(User, Permissions.Courses.Delete)).Succeeded;
-    var enrollmentCount = ViewBag.EnrollmentCount is int ec ? ec : 0;
 }
 
 <header class="admin-page-header">
@@ -19,7 +18,7 @@
     {
         <form asp-action="Delete" asp-route-id="@Model.Id" method="post"
               data-confirm-title="“@Model.Title” silinsin?"
-              data-confirm="Kursla birlikdə ona bağlı @enrollmentCount kursa yazılma da silinəcək. Bunu geri qaytarmaq olmur. Sadəcə saytdan gizlətmək istəyirsinizsə, “Saytda göstərilsin” açarını söndürün."
+              data-confirm="Kursla birlikdə ona bağlı @Model.EnrollmentCount kursa yazılma da silinəcək. Bunu geri qaytarmaq olmur. Sadəcə saytdan gizlətmək istəyirsinizsə, “Saytda göstərilsin” açarını söndürün."
               data-confirm-btn="Kursu sil">
             @Html.AntiForgeryToken()
             <button type="submit" class="btn-admin btn-danger-line">Kursu sil</button>
