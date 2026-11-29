@@ -278,6 +278,20 @@ public class UserManagementService(
         return OperationResult.Success();
     }
 
+    public async Task<bool> MayRestrictAsync(string userId, ClaimsPrincipal actor) =>
+        await userManager.FindByIdAsync(userId) is not { } target
+        || (await ValidateRestrictionAllowedAsync(target, actor)).Succeeded;
+
+    /// <summary>Not yourself, and only a SuperAdmin may change a SuperAdmin's roles (the changed roles are checked on save).</summary>
+    public async Task<bool> MayEditRolesAsync(string userId, ClaimsPrincipal actor)
+    {
+        if (userManager.GetUserId(actor) == userId) return false;
+        if (actor.IsInRole(nameof(Roles.SuperAdmin))) return true;
+
+        return await userManager.FindByIdAsync(userId) is not { } target
+            || !await userManager.IsInRoleAsync(target, nameof(Roles.SuperAdmin));
+    }
+
     /// <summary>Same anti-escalation rules as role changes: not yourself, SuperAdmin only by SuperAdmin, nobody above your own permissions.</summary>
     private async Task<OperationResult> ValidateRestrictionAllowedAsync(AppUser target, ClaimsPrincipal actor)
     {

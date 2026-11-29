@@ -14,4 +14,9 @@ public interface IUserManagementService
     Task<RestrictUserPageVM?> GetRestrictionPageAsync(string userId);
     Task<OperationResult> RestrictAsync(RestrictUserVM model, ClaimsPrincipal actor);
     Task<OperationResult> LiftRestrictionAsync(string userId, ClaimsPrincipal actor);
+
+    // The checks the POST actions run, for the pages and buttons in front of them.
+    // A missing user returns true, so the page itself answers "not found".
+    Task<bool> MayRestrictAsync(string userId, ClaimsPrincipal actor);
+    Task<bool> MayEditRolesAsync(string userId, ClaimsPrincipal actor);
 }
