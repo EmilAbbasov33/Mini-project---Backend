@@ -1,6 +1,7 @@
 namespace ElearningMvc.ViewModels.Users;
 
-public sealed class AdminUserListVM
+/// <summary>A record, so the controller can add the roles and the actor flags with a <c>with</c> expression.</summary>
+public sealed record AdminUserListVM
 {
     public IReadOnlyList<UserListItemVM> Users { get; init; } = [];
     public IReadOnlyList<RoleListItemVM> AvailableRoles { get; init; } = [];
@@ -18,4 +19,7 @@ public sealed class AdminUserListVM
     public int ActiveCount { get; init; }
     public int FrozenCount { get; init; }
     public int BannedCount { get; init; }
+
+    /// <summary>Users without any role, for the aside card.</summary>
+    public int NoRoleCount { get; init; }
 }

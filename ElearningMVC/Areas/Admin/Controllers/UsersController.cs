@@ -1,9 +1,7 @@
 using System.Security.Claims;
-using ElearningMvc.Data;
 using ElearningMvc.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 
 namespace ElearningMvc.Areas.Admin.Controllers;
 
@@ -12,17 +10,21 @@ namespace ElearningMvc.Areas.Admin.Controllers;
 public class UsersController(
     IUserManagementService userService,
     IRoleService roleService,
-    AppDbContext context,
     IAuthorizationService authorization) : Controller
 {
     [HttpGet]
     public async Task<IActionResult> Index(string? search = null, string? status = null, CancellationToken ct = default)
     {
-        var allUsers = (await userService.GetAllUsersWithRolesAsync()).ToList();
+        var vm = await userService.GetUserListAsync(search, status, ct);
         var roles = (await roleService.GetAllRolesAsync()).ToList();
+        vm = vm with
+        {
+            AvailableRoles = roles,
+            CurrentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier),
+            IsActorSuperAdmin = User.IsInRole(nameof(Roles.SuperAdmin)),
+            CanRestrict = (await authorization.AuthorizeAsync(User, Permissions.Users.Restrict)).Succeeded
+        };
 
-        var totalUsersCount = allUsers.Count;
-        var noRoleCount = allUsers.Count(u => u.Roles.Count == 0);
         var orderedRoles = roles.OrderByDescending(r => r.UsersCount).ThenBy(r => r.Name).ToList();
         var userStats = orderedRoles.Take(3)
             .Select(r => new AsideStatVM(r.Name, r.UsersCount.ToString()))
@@ -31,9 +33,9 @@ public class UsersController(
         {
             userStats.Add(new AsideStatVM("Digər", orderedRoles.Skip(3).Sum(r => r.UsersCount).ToString()));
         }
-        if (noRoleCount > 0)
+        if (vm.NoRoleCount > 0)
         {
-            userStats.Add(new AsideStatVM("Rolsuz", noRoleCount.ToString()));
+            userStats.Add(new AsideStatVM("Rolsuz", vm.NoRoleCount.ToString()));
         }
 
         var activeRolesCount = orderedRoles.Count(r => r.UsersCount > 0);
@@ -41,58 +43,13 @@ public class UsersController(
         this.SetAside(new AsideCardVM(
             Image: "users.webp",
             Title: "Vəsiqələr",
-            Summary: $"Saytda {totalUsersCount} qeydiyyatlı istifadəçi var.",
+            Summary: $"Saytda {vm.AllCount} qeydiyyatlı istifadəçi var.",
             Stats: userStats,
             SceneName: "Users",
             SceneData: new VitrinSceneDataVM
             {
                 ActiveUserRolesCount = activeRolesCount
             }));
-
-        // Tab counts always describe everybody, whatever the search or the selected tab.
-        var activeCount = allUsers.Count(u => u.State is AccountState.Active or AccountState.AutoLocked);
-        var frozenCount = allUsers.Count(u => u.State == AccountState.Frozen);
-        var bannedCount = allUsers.Count(u => u.State == AccountState.Banned);
-        var normalizedStatus = status is "active" or "frozen" or "banned" ? status : null;
-
-        if (!string.IsNullOrWhiteSpace(search))
-        {
-            var s = search.Trim();
-            allUsers = allUsers
-                .Where(u =>
-                    u.FullName.Contains(s, StringComparison.OrdinalIgnoreCase) ||
-                    u.Email.Contains(s, StringComparison.OrdinalIgnoreCase))
-                .ToList();
-        }
-
-        allUsers = normalizedStatus switch
-        {
-            "active" => allUsers.Where(u => u.State is AccountState.Active or AccountState.AutoLocked).ToList(),
-            "frozen" => allUsers.Where(u => u.State == AccountState.Frozen).ToList(),
-            "banned" => allUsers.Where(u => u.State == AccountState.Banned).ToList(),
-            _ => allUsers
-        };
-
-        var enrollmentCounts = await context.Enrollments
-            .GroupBy(e => e.AppUserId)
-            .Select(g => new { UserId = g.Key, Count = g.Count() })
-            .ToDictionaryAsync(x => x.UserId, x => x.Count, ct);
-
-        var vm = new AdminUserListVM
-        {
-            Users = allUsers,
-            AvailableRoles = roles,
-            EnrollmentCounts = enrollmentCounts,
-            Search = search,
-            CurrentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier),
-            IsActorSuperAdmin = User.IsInRole(nameof(Roles.SuperAdmin)),
-            CanRestrict = (await authorization.AuthorizeAsync(User, Permissions.Users.Restrict)).Succeeded,
-            Status = normalizedStatus,
-            AllCount = totalUsersCount,
-            ActiveCount = activeCount,
-            FrozenCount = frozenCount,
-            BannedCount = bannedCount
-        };
 
         return View(vm);
     }

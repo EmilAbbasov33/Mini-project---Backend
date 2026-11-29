@@ -13,7 +13,52 @@ public class UserManagementService(
     RoleManager<AppRole> roleManager,
     UserManager<AppUser> userManager) : IUserManagementService
 {
-    public async Task<IEnumerable<UserListItemVM>> GetAllUsersWithRolesAsync()
+    public async Task<AdminUserListVM> GetUserListAsync(string? search, string? status, CancellationToken ct = default)
+    {
+        // The state comes from restrictions and the Identity lockout, so it is resolved in memory for everybody;
+        // the tab counters always describe all users, whatever the search or the selected tab.
+        var allUsers = await GetAllUsersWithRolesAsync();
+        var normalizedStatus = status is "active" or "frozen" or "banned" ? status : null;
+
+        var users = allUsers.Where(u => normalizedStatus is null || StatusOf(u) == normalizedStatus);
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var s = search.Trim();
+            users = users.Where(u =>
+                u.FullName.Contains(s, StringComparison.OrdinalIgnoreCase) ||
+                u.Email.Contains(s, StringComparison.OrdinalIgnoreCase));
+        }
+
+        var listed = users.ToList();
+        var listedIds = listed.Select(u => u.Id).ToList();
+
+        return new AdminUserListVM
+        {
+            Users = listed,
+            EnrollmentCounts = await context.Enrollments
+                .Where(e => listedIds.Contains(e.AppUserId))
+                .GroupBy(e => e.AppUserId)
+                .Select(g => new { UserId = g.Key, Count = g.Count() })
+                .ToDictionaryAsync(x => x.UserId, x => x.Count, ct),
+            Search = search,
+            Status = normalizedStatus,
+            AllCount = allUsers.Count,
+            ActiveCount = allUsers.Count(u => StatusOf(u) == "active"),
+            FrozenCount = allUsers.Count(u => StatusOf(u) == "frozen"),
+            BannedCount = allUsers.Count(u => StatusOf(u) == "banned"),
+            NoRoleCount = allUsers.Count(u => u.Roles.Count == 0)
+        };
+    }
+
+    /// <summary>The status tab a user belongs to; an automatic lockout still counts as active.</summary>
+    private static string StatusOf(UserListItemVM user) => user.State switch
+    {
+        AccountState.Frozen => "frozen",
+        AccountState.Banned => "banned",
+        _ => "active"
+    };
+
+    private async Task<List<UserListItemVM>> GetAllUsersWithRolesAsync()
     {
         var users = await userManager.Users.AsNoTracking().ToListAsync();
 
