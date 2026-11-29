@@ -69,6 +69,20 @@ Services             Business logic behind interfaces
 ViewModels           Form and page models (e.g. Accounts/RegisterVM, Home/HomeVM)
 ```
 
+## Code knowledge graph (optional, local only)
+
+To explore the code (as a person or with an AI assistant) you can build a knowledge graph with
+[graphify](https://github.com/Graphify-Labs/graphify) (`pip install graphifyy`, note the double y):
+
+```bash
+graphify extract . --code-only   # offline, no API cost
+graphify cluster-only .          # writes graphify-out/GRAPH_REPORT.md and graph.html
+graphify update .                # refresh after code changes
+```
+
+The result goes to `graphify-out/`. It is a generated, local folder: **do not commit or push it**.
+Add the line `graphify-out/` to your local `.git/info/exclude` (never pushed) before building it.
+AI assistants should also read `AGENTS.md`.
 ## Security model
 
 - **Permissions** (`Helpers/Security/Permissions.cs`) are role claims. Each permission is also a policy
