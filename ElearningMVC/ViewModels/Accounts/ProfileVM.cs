@@ -9,7 +9,7 @@ public class ProfileVM : IValidatableObject
     [Required(ErrorMessage = "Ad və Soyad daxil edilməlidir.")]
     [StringLength(100, MinimumLength = 3, ErrorMessage = "Ad və Soyad ən az 3 simvol olmalıdır.")]
     [Display(Name = "Ad və Soyad")]
-    public string FullName { get; set; } = string.Empty;
+    public string FullName { get; set; } = null!;
 
     /// <summary>Shown read-only; always reloaded from the account, never taken from the form.</summary>
     public string? Email { get; set; }

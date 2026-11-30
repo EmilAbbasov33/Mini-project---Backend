@@ -10,10 +10,10 @@ public class CourseVM
 
     [Required(ErrorMessage = "Kursun başlığı mütləqdir.")]
     [StringLength(200, ErrorMessage = "Başlıq 200 simvoldan çox ola bilməz.")]
-    public string Title { get; set; } = string.Empty;
+    public string Title { get; set; } = null!;
 
     [Required(ErrorMessage = "Kurs haqqında məlumat mütləqdir.")]
-    public string Description { get; set; } = string.Empty;
+    public string Description { get; set; } = null!;
 
     [Required(ErrorMessage = "Qiymət daxil edilməlidir.")]
     [Range(0, 10000, ErrorMessage = "Qiymət 0 ilə 10000 AZN arasında olmalıdır.")]

@@ -6,7 +6,7 @@ namespace ElearningMvc.ViewModels.Users;
 public class RestrictUserVM : IValidatableObject
 {
     [Required]
-    public string UserId { get; set; } = string.Empty;
+    public string UserId { get; set; } = null!;
 
     public RestrictionType Type { get; set; } = RestrictionType.Freeze;
 

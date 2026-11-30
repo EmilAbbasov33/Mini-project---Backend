@@ -5,7 +5,7 @@ public class CourseReview : BaseEntity
     /// <summary>1 to 5 stars (also enforced by a check constraint).</summary>
     public int Rating { get; set; }
 
-    public string Comment { get; set; } = string.Empty;
+    public string Comment { get; set; } = null!;
 
     /// <summary>Only approved reviews are shown on the course page and counted in the course rating.</summary>
     public bool IsApproved { get; set; }
@@ -16,6 +16,6 @@ public class CourseReview : BaseEntity
     public int CourseId { get; set; }
     public Course? Course { get; set; }
 
-    public string AppUserId { get; set; } = string.Empty;
+    public string AppUserId { get; set; } = null!;
     public AppUser? AppUser { get; set; }
 }

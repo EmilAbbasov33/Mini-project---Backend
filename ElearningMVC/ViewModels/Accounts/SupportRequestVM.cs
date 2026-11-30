@@ -5,14 +5,14 @@ namespace ElearningMvc.ViewModels.Accounts;
 public class SupportRequestVM : IValidatableObject
 {
     [Required(ErrorMessage = "Mövzu seçin.")]
-    public string Topic { get; set; } = string.Empty;
+    public string Topic { get; set; } = null!;
 
     [StringLength(150, ErrorMessage = "Başlıq 150 simvoldan çox ola bilməz.")]
     public string? CustomSubject { get; set; }
 
     [Required(ErrorMessage = "Mesajınızı daxil edin.")]
     [StringLength(2000, MinimumLength = 5, ErrorMessage = "Mesaj ən az 5 simvol olmalıdır.")]
-    public string Message { get; set; } = string.Empty;
+    public string Message { get; set; } = null!;
 
     /// <summary>The subject that is stored: the chosen preset or the user's own title.</summary>
     public string Subject => Topic == SupportTopics.Other ? (CustomSubject ?? string.Empty).Trim() : Topic;

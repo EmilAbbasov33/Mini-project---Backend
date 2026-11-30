@@ -180,7 +180,7 @@
                     <span>Üstünlük bəndləri</span>
                     <input type="hidden" asp-for="AboutPoints" data-points-value />
                     <div class="d-flex flex-column gap-2" data-points-list>
-                        @foreach (var point in Model.AboutPoints.Split(["\r\n", "\r", "\n"], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+                        @foreach (var point in (Model.AboutPoints ?? string.Empty).Split(["\r\n", "\r", "\n"], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
                         {
                             <div class="points-row">
                                 <input type="text" class="admin-input" value="@point" maxlength="150" aria-label="Üstünlük bəndi" />

@@ -5,9 +5,9 @@ namespace ElearningMvc.ViewModels.Users;
 /// <summary>Everything the admin "user details" page shows about one account.</summary>
 public sealed class UserDetailsVM
 {
-    public string Id { get; init; } = string.Empty;
-    public string FullName { get; init; } = string.Empty;
-    public string Email { get; init; } = string.Empty;
+    public string Id { get; init; } = null!;
+    public string FullName { get; init; } = null!;
+    public string Email { get; init; } = null!;
     public string? ProfilePictureUrl { get; init; }
     public DateTime CreatedAt { get; init; }
 

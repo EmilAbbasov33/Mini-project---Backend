@@ -14,5 +14,5 @@ public class ReviewVM
     [Required(ErrorMessage = "Rəy mətni yazılmalıdır.")]
     [StringLength(1000, MinimumLength = 5, ErrorMessage = "Rəy 5 ilə 1000 simvol arasında olmalıdır.")]
     [Display(Name = "Rəyiniz")]
-    public string Comment { get; set; } = string.Empty;
+    public string Comment { get; set; } = null!;
 }

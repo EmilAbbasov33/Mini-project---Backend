@@ -9,15 +9,15 @@ public class TestimonialVM
 
     [Required(ErrorMessage = "Tələbənin adı mütləqdir.")]
     [StringLength(100, ErrorMessage = "Ad 100 simvoldan çox ola bilməz.")]
-    public string ClientName { get; set; } = string.Empty;
+    public string ClientName { get; set; } = null!;
 
     [Required(ErrorMessage = "Vəzifə/Peşə mütləqdir.")]
     [StringLength(100, ErrorMessage = "Vəzifə 100 simvoldan çox ola bilməz.")]
-    public string Profession { get; set; } = string.Empty;
+    public string Profession { get; set; } = null!;
 
     [Required(ErrorMessage = "Rəy mütləqdir.")]
     [StringLength(1000, ErrorMessage = "Rəy 1000 simvoldan çox ola bilməz.")]
-    public string Comment { get; set; } = string.Empty;
+    public string Comment { get; set; } = null!;
 
     public string? ExistingImageUrl { get; set; }
     [AllowedImage]

@@ -9,11 +9,11 @@ public class InstructorVM
 
     [Required(ErrorMessage = "Ad və Soyad mütləqdir.")]
     [StringLength(100, ErrorMessage = "Ad və Soyad 100 simvoldan çox ola bilməz.")]
-    public string FullName { get; set; } = string.Empty;
+    public string FullName { get; set; } = null!;
 
     [Required(ErrorMessage = "Vəzifə/İxtisas mütləqdir.")]
     [StringLength(100, ErrorMessage = "Vəzifə 100 simvoldan çox ola bilməz.")]
-    public string Designation { get; set; } = string.Empty;
+    public string Designation { get; set; } = null!;
 
     [StringLength(2000, ErrorMessage = "Bioqrafiya 2000 simvoldan çox ola bilməz.")]
     public string? Bio { get; set; }

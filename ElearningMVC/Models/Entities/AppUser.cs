@@ -4,7 +4,7 @@ namespace ElearningMvc.Models.Entities;
 
 public class AppUser : IdentityUser
 {
-    public string FullName { get; set; } = string.Empty;
+    public string FullName { get; set; } = null!;
     public string? ProfilePictureUrl { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 

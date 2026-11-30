@@ -7,7 +7,7 @@ public class FeatureIconVM
 {
     [Required(ErrorMessage = "İkonun adı mütləqdir.")]
     [StringLength(100, ErrorMessage = "Ad 100 simvoldan çox ola bilməz.")]
-    public string Name { get; set; } = string.Empty;
+    public string Name { get; set; } = null!;
 
     [Required(ErrorMessage = "Şəkil seçilməlidir.")]
     [AllowedImage]

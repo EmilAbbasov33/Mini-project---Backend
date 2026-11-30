@@ -8,7 +8,7 @@ public class RoleVM
 
     [Required(ErrorMessage = "Rol adı mütləqdir.")]
     [StringLength(50, MinimumLength = 2, ErrorMessage = "Rol adı 2 ilə 50 simvol arasında olmalıdır.")]
-    public string Name { get; set; } = string.Empty;
+    public string Name { get; set; } = null!;
 
     [StringLength(1000, ErrorMessage = "Təsvir 1000 simvoldan çox ola bilməz.")]
     public string? Description { get; set; }

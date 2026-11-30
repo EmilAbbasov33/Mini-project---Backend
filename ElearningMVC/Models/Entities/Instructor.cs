@@ -2,8 +2,8 @@ namespace ElearningMvc.Models.Entities;
 
 public class Instructor : AuditableEntity
 {
-    public string FullName { get; set; } = string.Empty;
-    public string Designation { get; set; } = string.Empty;
+    public string FullName { get; set; } = null!;
+    public string Designation { get; set; } = null!;
     public string? ImageUrl { get; set; }
     public string? Bio { get; set; }
     public string? FacebookUrl { get; set; }

@@ -9,7 +9,7 @@ public class CategoryVM
 
     [Required(ErrorMessage = "Kateqoriya adı mütləqdir.")]
     [StringLength(100, ErrorMessage = "Kateqoriya adı 100 simvoldan çox ola bilməz.")]
-    public string Name { get; set; } = string.Empty;
+    public string Name { get; set; } = null!;
 
     [StringLength(1000, ErrorMessage = "Təsvir 1000 simvoldan çox ola bilməz.")]
     public string? Description { get; set; }

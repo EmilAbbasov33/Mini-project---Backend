@@ -13,6 +13,6 @@ public class Enrollment : BaseEntity
     public int CourseId { get; set; }
     public Course? Course { get; set; }
 
-    public string AppUserId { get; set; } = string.Empty;
+    public string AppUserId { get; set; } = null!;
     public AppUser? AppUser { get; set; }
 }
