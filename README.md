@@ -23,11 +23,11 @@ variables. Set `Database:InitializeOnStartup=false` to apply migrations from a d
 
 ### Database backup
 
-`ElearningMvcDb.bacpac` is an export of the database (schema and data). It is in the `Database` folder, next to the project folder. To restore it, use
+`ElearningMvcDb.bacpac` is an export of the database (schema and data). It is in the repository root, next to this README. To restore it, use
 SSMS (**Databases → Import Data-tier Application**) or:
 
 ```bash
-SqlPackage /Action:Import /SourceFile:Database\ElearningMvcDb.bacpac /TargetServerName:"(localdb)\MSSQLLocalDB" /TargetDatabaseName:ElearningMvcDb
+SqlPackage /Action:Import /SourceFile:ElearningMvcDb.bacpac /TargetServerName:"(localdb)\MSSQLLocalDB" /TargetDatabaseName:ElearningMvcDb
 ```
 
 ## Admin panel
@@ -51,7 +51,7 @@ Hidden courses and courses of inactive categories disappear from the site; their
 ## Project layout
 
 ```
-Database/            .bacpac database export
+ElearningMvcDb.bacpac  Database export (schema and data)
 ElearningMVC/        The web project:
 
 Areas/Admin          Admin panel (controllers + views)
@@ -82,7 +82,7 @@ graphify update .                # refresh after code changes
 
 The result goes to `graphify-out/`. It is a generated, local folder: **do not commit or push it**.
 Add the line `graphify-out/` to your local `.git/info/exclude` (never pushed) before building it.
-AI assistants should also read `AGENTS.md`.
+
 ## Security model
 
 - **Permissions** (`Helpers/Security/Permissions.cs`) are role claims. Each permission is also a policy
