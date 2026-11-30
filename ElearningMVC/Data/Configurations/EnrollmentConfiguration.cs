@@ -23,5 +23,11 @@ public class EnrollmentConfiguration : IEntityTypeConfiguration<Enrollment>
               .WithMany(u => u.Enrollments)
               .HasForeignKey(e => e.AppUserId)
               .OnDelete(DeleteBehavior.Cascade);
+
+        // Deleting an instructor keeps the enrollment; it only loses the chosen instructor.
+        entity.HasOne(e => e.Instructor)
+              .WithMany()
+              .HasForeignKey(e => e.InstructorId)
+              .OnDelete(DeleteBehavior.SetNull);
     }
 }

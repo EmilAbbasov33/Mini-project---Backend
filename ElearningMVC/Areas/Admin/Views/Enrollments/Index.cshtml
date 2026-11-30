@@ -82,11 +82,12 @@
     {
         int rowIdx = 0;
         <div class="admin-table-wrap">
-            <table class="admin-table" style="min-width: 780px;">
+            <table class="admin-table" style="min-width: 880px;">
                 <thead>
                     <tr>
                         <th>Tələbə</th>
                         <th>Kurs</th>
+                        <th>Təlimçi</th>
                         <th style="text-align: right;">Qiymət</th>
                         <th>Tarix</th>
                         <th>Status</th>
@@ -115,6 +116,7 @@
                                 </div>
                             </td>
                             <td style="color: #2A3350;">@(en.Course?.Title ?? "Kurs")</td>
+                            <td style="color: #2A3350;">@(en.Instructor?.FullName ?? "-")</td>
                             <td style="text-align: right;" class="font-condensed">
                                 <span style="font-weight: 600; font-size: 16px;">@((en.Course?.Price ?? 0m).ToPriceText())</span>
                             </td>

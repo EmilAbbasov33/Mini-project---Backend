@@ -42,6 +42,7 @@ public class CoursesController(
         {
             Course = course,
             IsUserEnrolled = isEnrolled,
+            MyInstructorName = isEnrolled ? await enrollmentService.GetInstructorNameAsync(id, userId!, ct) : null,
             RelatedCourses = await courseService.GetRelatedCoursesAsync(id, course.CategoryId, count: 3, ct),
             Reviews = await reviewService.GetCourseReviewsAsync(id, userId, canReview: isEnrolled, ct)
         };
@@ -52,9 +53,9 @@ public class CoursesController(
     [HttpPost]
     [ValidateAntiForgeryToken]
     [Authorize]
-    public async Task<IActionResult> Enroll(int courseId, CancellationToken ct = default)
+    public async Task<IActionResult> Enroll(int courseId, int? instructorId, CancellationToken ct = default)
     {
-        this.Flash(await enrollmentService.EnrollUserAsync(courseId, CurrentUserId, ct), "Təbriklər! Siz uğurla kursa yazıldınız.");
+        this.Flash(await enrollmentService.EnrollUserAsync(courseId, instructorId, CurrentUserId, ct), "Təbriklər! Siz uğurla kursa yazıldınız.");
         return RedirectToAction(nameof(Details), new { id = courseId });
     }
 

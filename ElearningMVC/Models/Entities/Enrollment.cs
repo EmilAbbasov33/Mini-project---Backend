@@ -15,4 +15,8 @@ public class Enrollment : BaseEntity
 
     public string AppUserId { get; set; } = null!;
     public AppUser? AppUser { get; set; }
+
+    /// <summary>The instructor the student chose; null when the course has none or the enrollment is older.</summary>
+    public int? InstructorId { get; set; }
+    public Instructor? Instructor { get; set; }
 }

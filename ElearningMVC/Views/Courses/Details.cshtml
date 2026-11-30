@@ -158,6 +158,13 @@
                             <span><i class="fa fa-user-tie text-primary me-2"></i>@(Model.Course.Instructors.Count > 1 ? "Təlimçilər:" : "Təlimçi:")</span>
                             <span class="fw-bold text-end">@(Model.Course.Instructors.Count > 0 ? Model.Course.InstructorNames() : "Təyin olunmayıb")</span>
                         </li>
+                        @if (Model.MyInstructorName != null)
+                        {
+                            <li class="d-flex justify-content-between py-2 border-bottom">
+                                <span><i class="fa fa-user-check text-primary me-2"></i>Sizin təlimçiniz:</span>
+                                <span class="fw-bold text-end">@Model.MyInstructorName</span>
+                            </li>
+                        }
                         <li class="d-flex justify-content-between py-2 border-bottom">
                             <span><i class="fa fa-certificate text-primary me-2"></i>Sertifikat:</span>
                             @if (Model.Course.HasCertificate)
@@ -242,6 +249,21 @@
                     {
                         <p class="small text-muted mb-0">Ödəniş hələ tətbiq olunmur: qiymət yalnız məlumat üçündür.</p>
                     }
+                    @if (Model.Course.Instructors.Count > 1)
+                    {
+                        <div class="form-floating mt-3">
+                            <select class="form-select" id="enrollInstructor" name="instructorId" form="enrollForm" aria-describedby="enrollInstructorError">
+                                <option value="" selected disabled>Seçin</option>
+                                @foreach (var instructor in Model.Course.Instructors.OrderBy(i => i.Id))
+                                {
+                                    <option value="@instructor.Id">@instructor.FullName</option>
+                                }
+                            </select>
+                            <label for="enrollInstructor">Təlimçi</label>
+                            <div class="invalid-feedback" id="enrollInstructorError">Təlimçi seçin.</div>
+                        </div>
+                        <p class="small text-muted mt-2 mb-0">Kursa yazıldıqdan sonra təlimçini dəyişmək olmur.</p>
+                    }
                 </div>
                 <div class="modal-footer border-0 pt-0">
                     <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Vaz keç</button>
@@ -256,8 +278,22 @@
 
     @section Scripts {
         <script>
+            // With several instructors one must be chosen (the server checks it again).
+            var instructorSelect = document.getElementById('enrollInstructor');
+            if (instructorSelect) {
+                instructorSelect.addEventListener('change', function () {
+                    instructorSelect.classList.remove('is-invalid');
+                });
+            }
+
             // One click is enough: lock the button so a double click cannot send the request twice.
-            document.getElementById('enrollForm').addEventListener('submit', function () {
+            document.getElementById('enrollForm').addEventListener('submit', function (e) {
+                if (instructorSelect && !instructorSelect.value) {
+                    e.preventDefault();
+                    instructorSelect.classList.add('is-invalid');
+                    instructorSelect.focus();
+                    return;
+                }
                 var btn = document.getElementById('enrollSubmit');
                 btn.disabled = true;
                 btn.textContent = 'Yazılır…';

@@ -9,13 +9,24 @@ public class EnrollmentService(AppDbContext context) : IEnrollmentService
 {
     private const string AlreadyEnrolledMessage = "Siz artıq bu kursa yazılmısınız.";
 
-    public async Task<OperationResult> EnrollUserAsync(int courseId, string userId, CancellationToken ct = default)
+    public async Task<OperationResult> EnrollUserAsync(int courseId, int? instructorId, string userId, CancellationToken ct = default)
     {
         var validation = await ValidateEnrollmentAsync(courseId, ct);
         if (!validation.Succeeded) return validation;
 
+        // One instructor is chosen automatically; with several the student must pick one of them.
+        var instructorIds = await context.Courses
+            .Where(c => c.Id == courseId)
+            .SelectMany(c => c.Instructors.Select(i => i.Id))
+            .ToListAsync(ct);
+
+        if (instructorIds.Count <= 1)
+            instructorId = instructorIds.Count == 1 ? instructorIds[0] : null;
+        else if (instructorId is not int id || !instructorIds.Contains(id))
+            return OperationResult.Failure("Təlimçi seçin.");
+
         await using var transaction = await context.Database.BeginTransactionAsync(ct);
-        if (!await TryActivateEnrollmentAsync(courseId, userId, ct))
+        if (!await TryActivateEnrollmentAsync(courseId, userId, instructorId, ct))
         {
             return OperationResult.Failure(AlreadyEnrolledMessage);
         }
@@ -40,7 +51,7 @@ public class EnrollmentService(AppDbContext context) : IEnrollmentService
     }
 
     /// <summary>Creates the enrollment, or re-activates a cancelled one (the unique index allows one row per user and course).</summary>
-    private async Task<bool> TryActivateEnrollmentAsync(int courseId, string userId, CancellationToken ct)
+    private async Task<bool> TryActivateEnrollmentAsync(int courseId, string userId, int? instructorId, CancellationToken ct)
     {
         var enrollment = await context.Enrollments
             .FirstOrDefaultAsync(e => e.CourseId == courseId && e.AppUserId == userId, ct);
@@ -52,12 +63,13 @@ public class EnrollmentService(AppDbContext context) : IEnrollmentService
 
         if (enrollment == null)
         {
-            context.Enrollments.Add(new Enrollment { CourseId = courseId, AppUserId = userId });
+            context.Enrollments.Add(new Enrollment { CourseId = courseId, AppUserId = userId, InstructorId = instructorId });
         }
         else
         {
             enrollment.Status = EnrollmentStatus.Active;
             enrollment.EnrolledAt = DateTime.UtcNow;
+            enrollment.InstructorId = instructorId;
         }
 
         try
@@ -116,6 +128,13 @@ public class EnrollmentService(AppDbContext context) : IEnrollmentService
     public Task<bool> IsUserEnrolledAsync(int courseId, string userId, CancellationToken ct = default) =>
         context.Enrollments.Where(Enrollment.IsNotCancelled).AnyAsync(e => e.CourseId == courseId && e.AppUserId == userId, ct);
 
+    public Task<string?> GetInstructorNameAsync(int courseId, string userId, CancellationToken ct = default) =>
+        context.Enrollments
+            .Where(Enrollment.IsNotCancelled)
+            .Where(e => e.CourseId == courseId && e.AppUserId == userId)
+            .Select(e => e.Instructor != null ? e.Instructor.FullName : null)
+            .FirstOrDefaultAsync(ct);
+
     public async Task<AdminEnrollmentListVM> GetAdminListAsync(
         EnrollmentStatus? status, int? courseId, int page, CancellationToken ct = default)
     {
@@ -128,6 +147,7 @@ public class EnrollmentService(AppDbContext context) : IEnrollmentService
         var query = context.Enrollments
             .Include(e => e.Course)
             .Include(e => e.AppUser)
+            .Include(e => e.Instructor)
             .AsNoTracking();
 
         if (status.HasValue)
