@@ -57,6 +57,13 @@ public static class ServiceCollectionExtensions
             // Keep these addresses clean: no ?ReturnUrl=%2F... in the URL (see ReturnUrlStore).
             options.Events.OnRedirectToLogin = context =>
             {
+                // A guest should not learn that the admin area exists: show the ordinary 404 page, not the login form.
+                if (context.Request.Path.StartsWithSegments("/Admin"))
+                {
+                    context.Response.StatusCode = StatusCodes.Status404NotFound;
+                    return Task.CompletedTask;
+                }
+
                 if (context.Request.Headers.XRequestedWith == "XMLHttpRequest")
                 {
                     context.Response.StatusCode = StatusCodes.Status401Unauthorized;
