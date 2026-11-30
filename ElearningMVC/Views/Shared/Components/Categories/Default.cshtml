@@ -1,12 +1,15 @@
 @model IReadOnlyList<CategoryListItemVM>
 @*
     Same markup as the template's "Courses Categories" section: one wide and two small images
-    on the left, one tall image on the right. The section is hidden when there are no categories.
+    on the left, one tall image on the right. With fewer than four categories the slots are filled
+    in this order: wide, tall, then the small ones. A lone image gets w-100 so it fills its column.
+    The section is hidden when there are no categories.
 *@
 @if (Model.Count > 0)
 {
-    var left = Model.Take(3).ToList();
-    var right = Model.Count > 3 ? Model[3] : null;
+    // Four categories keep the template's order; with fewer, the tall slot is filled second
+    var right = Model.Count switch { 4 => Model[3], > 1 => Model[1], _ => null };
+    var left = Model.Where(c => c != right).ToList();
 
     <!-- Categories Start -->
     <div class="container-xxl py-5 category">
@@ -22,9 +25,10 @@
                         {
                             var cat = left[i];
                             var isWide = i == 0;
-                            <div class="@(isWide ? "col-lg-12 col-md-12" : "col-lg-6 col-md-12") wow zoomIn" data-wow-delay="@(i == 0 ? "0.1s" : i == 1 ? "0.3s" : "0.5s")">
+                            var isLone = isWide ? right == null : left.Count == 2;
+                            <div class="@(isWide || isLone ? "col-lg-12 col-md-12" : "col-lg-6 col-md-12") wow zoomIn" data-wow-delay="@(i == 0 ? "0.1s" : i == 1 ? "0.3s" : "0.5s")">
                                 <a class="position-relative d-block overflow-hidden" asp-controller="Courses" asp-action="Index" asp-route-categoryId="@cat.Id">
-                                    <img class="img-fluid" src="~/@cat.ImageUrl.ImageOrDefault($"img/cat-{i + 1}.jpg")" alt="@cat.Name">
+                                    <img class="@(isLone ? "img-fluid w-100" : "img-fluid")" src="~/@cat.ImageUrl.ImageOrDefault($"img/cat-{i + 1}.jpg")" alt="@cat.Name">
                                     <div class="bg-white text-center position-absolute bottom-0 end-0 py-2 px-3" style="margin: 1px;">
                                         <h5 class="m-0">@cat.Name</h5>
                                         <small class="text-primary">@cat.CourseCount Kurs</small>
