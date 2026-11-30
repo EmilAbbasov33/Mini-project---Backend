@@ -1,5 +1,15 @@
 # eLEARNING (ASP.NET Core MVC)
 
+## Demo Accounts (for `ElearningMvcDb.bacpac` / Local Testing)
+
+| Role | Name | Email (Login) | Password |
+|---|---|---|---|
+| **Admin** (`SuperAdmin`) | Sistem Admini | `admin@elearning.com` | `Admin123!` |
+| **Instructor** | Demo Təlimçi | `instructor-demo@elearning.test` | `E8DJV!Q8^=ZsiRz7` |
+| **Member** | Demo Tələbə | `member-demo@elearning.test` | `E8DJV!Q8^=ZsiRz7` |
+
+> Note: These demo credentials match the exported `ElearningMvcDb.bacpac` database. If starting with a fresh database, configure `Seed:AdminPassword` and `Seed:DemoPassword` via `dotnet user-secrets` before running.
+
 Online course platform with a public site and an admin panel. The home page and the course pages
 are fully managed from the admin panel: slider, feature cards, About block, categories, courses,
 instructors, testimonials and the footer (contacts, social links, copyright).
@@ -9,9 +19,10 @@ instructors, testimonials and the footer (contacts, social links, copyright).
 ## Getting started
 
 ```bash
-# 1. Password for the seeded admin (admin@elearning.com). Never committed to the repo.
+# 1. Password for the seeded admin (admin@elearning.com) and demo accounts when seeding a fresh DB.
 cd ElearningMVC
-dotnet user-secrets set "Seed:AdminPassword" "<your-password>"
+dotnet user-secrets set "Seed:AdminPassword" "Admin123!"
+dotnet user-secrets set "Seed:DemoPassword" "E8DJV!Q8^=ZsiRz7"
 
 # 2. Run. Migrations and seed data are applied on startup (SQL Server LocalDB by default).
 dotnet run
