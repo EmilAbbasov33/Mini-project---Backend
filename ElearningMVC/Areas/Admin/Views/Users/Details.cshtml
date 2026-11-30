@@ -21,12 +21,13 @@
         _ => ("Aktiv", "chip-success")
     };
 
-    (string Label, string Css) EnrollmentChip(EnrollmentStatus status) => status switch
+    // Same colours as the enrollment list in the admin panel.
+    (string Label, string Css) EnrollmentChip(EnrollmentStatus status) => (status.ToLabel(), status switch
     {
-        EnrollmentStatus.Completed => ("Tamamlanıb", "chip-success"),
-        EnrollmentStatus.Cancelled => ("Ləğv edilib", "chip-muted"),
-        _ => ("Davam edir", "chip-teal")
-    };
+        EnrollmentStatus.Active => "chip-success",
+        EnrollmentStatus.Completed => "chip-teal",
+        _ => "chip-muted"
+    });
 
     var chip = StateChip(Model.State);
     var gender = Model.Gender switch { Gender.Male => "Kişi", Gender.Female => "Qadın", _ => "Qeyd olunmayıb" };
@@ -76,8 +77,8 @@
 
     <div class="ud-stats">
         <div class="admin-card admin-card-pad"><div class="ud-stat-label">Kurslar</div><div class="ud-stat-value">@Model.CourseCount</div></div>
-        <div class="admin-card admin-card-pad"><div class="ud-stat-label">Davam edir</div><div class="ud-stat-value">@Model.ActiveCourses</div></div>
-        <div class="admin-card admin-card-pad"><div class="ud-stat-label">Tamamlanıb</div><div class="ud-stat-value">@Model.CompletedCourses</div></div>
+        <div class="admin-card admin-card-pad"><div class="ud-stat-label">@EnrollmentStatus.Active.ToLabel()</div><div class="ud-stat-value">@Model.ActiveCourses</div></div>
+        <div class="admin-card admin-card-pad"><div class="ud-stat-label">@EnrollmentStatus.Completed.ToLabel()</div><div class="ud-stat-value">@Model.CompletedCourses</div></div>
         <div class="admin-card admin-card-pad"><div class="ud-stat-label">Qeydiyyat tarixi</div><div class="ud-stat-value is-date">@Model.CreatedAt.ToString("dd.MM.yyyy")</div></div>
     </div>
 

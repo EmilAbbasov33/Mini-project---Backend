@@ -1,3 +1,4 @@
+@using System.Text.Json
 @using Microsoft.AspNetCore.Authorization
 @model AdminEnrollmentListVM
 @inject IAuthorizationService AuthorizationService
@@ -6,21 +7,32 @@
     string[] avColors = ["#C3EFF3", "#FBE3B4", "#DCE3F5"];
     var canEdit = (await AuthorizationService.AuthorizeAsync(User, Permissions.Enrollments.Edit)).Succeeded;
 
-    (EnrollmentStatus To, string Label, string Css)[] StatusActions(EnrollmentStatus st) => st switch
+    // Chip colour per status; the names come from EnrollmentStatus.ToLabel().
+    string StatusCss(EnrollmentStatus st) => st switch
     {
-        EnrollmentStatus.Active => [(EnrollmentStatus.Completed, "Tamamla", "btn-ink"), (EnrollmentStatus.Cancelled, "Ləğv et", "btn-line")],
-        EnrollmentStatus.Completed => [(EnrollmentStatus.Active, "Aktivə qaytar", "btn-line"), (EnrollmentStatus.Cancelled, "Ləğv et", "btn-line")],
-        EnrollmentStatus.Cancelled => [(EnrollmentStatus.Active, "Bərpa et", "btn-ink")],
-        _ => []
+        EnrollmentStatus.Active => "chip-success",
+        EnrollmentStatus.Completed => "chip-teal",
+        _ => "chip-muted"
     };
 
-    (string Label, string Css) StatusInfo(EnrollmentStatus st) => st switch
+    // The confirm dialog lists what each change means (see data-confirm-points in admin.js).
+    var completePoints = JsonSerializer.Serialize(new[]
     {
-        EnrollmentStatus.Active => ("Aktiv", "chip-success"),
-        EnrollmentStatus.Completed => ("Tamamlanıb", "chip-teal"),
-        EnrollmentStatus.Cancelled => ("Ləğv edilib", "chip-muted"),
-        _ => (st.ToString(), "chip-muted")
-    };
+        "Tələbənin profilində kurs “Bitirib” kimi görünəcək.",
+        "Tələbə sayında qalır və kursa rəy yaza bilir.",
+        "Səhvdirsə, “⋯” menyusundan “Davam edir” statusuna qaytarmaq olar."
+    });
+    var stopPoints = JsonSerializer.Serialize(new[]
+    {
+        "Qeyd silinmir, sonra “Bərpa et” ilə qaytarmaq olar.",
+        "Kursun tələbə sayı 1 azalır.",
+        "Tələbə bu kursa rəy yaza bilməyəcək."
+    });
+
+    // Status changes return to the same tab, course filter and page.
+    var listRoute = new Dictionary<string, string> { ["page"] = Model.Enrollments.Page.ToString() };
+    if (Model.Status.HasValue) listRoute["filter"] = Model.Status.Value.ToString();
+    if (Model.CourseId.HasValue) listRoute["courseId"] = Model.CourseId.Value.ToString();
 }
 
 @section PageHeader {
@@ -30,10 +42,25 @@
                 <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index">Ümumi baxış</a> / Kursa yazılmalar
             </div>
             <h1 class="admin-page-title">Kursa yazılmalar</h1>
-            <p class="admin-lead">Cəmi @Model.AllCount yazılma qeydə alınıb (@Model.ActiveCount aktiv).</p>
+            <p class="admin-lead">Cəmi @Model.AllCount yazılma qeydə alınıb (@Model.ActiveCount davam edir).</p>
         </div>
     </header>
 }
+
+<section class="enroll-legend" aria-label="Statusların izahı">
+    <div class="admin-card admin-card-pad">
+        <span class="chip chip-success"><span class="chip-dot"></span>@EnrollmentStatus.Active.ToLabel()</span>
+        <p>Tələbə kursa yazılıb və oxuyur. Yeni yazılma bu statusla başlayır.</p>
+    </div>
+    <div class="admin-card admin-card-pad">
+        <span class="chip chip-teal"><span class="chip-dot"></span>@EnrollmentStatus.Completed.ToLabel()</span>
+        <p>Tələbə kursu başa vurub. Tələbə sayında qalır, rəy yaza bilir.</p>
+    </div>
+    <div class="admin-card admin-card-pad">
+        <span class="chip chip-muted"><span class="chip-dot"></span>@EnrollmentStatus.Cancelled.ToLabel()</span>
+        <p>Qeydiyyat dayandırılıb, amma silinməyib. Tələbə sayından çıxır, sonra bərpa etmək olar.</p>
+    </div>
+</section>
 
 <div class="admin-toolbar">
     <div class="seg-tabs" role="tablist" aria-label="Status">
@@ -43,15 +70,15 @@
         </a>
         <a asp-action="Index" asp-route-status="@EnrollmentStatus.Active" asp-route-courseId="@Model.CourseId"
            class="seg-tab @(Model.Status == EnrollmentStatus.Active ? "is-active" : "")" role="tab" aria-selected="@(Model.Status == EnrollmentStatus.Active ? "true" : "false")">
-            Aktiv <span class="seg-tab-count">@Model.ActiveCount</span>
+            @EnrollmentStatus.Active.ToLabel() <span class="seg-tab-count">@Model.ActiveCount</span>
         </a>
         <a asp-action="Index" asp-route-status="@EnrollmentStatus.Completed" asp-route-courseId="@Model.CourseId"
            class="seg-tab @(Model.Status == EnrollmentStatus.Completed ? "is-active" : "")" role="tab" aria-selected="@(Model.Status == EnrollmentStatus.Completed ? "true" : "false")">
-            Tamamlanıb <span class="seg-tab-count">@Model.CompletedCount</span>
+            @EnrollmentStatus.Completed.ToLabel() <span class="seg-tab-count">@Model.CompletedCount</span>
         </a>
         <a asp-action="Index" asp-route-status="@EnrollmentStatus.Cancelled" asp-route-courseId="@Model.CourseId"
            class="seg-tab @(Model.Status == EnrollmentStatus.Cancelled ? "is-active" : "")" role="tab" aria-selected="@(Model.Status == EnrollmentStatus.Cancelled ? "true" : "false")">
-            Ləğv edilib <span class="seg-tab-count">@Model.CancelledCount</span>
+            @EnrollmentStatus.Cancelled.ToLabel() <span class="seg-tab-count">@Model.CancelledCount</span>
         </a>
     </div>
 
@@ -103,7 +130,15 @@
                         var studentName = en.AppUser?.FullName ?? "İstifadəçi";
                         var studentEmail = en.AppUser?.Email ?? "";
                         var avBg = avColors[rowIdx % avColors.Length];
-                        var (label, css) = StatusInfo(en.Status);
+                        var label = en.Status.ToLabel();
+                        var css = StatusCss(en.Status);
+                        var facts = JsonSerializer.Serialize(new[]
+                        {
+                            new[] { "Tələbə", studentName },
+                            new[] { "Kurs", en.Course?.Title ?? "Kurs" },
+                            new[] { "Təlimçi", en.Instructor?.FullName ?? "-" },
+                            new[] { "Yazılıb", en.EnrolledAt.ToString("dd.MM.yyyy") }
+                        });
                         rowIdx++;
                         <tr>
                             <td>
@@ -126,18 +161,55 @@
                             </td>                            @if (canEdit)
                             {
                                 <td style="text-align: right; white-space: nowrap;">
-                                    @foreach (var (to, actionLabel, actionCss) in StatusActions(en.Status))
-                                    {
-                                        <form asp-action="SetStatus" asp-route-id="@en.Id" asp-route-filter="@Model.Status" asp-route-courseId="@Model.CourseId" asp-route-page="@Model.Enrollments.Page"
-                                              method="post" class="d-inline"
-                                              data-confirm-title="@(to == EnrollmentStatus.Cancelled ? "Qeydiyyat ləğv edilsin?" : null)"
-                                              data-confirm="@(to == EnrollmentStatus.Cancelled ? studentName + " adlı tələbənin qeydiyyatı ləğv ediləcək və kursun tələbə sayı azalacaq." : null)"
-                                              data-confirm-btn="@(to == EnrollmentStatus.Cancelled ? "Ləğv et" : null)">
-                                            @Html.AntiForgeryToken()
-                                            <input type="hidden" name="status" value="@to" />
-                                            <button type="submit" class="btn-admin btn-admin-sm @actionCss">@actionLabel</button>
-                                        </form>
-                                    }
+                                    <div class="d-inline-flex align-items-center gap-2">
+                                        @if (en.Status == EnrollmentStatus.Active)
+                                        {
+                                            <form asp-action="SetStatus" asp-route-id="@en.Id" asp-all-route-data="listRoute" method="post" class="d-inline"
+                                                  data-confirm-title="Kursu bitirmiş kimi qeyd edilsin?" data-confirm="Bu tələbə kursu bitirmiş kimi qeyd olunacaq."
+                                                  data-confirm-facts="@facts" data-confirm-points="@completePoints" data-confirm-btn="Bitirdi kimi qeyd et" data-confirm-tone="ink">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="status" value="@EnrollmentStatus.Completed" />
+                                                <button type="submit" class="btn-admin btn-admin-sm btn-ink">Bitirdi</button>
+                                            </form>
+                                        }
+                                        else if (en.Status == EnrollmentStatus.Cancelled)
+                                        {
+                                            <form asp-action="SetStatus" asp-route-id="@en.Id" asp-all-route-data="listRoute" method="post" class="d-inline">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="status" value="@EnrollmentStatus.Active" />
+                                                <button type="submit" class="btn-admin btn-admin-sm btn-ink">Bərpa et</button>
+                                            </form>
+                                        }
+                                        @if (en.Status != EnrollmentStatus.Cancelled)
+                                        {
+                                            <div class="dropdown">
+                                                <button type="button" class="btn-admin btn-admin-sm btn-line" data-bs-toggle="dropdown" data-row-menu aria-expanded="false" aria-label="Digər əməliyyatlar">
+                                                    <i class="fa fa-ellipsis-h" aria-hidden="true"></i>
+                                                </button>
+                                                <ul class="dropdown-menu dropdown-menu-end admin-row-menu">
+                                                    @if (en.Status == EnrollmentStatus.Completed)
+                                                    {
+                                                        <li>
+                                                            <form asp-action="SetStatus" asp-route-id="@en.Id" asp-all-route-data="listRoute" method="post">
+                                                                @Html.AntiForgeryToken()
+                                                                <input type="hidden" name="status" value="@EnrollmentStatus.Active" />
+                                                                <button type="submit" class="dropdown-item">“@EnrollmentStatus.Active.ToLabel()” statusuna qaytar</button>
+                                                            </form>
+                                                        </li>
+                                                    }
+                                                    <li>
+                                                        <form asp-action="SetStatus" asp-route-id="@en.Id" asp-all-route-data="listRoute" method="post"
+                                                              data-confirm-title="Qeydiyyat dayandırılsın?" data-confirm="Tələbənin bu kursa qeydiyyatı dayandırılacaq."
+                                                              data-confirm-facts="@facts" data-confirm-points="@stopPoints" data-confirm-btn="Dayandır">
+                                                            @Html.AntiForgeryToken()
+                                                            <input type="hidden" name="status" value="@EnrollmentStatus.Cancelled" />
+                                                            <button type="submit" class="dropdown-item is-danger">Qeydiyyatı dayandır…</button>
+                                                        </form>
+                                                    </li>
+                                                </ul>
+                                            </div>
+                                        }
+                                    </div>
                                 </td>
                             }
                         </tr>

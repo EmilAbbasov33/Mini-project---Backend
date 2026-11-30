@@ -9,6 +9,7 @@
         initSidebarSearch();
         initToasts();
         initConfirmModal();
+        initRowMenus();
         initFormModals();
         initSaveBars();
         initImageDropzones();
@@ -112,7 +113,17 @@
         var titleEl = document.getElementById('adminConfirmTitle');
         var bodyEl = document.getElementById('adminConfirmBody');
         var acceptBtn = document.getElementById('adminConfirmAccept');
+        var factsEl = document.getElementById('adminConfirmFacts');
+        var pointsEl = document.getElementById('adminConfirmPoints');
         var pendingForm = null;
+
+        // Optional JSON lists on the form: data-confirm-facts = [[label, value], ...], data-confirm-points = [text, ...].
+        function fillList(el, json, build) {
+            if (!el) return;
+            var items = json ? JSON.parse(json) : [];
+            el.replaceChildren.apply(el, items.map(build));
+            el.hidden = items.length === 0;
+        }
 
         document.addEventListener('submit', function (e) {
             var form = e.target;
@@ -128,6 +139,22 @@
             titleEl.textContent = form.getAttribute('data-confirm-title') || 'Silməni təsdiqləyin';
             bodyEl.textContent = form.getAttribute('data-confirm') || 'Bu əməliyyatı geri qaytarmaq olmur.';
             acceptBtn.textContent = form.getAttribute('data-confirm-btn') || 'Sil';
+            // A positive action (data-confirm-tone="ink") gets the dark button instead of the red one.
+            acceptBtn.className = 'btn-admin ' + (form.getAttribute('data-confirm-tone') === 'ink' ? 'btn-ink' : 'btn-danger-solid');
+            fillList(factsEl, form.getAttribute('data-confirm-facts'), function (pair) {
+                var item = document.createElement('div');
+                var term = document.createElement('dt');
+                var value = document.createElement('dd');
+                term.textContent = pair[0];
+                value.textContent = pair[1];
+                item.append(term, value);
+                return item;
+            });
+            fillList(pointsEl, form.getAttribute('data-confirm-points'), function (text) {
+                var li = document.createElement('li');
+                li.textContent = text;
+                return li;
+            });
             modal.show();
         });
 
@@ -142,6 +169,15 @@
             } else {
                 formToSubmit.submit();
             }
+        });
+    }
+
+    /* ---------- Row Menus (<button data-row-menu data-bs-toggle="dropdown">) ----------
+       Tables scroll sideways, which would cut the menu off; a fixed position keeps it whole. */
+    function initRowMenus() {
+        if (typeof bootstrap === 'undefined') return;
+        document.querySelectorAll('[data-row-menu]').forEach(function (btn) {
+            new bootstrap.Dropdown(btn, { popperConfig: { strategy: 'fixed' } });
         });
     }
 

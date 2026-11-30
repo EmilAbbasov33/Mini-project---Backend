@@ -24,9 +24,9 @@ public class EnrollmentsController(IEnrollmentService enrollmentService, ICourse
             Summary: $"Son 30 gündə {vm.RecentCount} yeni yazılma.",
             Stats:
             [
-                new("Aktiv", vm.ActiveCount.ToString()),
-                new("Tamamlanıb", vm.CompletedCount.ToString()),
-                new("Ləğv edilib", vm.CancelledCount.ToString())
+                new(EnrollmentStatus.Active.ToLabel(), vm.ActiveCount.ToString()),
+                new(EnrollmentStatus.Completed.ToLabel(), vm.CompletedCount.ToString()),
+                new(EnrollmentStatus.Cancelled.ToLabel(), vm.CancelledCount.ToString())
             ],
             SceneName: "Enrollments",
             SceneData: new VitrinSceneDataVM

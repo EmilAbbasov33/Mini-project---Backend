@@ -2629,3 +2629,80 @@ img.admin-user-avatar { object-fit: cover; }
 .ud-dl.is-one { grid-template-columns: 1fr; }
 .ud-dl dt { font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 2px; }
 .ud-dl dd { margin: 0; font-size: 15px; color: var(--ink); overflow-wrap: anywhere; }
+
+/* ---------- Enrollments: status legend, row menu, confirm extras ---------- */
+
+.enroll-legend {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.enroll-legend p {
+    margin: 8px 0 0;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--body);
+}
+
+@media (max-width: 768px) {
+    .enroll-legend {
+        grid-template-columns: 1fr;
+    }
+}
+
+.admin-row-menu {
+    min-width: 230px;
+    padding: 6px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    box-shadow: 0 12px 30px rgba(24, 29, 56, 0.16);
+}
+
+.admin-row-menu .dropdown-item {
+    min-height: 40px;
+    border-radius: 6px;
+    font-size: 14px;
+    color: var(--ink);
+}
+
+.admin-row-menu .dropdown-item.is-danger {
+    color: var(--danger-ink);
+}
+
+.admin-confirm-facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 16px;
+    margin: 0 0 14px;
+    padding: 12px 14px;
+    background: var(--teal-pale);
+    border: 1px solid var(--line-soft);
+    border-radius: 10px;
+}
+
+.admin-confirm-facts[hidden],
+.admin-confirm-points[hidden] {
+    display: none;
+}
+
+.admin-confirm-facts dt {
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--muted);
+}
+
+.admin-confirm-facts dd {
+    margin: 2px 0 0;
+    font-weight: 600;
+    color: var(--ink);
+    overflow-wrap: anywhere;
+}
+
+.admin-confirm-points {
+    margin: 0 0 12px;
+    padding-left: 18px;
+    color: var(--body);
+    line-height: 1.6;
+}

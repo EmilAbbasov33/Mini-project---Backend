@@ -276,7 +276,7 @@
                                     <p class="pf-course-title">@course.Title</p>
                                     <p class="pf-course-meta">@(string.IsNullOrEmpty(course.Instructors) ? "" : course.Instructors + " · ")@course.EnrolledAt.ToString("dd.MM.yyyy")</p>
                                 </div>
-                                <span class="pf-chip @(done ? "pf-chip-done" : "")">@(done ? "Tamamlanıb" : "Davam edir")</span>
+                                <span class="pf-chip @(done ? "pf-chip-done" : "")">@course.Status.ToLabel()</span>
                                 <a asp-controller="Courses" asp-action="Details" asp-route-id="@course.CourseId" class="pf-course-link">Kursa keç <span aria-hidden="true">→</span></a>
                             </li>
                         }
